@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TerrazaControl - Sistema integral de gestión para restaurantes: control de inventario, mesas y pedidos, cocina en tiempo real y repartos a domicilio con control de acceso por roles.">
+  <title>TerrazaControl | Gestión Gastronómica & Roles</title>
+  
+  <!-- Tipografía moderna -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Fondo dinámico con efecto de gradiente sutil -->
+  <div class="app-background"></div>
+
+  <!-- ========================================================================== -->
+  <!-- PANTALLA DE INICIO DE SESIÓN (LOGIN)                                        -->
+  <!-- ========================================================================== -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>
+            <path d="M7 2v20"></path>
+            <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>
+          </svg>
+        </div>
+        <h2>TerrazaControl</h2>
+        <p class="login-tagline">Selecciona tu perfil de acceso o ingresa con tus credenciales</p>
+      </div>
+
+      <!-- ACCESO RÁPIDO POR PERFIL (1-CLIC) -->
+      <div class="quick-roles-section">
+        <span class="quick-roles-title">⚡ Acceso Rápido por Rol (Demostración)</span>
+        <div class="roles-grid">
+          
+          <button type="button" class="role-card role-admin" onclick="loginAsRole('admin')">
+            <div class="role-icon">👑</div>
+            <div class="role-info">
+              <strong>Administrador</strong>
+              <span>Acceso Total (Inventario, Mesas, Cocina, Delivery)</span>
+            </div>
+            <span class="role-arrow">→</span>
+          </button>
+
+          <button type="button" class="role-card role-cocina" onclick="loginAsRole('cocina')">
+            <div class="role-icon">👨‍🍳</div>
+            <div class="role-info">
+              <strong>Cocina / Chef</strong>
+              <span>Comandero KDS (Tickets, Preparando, Listo)</span>
+            </div>
+            <span class="role-arrow">→</span>
+          </button>
+
+          <button type="button" class="role-card role-mesero" onclick="loginAsRole('mesero')">
+            <div class="role-icon">🤵</div>
+            <div class="role-info">
+              <strong>Mesero / Mesera</strong>
+              <span>Plano de Mesas, Pedidos, Comandas y Cuentas</span>
+            </div>
+            <span class="role-arrow">→</span>
+          </button>
+
+          <button type="button" class="role-card role-repartidor" onclick="loginAsRole('repartidor')">
+            <div class="role-icon">🛵</div>
+            <div class="role-info">
+              <strong>Repartidor (Delivery)</strong>
+              <span>Entregas a Domicilio, Rutas y Cobros</span>
+            </div>
+            <span class="role-arrow">→</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="login-divider">
+        <span>o ingresa con usuario y contraseña</span>
+      </div>
+
+      <!-- FORMULARIO TRADICIONAL DE AUTENTICACIÓN -->
+      <form id="formLogin" class="login-form">
+        <div class="form-field">
+          <label for="loginUsername">Usuario</label>
+          <input type="text" id="loginUsername" placeholder="Ej: admin, cocina, mesero, repartidor" required autocomplete="username">
+        </div>
+
+        <div class="form-field">
+          <label for="loginPassword">Contraseña</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+
+        <button type="submit" class="btn-primary btn-block btn-lg">
+          <span>Iniciar Sesión en el Sistema</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+
+        <div class="credentials-hint">
+          <small>Claves predefinidas: <code>admin123</code>, <code>cocina123</code>, <code>mesero123</code>, <code>delivery123</code></small>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================== -->
+  <!-- APLICACIÓN PRINCIPAL (VISIBLE SOLO CUANDO HAY SESIÓN ACTIVA)               -->
+  <!-- ========================================================================== -->
+  <div class="app-shell" id="appShell" style="display: none;">
+    
+    <!-- ENCABEZADO GLOBAL -->
+    <header class="app-header">
+      <div class="brand-container">
+        <div class="brand-logo">
+          <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>
+            <path d="M7 2v20"></path>
+            <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>
+          </svg>
+        </div>
+        <div class="brand-info">
+          <div class="brand-title-wrap">
+            <h1 class="brand-title">TerrazaControl</h1>
+            <span class="brand-badge">SISTEMA MULTI-ROL</span>
+          </div>
+          <p class="brand-subtitle" id="headerSystemSubtitle">Operaciones de Restaurante en Tiempo Real</p>
+        </div>
+      </div>
+
+      <!-- Resumen Rápido de Estado en Vivo (condicional según rol) -->
+      <div class="header-metrics">
+        
+        <div class="metric-chip" id="metricMesas" title="Mesas Ocupadas vs Totales">
+          <span class="chip-dot dot-amber"></span>
+          <span class="chip-label">Mesas:</span>
+          <strong class="chip-value" id="headerMesasStat">0 / 0</strong>
+        </div>
+
+        <div class="metric-chip" id="metricCocina" title="Tickets Activos en Cocina">
+          <span class="chip-dot dot-red"></span>
+          <span class="chip-label">Cocina:</span>
+          <strong class="chip-value" id="headerCocinaStat">0 pend.</strong>
+        </div>
+
+        <div class="metric-chip" id="metricDelivery" title="Pedidos de Entrega Activos">
+          <span class="chip-dot dot-blue"></span>
+          <span class="chip-label">Delivery:</span>
+          <strong class="chip-value" id="headerDeliveryStat">0 act.</strong>
+        </div>
+
+        <div class="metric-chip" id="metricAlertas" title="Insumos con stock crítico o bajo">
+          <span class="chip-dot dot-warning"></span>
+          <span class="chip-label">Stock:</span>
+          <strong class="chip-value" id="headerAlertasStat">0</strong>
+        </div>
+
+        <!-- Mute / Unmute Audio Synth -->
+        <button id="btnSoundToggle" class="btn-sound" title="Activar/Silenciar notificaciones sonoras">
+          <svg class="icon-volume-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <span class="sound-text">Sonido ON</span>
+        </button>
+
+        <!-- PERFIL DE USUARIO ACTIVO Y BOTÓN CERRAR SESIÓN -->
+        <div class="user-session-widget">
+          <div class="user-info-chip">
+            <div class="user-avatar" id="headerUserAvatar">AD</div>
+            <div class="user-details">
+              <span class="user-name" id="headerUserName">Administrador</span>
+              <span class="user-role-badge role-badge-admin" id="headerUserRoleBadge">Admin</span>
+            </div>
+          </div>
+          
+          <button id="btnLogout" class="btn-logout" title="Cerrar sesión y cambiar de perfil">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>Cerrar Sesión</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- BARRA DE NAVEGACIÓN POR PESTAÑAS (FILTRADA SEGÚN EL ROL) -->
+    <nav class="tabs-nav" aria-label="Navegación de módulos autorizados">
+      
+      <!-- Pestaña 1: Inventario (Admin) -->
+      <button class="tab-button" data-tab="tab-inventario" id="tabBtnInventario" data-allowed-roles="admin">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+        </svg>
+        <span>1. Control de Inventario</span>
+        <span class="tab-badge badge-warning" id="tabBadgeInventario" style="display: none;">0</span>
+      </button>
+
+      <!-- Pestaña 2: Mesas y Pedidos (Admin, Mesero) -->
+      <button class="tab-button" data-tab="tab-mesas" id="tabBtnMesas" data-allowed-roles="admin,mesero">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 19v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"></path>
+          <rect x="2" y="5" width="20" height="6" rx="2"></rect>
+          <path d="M12 11v8"></path>
+        </svg>
+        <span>2. Mesas y Pedidos</span>
+        <span class="tab-badge badge-info" id="tabBadgeMesas">0</span>
+      </button>
+
+      <!-- Pestaña 3: Cocina KDS (Admin, Cocina) -->
+      <button class="tab-button" data-tab="tab-cocina" id="tabBtnCocina" data-allowed-roles="admin,cocina">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+        </svg>
+        <span>3. Cocina en Vivo (KDS)</span>
+        <span class="tab-badge badge-danger pulse" id="tabBadgeCocina">0</span>
+      </button>
+
+      <!-- Pestaña 4: Entregas a Domicilio (Admin, Repartidor) -->
+      <button class="tab-button" data-tab="tab-delivery" id="tabBtnDelivery" data-allowed-roles="admin,repartidor">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="18.5" cy="17.5" r="3.5"></circle>
+          <circle cx="5.5" cy="17.5" r="3.5"></circle>
+          <circle cx="15" cy="5" r="1"></circle>
+          <path d="M12 17.5V14l-3-3 4-3 2 3h2"></path>
+        </svg>
+        <span>4. Pedidos a Domicilio (Delivery)</span>
+        <span class="tab-badge badge-blue" id="tabBadgeDelivery">0</span>
+      </button>
+
+    </nav>
+
+    <!-- ÁREA DE CONTENIDO DE LAS PESTAÑAS -->
+    <main class="main-content">
+
+      <!-- ========================================== -->
+      <!-- PESTAÑA 1: CONTROL DE INVENTARIO (ADMIN)   -->
+      <!-- ========================================== -->
+      <section id="tab-inventario" class="tab-pane" aria-labelledby="tabBtnInventario">
+        
+        <!-- Tarjetas de Resumen de Inventario -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon icon-primary">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+            </div>
+            <div class="kpi-data">
+              <span class="kpi-label">Total Insumos</span>
+              <h3 class="kpi-value" id="kpiTotalInsumos">0</h3>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon icon-success">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <div class="kpi-data">
+              <span class="kpi-label">Stock Óptimo</span>
+              <h3 class="kpi-value" id="kpiStockOptimo">0</h3>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon icon-warning">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            </div>
+            <div class="kpi-data">
+              <span class="kpi-label">Stock Bajo / Alertas</span>
+              <h3 class="kpi-value color-warning" id="kpiStockBajo">0</h3>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon icon-danger">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+            </div>
+            <div class="kpi-data">
+              <span class="kpi-label">Insumos Críticos</span>
+              <h3 class="kpi-value color-danger" id="kpiStockCritico">0</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Banner de Alertas Activas de Stock -->
+        <div id="stockAlertsBanner" class="alerts-banner" style="display: none;">
+          <div class="alert-banner-header">
+            <div class="alert-title-wrap">
+              <span class="alert-icon-pulse">⚠️</span>
+              <strong>Atención de Compras: Hay insumos por debajo del stock mínimo recomendado</strong>
+            </div>
+            <button class="btn-text btn-sm" id="btnRestockAllSuggested">Reabastecer todos (+20)</button>
+          </div>
+          <div class="alert-tags-container" id="alertTagsList">
+            <!-- Píldoras de insumos en alerta se inyectan dinámicamente -->
+          </div>
+        </div>
+
+        <!-- Barra de Herramientas de Inventario -->
+        <div class="toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="inventorySearchInput" placeholder="Buscar por insumo o código..." aria-label="Buscar en inventario">
+          </div>
+
+          <div class="filter-group">
+            <select id="inventoryCategoryFilter" aria-label="Filtrar por categoría">
+              <option value="all">Todas las Categorías</option>
+              <option value="Bebidas">Bebidas y Cervezas</option>
+              <option value="Carnes">Carnes y Proteínas</option>
+              <option value="Panadería">Panadería y Masas</option>
+              <option value="Vegetales">Verduras y Frescos</option>
+              <option value="Lácteos">Quesos y Lácteos</option>
+              <option value="Bar">Licores y Coctelería</option>
+              <option value="Abarrotes">Salsas y Abarrotes</option>
+            </select>
+
+            <select id="inventoryStatusFilter" aria-label="Filtrar por estado de stock">
+              <option value="all">Todos los Estados</option>
+              <option value="alert">Solo en Alerta / Críticos</option>
+              <option value="optimal">Solo en Stock Óptimo</option>
+            </select>
+          </div>
+
+          <button class="btn-primary" id="btnOpenNewSupplyModal">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Nuevo Insumo</span>
+          </button>
+        </div>
+
+        <!-- Tabla de Inventario -->
+        <div class="table-responsive-container">
+          <table class="data-table" id="inventoryTable">
+            <thead>
+              <tr>
+                <th>Insumo / Producto</th>
+                <th>Categoría</th>
+                <th>Stock Actual</th>
+                <th>Nivel de Capacidad</th>
+                <th>Stock Mínimo</th>
+                <th>Estado</th>
+                <th>Costo Unit.</th>
+                <th class="text-right">Acciones Rápidas</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody">
+              <!-- Filas renderizadas con JS -->
+            </tbody>
+          </table>
+          <div id="inventoryEmptyState" class="empty-state" style="display: none;">
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            </svg>
+            <h4>No se encontraron insumos</h4>
+            <p>Ajusta el filtro de búsqueda o agrega un nuevo producto al catálogo.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- PESTAÑA 2: MESAS Y PEDIDOS (ADMIN, MESERO) -->
+      <!-- ========================================== -->
+      <section id="tab-mesas" class="tab-pane" aria-labelledby="tabBtnMesas">
+        
+        <!-- Barra de Control de Salón y Mesas -->
+        <div class="toolbar">
+          <div class="table-zone-tabs" id="zoneFilterContainer">
+            <button class="zone-pill active" data-zone="all">Todas (<span id="countZoneAll">0</span>)</button>
+            <button class="zone-pill" data-zone="Terraza">Terraza (<span id="countZoneTerraza">0</span>)</button>
+            <button class="zone-pill" data-zone="Salón Principal">Salón Principal (<span id="countZoneSalon">0</span>)</button>
+            <button class="zone-pill" data-zone="Barra">Barra (<span id="countZoneBarra">0</span>)</button>
+          </div>
+
+          <div class="table-legend">
+            <span class="legend-item"><span class="badge-status-dot dot-free"></span> Libre</span>
+            <span class="legend-item"><span class="badge-status-dot dot-busy"></span> Ocupada</span>
+            <span class="legend-item"><span class="badge-status-dot dot-check"></span> En Cuenta</span>
+          </div>
+
+          <button class="btn-secondary" id="btnOpenNewTableModal">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Nueva Mesa</span>
+          </button>
+        </div>
+
+        <!-- Cuadrícula Interactiva de Mesas -->
+        <div class="tables-grid" id="tablesContainer">
+          <!-- Renderizado dinámico de tarjetas de mesa -->
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- PESTAÑA 3: PANTALLA DE COCINA (ADMIN, COC) -->
+      <!-- ========================================== -->
+      <section id="tab-cocina" class="tab-pane" aria-labelledby="tabBtnCocina">
+        
+        <!-- Header de Comanda de Cocina -->
+        <div class="kds-header">
+          <div class="kds-title-group">
+            <div class="kds-live-indicator">
+              <span class="live-dot pulse"></span>
+              <h2>Comandero Digital de Cocina</h2>
+            </div>
+            <p class="kds-sub">Monitorea órdenes en preparación, actualiza estados al instante y avisa al personal de sala.</p>
+          </div>
+
+          <div class="kds-controls">
+            <div class="kds-status-filter" id="kdsFilterGroup">
+              <button class="btn-filter-kds active" data-kds-filter="all">
+                Todos <span class="badge-count" id="kdsCountAll">0</span>
+              </button>
+              <button class="btn-filter-kds" data-kds-filter="Pendiente">
+                🟡 Pendientes <span class="badge-count" id="kdsCountPendiente">0</span>
+              </button>
+              <button class="btn-filter-kds" data-kds-filter="Preparando">
+                🔥 Preparando <span class="badge-count" id="kdsCountPreparando">0</span>
+              </button>
+              <button class="btn-filter-kds" data-kds-filter="Listo">
+                ✅ Listos <span class="badge-count" id="kdsCountListo">0</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tablero de Comandas en Vivo -->
+        <div class="kds-board" id="kdsTicketsGrid">
+          <!-- Tarjetas de órdenes en cocina -->
+        </div>
+
+        <div id="kdsEmptyState" class="empty-state" style="display: none;">
+          <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+          <h3>¡Cocina al día! Sin comandas pendientes</h3>
+          <p>Los nuevos pedidos tomados en las mesas o a domicilio aparecerán aquí automáticamente en tiempo real.</p>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- PESTAÑA 4: REPARTOS A DOMICILIO (DELIVERY) -->
+      <!-- ========================================== -->
+      <section id="tab-delivery" class="tab-pane" aria-labelledby="tabBtnDelivery">
+        
+        <!-- KPIs de Delivery -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon icon-info">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="18.5" cy="17.5" r="3.5"></circle>
+                <circle cx="5.5" cy="17.5" r="3.5"></circle>
+                <circle cx="15" cy="5" r="1"></circle>
+                <path d="M12 17.5V14l-3-3 4-3 2 3h2"></path>
+              </svg>
+            </div>
+            <div class="kpi-data">
+              <span class="kpi-label">Pedidos Activos</span>
+              <h3 class="kpi-value" id="kpiDeliveryActivos">0</h3>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon icon-warning">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <div class="kpi-data">
+              <span class="kpi-label">En Camino a Entrega</span>
+              <h3 class="kpi-value color-warning" id="kpiDeliveryEnCamino">0</h3>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon icon-success">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </div>
+            <div class="kpi-data">
+              <span class="kpi-label">Entregados Hoy</span>
+              <h3 class="kpi-value" id="kpiDeliveryEntregados">0</h3>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon icon-primary">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="1" x2="12" y2="23"></line>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+              </svg>
+            </div>
+            <div class="kpi-data">
+              <span class="kpi-label">Total a Cobrar Efectivo</span>
+              <h3 class="kpi-value" id="kpiDeliveryCashTotal">$0.00</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toolbar de Delivery -->
+        <div class="toolbar">
+          <div class="delivery-status-filters" id="deliveryFilterGroup">
+            <button class="delivery-pill active" data-delivery-filter="all">Todos (<span id="dCountAll">0</span>)</button>
+            <button class="delivery-pill" data-delivery-filter="Listo">Listo para Salir (<span id="dCountListo">0</span>)</button>
+            <button class="delivery-pill" data-delivery-filter="En Camino">En Camino (<span id="dCountCamino">0</span>)</button>
+            <button class="delivery-pill" data-delivery-filter="Entregado">Entregados (<span id="dCountEntregado">0</span>)</button>
+          </div>
+
+          <button class="btn-primary" id="btnOpenNewDeliveryModal">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Nuevo Pedido Domicilio</span>
+          </button>
+        </div>
+
+        <!-- Cuadrícula de Pedidos a Domicilio -->
+        <div class="delivery-grid" id="deliveryOrdersGrid">
+          <!-- Tarjetas de delivery renderizadas por JS -->
+        </div>
+
+        <div id="deliveryEmptyState" class="empty-state" style="display: none;">
+          <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="18.5" cy="17.5" r="3.5"></circle>
+            <circle cx="5.5" cy="17.5" r="3.5"></circle>
+            <circle cx="15" cy="5" r="1"></circle>
+            <path d="M12 17.5V14l-3-3 4-3 2 3h2"></path>
+          </svg>
+          <h3>No hay pedidos a domicilio en esta categoría</h3>
+          <p>Los pedidos creados para reparto aparecerán listados aquí para su despacho.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span>TerrazaControl Gastronómico • Sesión iniciada como: <strong id="footerUserRoleLabel">Administrador</strong></span>
+      </div>
+      <div class="footer-right">
+        <button id="btnFooterResetDemo" class="btn-text btn-sm" title="Restablecer datos de muestra">Reiniciar Datos Demo</button>
+        <span class="footer-time" id="liveClock">00:00:00</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================================== -->
+  <!-- MODALES DE LA APLICACIÓN                                                  -->
+  <!-- ========================================================================== -->
+
+  <!-- MODAL 1: REGISTRAR / EDITAR INSUMO -->
+  <dialog id="modalSupply" class="app-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalSupplyTitle">Registrar Nuevo Insumo</h3>
+        <button class="btn-close-modal" id="btnCloseSupplyModal" aria-label="Cerrar modal">&times;</button>
+      </div>
+      
+      <form id="formSupply" class="modal-form">
+        <input type="hidden" id="supplyId">
+        
+        <div class="form-row">
+          <div class="form-field flex-2">
+            <label for="supplyName">Nombre del Insumo / Producto *</label>
+            <input type="text" id="supplyName" required placeholder="Ej: Carne Angus 200g, Queso Cheddar...">
+          </div>
+          
+          <div class="form-field flex-1">
+            <label for="supplyCategory">Categoría *</label>
+            <select id="supplyCategory" required>
+              <option value="Bebidas">Bebidas y Cervezas</option>
+              <option value="Carnes">Carnes y Proteínas</option>
+              <option value="Panadería">Panadería y Masas</option>
+              <option value="Vegetales">Verduras y Frescos</option>
+              <option value="Lácteos">Quesos y Lácteos</option>
+              <option value="Bar">Licores y Coctelería</option>
+              <option value="Abarrotes">Salsas y Abarrotes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="supplyStock">Stock Inicial Actual *</label>
+            <input type="number" id="supplyStock" step="0.5" min="0" required placeholder="0">
+          </div>
+
+          <div class="form-field">
+            <label for="supplyMin">Stock Mínimo de Alerta *</label>
+            <input type="number" id="supplyMin" step="0.5" min="1" required placeholder="10">
+          </div>
+
+          <div class="form-field">
+            <label for="supplyUnit">Unidad de Medida *</label>
+            <select id="supplyUnit" required>
+              <option value="pzas">Piezas / Unidades (pzas)</option>
+              <option value="kg">Kilogramos (kg)</option>
+              <option value="g">Gramos (g)</option>
+              <option value="lts">Litros (lts)</option>
+              <option value="botellas">Botellas</option>
+              <option value="paquetes">Paquetes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="supplyCost">Costo Unitario Promedio ($)</label>
+            <input type="number" id="supplyCost" step="0.5" min="0" placeholder="0.00">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="btnCancelSupplyModal">Cancelar</button>
+          <button type="submit" class="btn-primary" id="btnSaveSupply">Guardar Insumo</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL 2: GESTIÓN DE PEDIDO / COMANDA DE MESA (POS) -->
+  <dialog id="modalTableOrder" class="app-modal modal-wide">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-header-info">
+          <h3 id="orderModalTableTitle">Mesa</h3>
+          <span class="badge" id="orderModalStatusBadge">Libre</span>
+        </div>
+        <button class="btn-close-modal" id="btnCloseOrderModal" aria-label="Cerrar modal">&times;</button>
+      </div>
+
+      <div class="pos-container">
+        
+        <!-- Panel Izquierdo: Catálogo de Platillos y Bebidas -->
+        <div class="pos-catalog-panel">
+          <div class="catalog-header">
+            <h4>Carta / Menú del Restaurante</h4>
+            <div class="catalog-category-tabs" id="catalogCategories">
+              <button class="cat-pill active" data-cat="all">Todos</button>
+              <button class="cat-pill" data-cat="Hamburguesas">Hamburguesas</button>
+              <button class="cat-pill" data-cat="Tacos">Tacos & Snacks</button>
+              <button class="cat-pill" data-cat="Bebidas">Bebidas</button>
+              <button class="cat-pill" data-cat="Coctelería">Coctelería</button>
+            </div>
+          </div>
+
+          <div class="catalog-items-grid" id="catalogItemsGrid">
+            <!-- Ítems del menú inyectados dinámicamente -->
+          </div>
+        </div>
+
+        <!-- Panel Derecho: Comanda Actual de la Mesa -->
+        <div class="pos-ticket-panel">
+          <div class="ticket-header">
+            <h4>Comanda Actual</h4>
+            <span class="ticket-table-name" id="ticketTableRef">Mesa 1</span>
+          </div>
+
+          <div class="ticket-items-list" id="ticketItemsContainer">
+            <!-- Lista de platillos seleccionados -->
+          </div>
+
+          <div class="ticket-empty-notice" id="ticketEmptyNotice">
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            <p>No hay platillos agregados a esta comanda.</p>
+            <small>Haz clic en los productos del menú para añadirlos.</small>
+          </div>
+
+          <div class="ticket-notes-box">
+            <label for="ticketSpecialNotes">Notas generales para cocina:</label>
+            <input type="text" id="ticketSpecialNotes" placeholder="Ej: Mesa con prisa, cliente alérgico al gluten...">
+          </div>
+
+          <!-- Totales y Resumen Financiero -->
+          <div class="ticket-summary">
+            <div class="summary-line">
+              <span>Subtotal:</span>
+              <strong id="ticketSubtotal">$0.00</strong>
+            </div>
+            <div class="summary-line">
+              <span>IVA (16%):</span>
+              <span id="ticketTax">$0.00</span>
+            </div>
+            <div class="summary-line total-line">
+              <span>Total a Pagar:</span>
+              <strong id="ticketTotal">$0.00</strong>
+            </div>
+          </div>
+
+          <!-- Acciones de Comanda -->
+          <div class="ticket-actions">
+            <button class="btn-success btn-block" id="btnSendToKitchen">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+              </svg>
+              <span>Enviar Pedido a Cocina</span>
+            </button>
+
+            <div class="ticket-secondary-actions">
+              <button class="btn-secondary" id="btnAskBill" title="Solicitar la cuenta e imprimir comprobante">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+                <span>Pedir Cuenta</span>
+              </button>
+
+              <button class="btn-danger-outline" id="btnCloseAndPayTable" title="Cobrar el pedido y dejar la mesa libre">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <span>Cobrar y Liberar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL 3: AGREGAR NUEVA MESA -->
+  <dialog id="modalNewTable" class="app-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Agregar Nueva Mesa</h3>
+        <button class="btn-close-modal" id="btnCloseTableModal" aria-label="Cerrar modal">&times;</button>
+      </div>
+
+      <form id="formNewTable" class="modal-form">
+        <div class="form-field">
+          <label for="newTableName">Identificador / Nombre de la Mesa *</label>
+          <input type="text" id="newTableName" required placeholder="Ej: Mesa 12, Terraza VIP 3, Barra 05">
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="newTableZone">Zona / Ubicación *</label>
+            <select id="newTableZone" required>
+              <option value="Terraza">Terraza Exterior</option>
+              <option value="Salón Principal">Salón Principal</option>
+              <option value="Barra">Barra / Bar</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="newTableCapacity">Capacidad (Personas) *</label>
+            <input type="number" id="newTableCapacity" min="1" max="20" value="4" required>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="btnCancelNewTable">Cancelar</button>
+          <button type="submit" class="btn-primary">Crear Mesa</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL 4: NUEVO PEDIDO A DOMICILIO (DELIVERY) -->
+  <dialog id="modalNewDelivery" class="app-modal modal-wide">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🛵 Registrar Pedido para Entrega a Domicilio</h3>
+        <button class="btn-close-modal" id="btnCloseDeliveryModal" aria-label="Cerrar modal">&times;</button>
+      </div>
+
+      <form id="formNewDelivery" class="modal-form">
+        <div class="form-row">
+          <div class="form-field flex-2">
+            <label for="delivClient">Nombre del Cliente *</label>
+            <input type="text" id="delivClient" required placeholder="Ej: Andrea Morales">
+          </div>
+          <div class="form-field flex-1">
+            <label for="delivPhone">Teléfono de Contacto *</label>
+            <input type="tel" id="delivPhone" required placeholder="Ej: 55-4123-9876">
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="delivAddress">Dirección Completa de Entrega *</label>
+          <input type="text" id="delivAddress" required placeholder="Calle, Número exterior/interior, Colonia, Referencias">
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="delivPayment">Método de Pago *</label>
+            <select id="delivPayment" required>
+              <option value="Efectivo">Efectivo contra entrega</option>
+              <option value="Tarjeta">Tarjeta (Terminal móvil)</option>
+              <option value="Transferencia">Transferencia previa</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="delivCashChange">Cambio con cuánto paga (si aplica)</label>
+            <input type="text" id="delivCashChange" placeholder="Ej: Paga con billete de $500">
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="delivDishSelect">Seleccionar Platillo / Bebida a Añadir</label>
+          <div style="display: flex; gap: 0.5rem;">
+            <select id="delivDishSelect" style="flex: 2;">
+              <!-- Opciones de platos inyectadas por JS -->
+            </select>
+            <input type="number" id="delivDishQty" min="1" value="1" style="width: 70px;">
+            <button type="button" class="btn-secondary" id="btnAddDishToDelivery">Añadir</button>
+          </div>
+        </div>
+
+        <!-- Lista de platillos añadidos al delivery -->
+        <div class="form-field">
+          <label>Resumen de Platillos a Enviar:</label>
+          <div id="deliveryItemsSummary" style="background: rgba(0,0,0,0.3); padding: 0.75rem; border-radius: 8px; min-height: 80px; max-height: 140px; overflow-y: auto;">
+            <p style="color: var(--text-muted); font-size: 0.85rem;">No se han agregado platillos.</p>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="delivNotes">Instrucciones Especiales / Referencias para Repartidor</label>
+          <input type="text" id="delivNotes" placeholder="Ej: Timbre no funciona, dejar en recepción, salsa habanera extra">
+        </div>
+
+        <div class="modal-footer">
+          <div style="margin-right: auto; font-family: var(--font-mono); font-weight: 700; font-size: 1.1rem; color: var(--primary-light);">
+            Total: <span id="delivCalculatedTotal">$0.00</span>
+          </div>
+          <button type="button" class="btn-secondary" id="btnCancelDeliveryModal">Cancelar</button>
+          <button type="submit" class="btn-success">Guardar y Despachar a Cocina</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL 5: RECIBO / PRE-CUENTA IMPRIMIBLE -->
+  <dialog id="modalReceipt" class="app-modal modal-receipt-dialog">
+    <div class="modal-card receipt-card">
+      <div class="receipt-paper" id="printableReceipt">
+        <div class="receipt-header">
+          <h2>TERRAZA CONTROL</h2>
+          <p>Restaurante & Terraza Bar</p>
+          <p>RFC: TCO-920412-HA8</p>
+          <div class="receipt-divider">--------------------------------</div>
+          <p id="receiptDate">Fecha: 26/09/2026 12:00</p>
+          <p id="receiptTable">Mesa: Terraza 01</p>
+          <p id="receiptFolio">Ticket: #TC-0042</p>
+          <div class="receipt-divider">--------------------------------</div>
+        </div>
+
+        <div class="receipt-body" id="receiptItemsList">
+          <!-- Ítems del ticket -->
+        </div>
+
+        <div class="receipt-divider">--------------------------------</div>
+        <div class="receipt-totals" id="receiptTotalsList">
+          <div class="r-row"><span>Subtotal:</span><strong id="rSubtotal">$0.00</strong></div>
+          <div class="r-row"><span>IVA (16%):</span><span id="rTax">$0.00</span></div>
+          <div class="r-row r-grand-total"><span>TOTAL:</span><strong id="rTotal">$0.00</strong></div>
+        </div>
+        <div class="receipt-divider">--------------------------------</div>
+        <div class="receipt-footer">
+          <p>¡Gracias por su visita!</p>
+          <p>Propina sugerida no incluida (10% - 15%)</p>
+          <p>www.terrazacontrol.local</p>
+        </div>
+      </div>
+
+      <div class="modal-footer receipt-actions">
+        <button type="button" class="btn-secondary" id="btnCloseReceipt">Cerrar</button>
+        <button type="button" class="btn-primary" id="btnPrintReceipt">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>Imprimir Ticket</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- CONTENEDOR DE NOTIFICACIONES TOAST -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- SCRIPT PRINCIPAL -->
+  <script src="app.js"></script>
+</body>
+</html>
