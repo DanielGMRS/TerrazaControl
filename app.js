@@ -16,7 +16,7 @@ const SYSTEM_ROLES = {
     role: 'admin',
     title: 'Administrador General',
     avatar: '👑',
-    allowedTabs: ['tab-inventario', 'tab-mesas', 'tab-cocina', 'tab-delivery'],
+    allowedTabs: ['tab-inventario', 'tab-mesas', 'tab-cocina', 'tab-delivery', 'tab-caja', 'tab-configuracion'],
     badgeClass: 'role-badge-admin',
     systemSubtitle: 'Control Total de Operaciones Gastronómicas'
   },
@@ -61,17 +61,19 @@ const SYSTEM_ROLES = {
 
 const INITIAL_INVENTORY = [
   { id: 'ins_1', name: 'Carne Angus 200g (Patties)', category: 'Carnes', stock: 18, minStock: 25, unit: 'pzas', cost: 42.0 },
-  { id: 'ins_2', name: 'Pan Brioche Artesanal', category: 'Panadería', stock: 30, minStock: 20, unit: 'pzas', cost: 12.5 },
-  { id: 'ins_3', name: 'Queso Cheddar Añejo', category: 'Lácteos', stock: 3.5, minStock: 2.0, unit: 'kg', cost: 180.0 },
+  { id: 'ins_2', name: 'Pan Brioche Artesanal', category: 'Abarrotes', stock: 30, minStock: 20, unit: 'pzas', cost: 12.5 },
+  { id: 'ins_3', name: 'Queso Cheddar Añejo', category: 'Abarrotes', stock: 3.5, minStock: 2.0, unit: 'kg', cost: 180.0 },
   { id: 'ins_4', name: 'Papas Francesas Corte Delgado', category: 'Abarrotes', stock: 4.0, minStock: 8.0, unit: 'kg', cost: 45.0 },
   { id: 'ins_5', name: 'Tocino Ahumado Grueso', category: 'Carnes', stock: 1.2, minStock: 3.0, unit: 'kg', cost: 160.0 },
-  { id: 'ins_6', name: 'Tortillas de Maíz Nixtamal', category: 'Panadería', stock: 80, minStock: 50, unit: 'pzas', cost: 0.5 },
-  { id: 'ins_7', name: 'Aguacate Hass de Michoacán', category: 'Vegetales', stock: 2.5, minStock: 5.0, unit: 'kg', cost: 65.0 },
+  { id: 'ins_6', name: 'Tortillas de Maíz Nixtamal', category: 'Abarrotes', stock: 80, minStock: 50, unit: 'pzas', cost: 0.5 },
+  { id: 'ins_7', name: 'Aguacate Hass de Michoacán', category: 'Verduras', stock: 2.5, minStock: 5.0, unit: 'kg', cost: 65.0 },
   { id: 'ins_8', name: 'Cerveza Corona Extra 355ml', category: 'Bebidas', stock: 48, minStock: 30, unit: 'botellas', cost: 24.0 },
   { id: 'ins_9', name: 'Refresco Cola Vidrio 355ml', category: 'Bebidas', stock: 12, minStock: 24, unit: 'botellas', cost: 16.0 },
-  { id: 'ins_10', name: 'Tequila Reposado 750ml', category: 'Bar', stock: 3, minStock: 2, unit: 'botellas', cost: 380.0 },
-  { id: 'ins_11', name: 'Limón Colima Fresco', category: 'Vegetales', stock: 5.0, minStock: 3.0, unit: 'kg', cost: 35.0 },
-  { id: 'ins_12', name: 'Mezcal Espadín Artesanal', category: 'Bar', stock: 2, minStock: 2, unit: 'botellas', cost: 450.0 }
+  { id: 'ins_10', name: 'Tequila Reposado 750ml', category: 'Bebidas', stock: 3, minStock: 2, unit: 'botellas', cost: 380.0 },
+  { id: 'ins_11', name: 'Limón Colima Fresco', category: 'Verduras', stock: 5.0, minStock: 3.0, unit: 'kg', cost: 35.0 },
+  { id: 'ins_12', name: 'Mezcal Espadín Artesanal', category: 'Bebidas', stock: 2, minStock: 2, unit: 'botellas', cost: 450.0 },
+  { id: 'ins_13', name: 'Salsa Habanero Tatemada', category: 'Salsas', stock: 6.0, minStock: 4.0, unit: 'lts', cost: 45.0 },
+  { id: 'ins_14', name: 'Salsa BBQ Ahumada Artesanal', category: 'Salsas', stock: 2.5, minStock: 5.0, unit: 'lts', cost: 55.0 }
 ];
 
 const MENU_CATALOG = [
@@ -133,7 +135,7 @@ const MENU_CATALOG = [
   },
   {
     id: 'dish_6',
-    name: 'Refresco Cola en Botella',
+    name: 'Gaseosa / Refresco Cola',
     category: 'Bebidas',
     price: 45.0,
     ingredients: [
@@ -164,41 +166,41 @@ const MENU_CATALOG = [
 
 const INITIAL_TABLES = [
   {
-    id: 'tbl_1', name: 'Terraza 01', zone: 'Terraza', capacity: 4, status: 'ocupada', currentOrder: [
-      { dishId: 'dish_1', name: 'Hamburguesa Clásica Angus', price: 175.0, qty: 2, notes: 'Término medio' },
-      { dishId: 'dish_5', name: 'Cerveza Corona Extra Fría', price: 55.0, qty: 2, notes: 'Bien frías con limón' }
+    id: 'tbl_1', name: 'Mesa 1', zone: 'Terraza', capacity: 4, status: 'ocupada', currentOrder: [
+      { dishId: 'dish_1', name: 'Hamburguesa Clásica Angus', price: 175.0, qty: 2, status: 'Pendiente de preparación', notes: 'Término medio' },
+      { dishId: 'dish_5', name: 'Cerveza Corona Extra Fría', price: 55.0, qty: 2, status: 'Pendiente de preparación', notes: 'Bien frías con limón' }
     ], specialNotes: 'Mesa celebrando aniversario'
   },
   {
-    id: 'tbl_2', name: 'Terraza 02', zone: 'Terraza', capacity: 2, status: 'cuenta', currentOrder: [
-      { dishId: 'dish_4', name: 'Guacamole Tradicional con Totopos', price: 110.0, qty: 1, notes: '' },
-      { dishId: 'dish_7', name: 'Margarita Clásica de Tequila', price: 130.0, qty: 2, notes: 'Escarchada con tajín' }
+    id: 'tbl_2', name: 'Mesa 2', zone: 'Terraza', capacity: 2, status: 'ocupada', currentOrder: [
+      { dishId: 'dish_4', name: 'Guacamole Tradicional con Totopos', price: 110.0, qty: 1, status: 'Pendiente de preparación', notes: '' },
+      { dishId: 'dish_7', name: 'Margarita Clásica de Tequila', price: 130.0, qty: 2, status: 'Pendiente de preparación', notes: 'Escarchada con tajín' }
     ], specialNotes: 'Pidieron cuenta dividida'
   },
-  { id: 'tbl_3', name: 'Terraza 03', zone: 'Terraza', capacity: 6, status: 'libre', currentOrder: [], specialNotes: '' },
+  { id: 'tbl_3', name: 'Mesa 3', zone: 'Terraza', capacity: 6, status: 'libre', currentOrder: [], specialNotes: '' },
   {
-    id: 'tbl_4', name: 'Mesa 01', zone: 'Salón Principal', capacity: 4, status: 'ocupada', currentOrder: [
-      { dishId: 'dish_2', name: 'Burger Doble Tocino & Cheddar', price: 225.0, qty: 1, notes: 'Sin cebolla' },
-      { dishId: 'dish_3', name: 'Tacos de Ribeye Angus (3 pzas)', price: 195.0, qty: 1, notes: 'Salsa aparte' },
-      { dishId: 'dish_6', name: 'Refresco Cola en Botella', price: 45.0, qty: 2, notes: '' }
+    id: 'tbl_4', name: 'Mesa 4', zone: 'Salón Principal', capacity: 4, status: 'ocupada', currentOrder: [
+      { dishId: 'dish_2', name: 'Burger Doble Tocino & Cheddar', price: 225.0, qty: 1, status: 'Pendiente de preparación', notes: 'Sin cebolla' },
+      { dishId: 'dish_3', name: 'Tacos de Ribeye Angus (3 pzas)', price: 195.0, qty: 1, status: 'Pendiente de preparación', notes: 'Salsa aparte' },
+      { dishId: 'dish_6', name: 'Gaseosa / Refresco Cola', price: 45.0, qty: 2, status: 'Pendiente de preparación', notes: '' }
+    ], specialNotes: 'Cliente con prisa'
+  },
+  { id: 'tbl_5', name: 'Mesa 5', zone: 'Salón Principal', capacity: 4, status: 'libre', currentOrder: [], specialNotes: '' },
+  { id: 'tbl_6', name: 'Mesa 6', zone: 'Salón Principal', capacity: 8, status: 'libre', currentOrder: [], specialNotes: '' },
+  {
+    id: 'tbl_7', name: 'Mesa 7', zone: 'Barra', capacity: 2, status: 'ocupada', currentOrder: [
+      { dishId: 'dish_8', name: 'Mezcalina de la Casa con Cítricos', price: 145.0, qty: 2, status: 'Pendiente de preparación', notes: 'Poco hielo' }
     ], specialNotes: ''
   },
-  { id: 'tbl_5', name: 'Mesa 02', zone: 'Salón Principal', capacity: 4, status: 'libre', currentOrder: [], specialNotes: '' },
-  { id: 'tbl_6', name: 'Mesa 03', zone: 'Salón Principal', capacity: 8, status: 'libre', currentOrder: [], specialNotes: '' },
-  {
-    id: 'tbl_7', name: 'Barra 01', zone: 'Barra', capacity: 2, status: 'ocupada', currentOrder: [
-      { dishId: 'dish_8', name: 'Mezcalina de la Casa con Cítricos', price: 145.0, qty: 2, notes: 'Poco hielo' }
-    ], specialNotes: ''
-  },
-  { id: 'tbl_8', name: 'Barra 02', zone: 'Barra', capacity: 2, status: 'libre', currentOrder: [], specialNotes: '' }
+  { id: 'tbl_8', name: 'Mesa 8', zone: 'Barra', capacity: 2, status: 'libre', currentOrder: [], specialNotes: '' }
 ];
 
 const INITIAL_KITCHEN_TICKETS = [
   {
     id: 'TC-101',
     tableId: 'tbl_1',
-    tableName: 'Terraza 01',
-    status: 'Preparando',
+    tableName: 'Mesa 1',
+    status: 'Pendiente',
     items: [
       { name: 'Hamburguesa Clásica Angus', qty: 2, notes: 'Término medio' },
       { name: 'Cerveza Corona Extra Fría', qty: 2, notes: 'Bien frías con limón' }
@@ -209,12 +211,12 @@ const INITIAL_KITCHEN_TICKETS = [
   {
     id: 'TC-102',
     tableId: 'tbl_4',
-    tableName: 'Mesa 01 (Salón)',
+    tableName: 'Mesa 4',
     status: 'Pendiente',
     items: [
       { name: 'Burger Doble Tocino & Cheddar', qty: 1, notes: 'Sin cebolla' },
       { name: 'Tacos de Ribeye Angus (3 pzas)', qty: 1, notes: 'Salsa aparte' },
-      { name: 'Refresco Cola en Botella', qty: 2, notes: '' }
+      { name: 'Gaseosa / Refresco Cola', qty: 2, notes: '' }
     ],
     specialNotes: 'Cliente con prisa',
     createdAt: Date.now() - 3 * 60 * 1000
@@ -222,8 +224,8 @@ const INITIAL_KITCHEN_TICKETS = [
   {
     id: 'TC-103',
     tableId: 'tbl_7',
-    tableName: 'Barra 01',
-    status: 'Listo',
+    tableName: 'Mesa 7',
+    status: 'Pendiente',
     items: [
       { name: 'Mezcalina de la Casa con Cítricos', qty: 2, notes: 'Poco hielo' }
     ],
@@ -284,11 +286,63 @@ const INITIAL_DELIVERIES = [
   }
 ];
 
+const INITIAL_SALES_HISTORY = [
+  {
+    id: 'SALE-1001',
+    folio: '#TC-Mesa3-812',
+    type: 'mesa',
+    concept: 'Mesa 3 (Terraza)',
+    itemsSummary: '2x Hamburguesa Clásica Angus, 2x Cerveza Corona Extra Fría',
+    itemsCount: 4,
+    paymentMethod: 'Efectivo',
+    subtotal: 460.0,
+    tax: 0.0,
+    total: 460.0,
+    timestamp: Date.now() - 3 * 3600 * 1000,
+    closedBy: 'Daniel Medina'
+  },
+  {
+    id: 'SALE-1002',
+    folio: '#DEL-203',
+    type: 'delivery',
+    concept: 'Domicilio: Valeria Sotomayor (55-2244-6688)',
+    itemsSummary: '1x Guacamole Tradicional con Totopos, 2x Mezcalina de la Casa',
+    itemsCount: 3,
+    paymentMethod: 'Transferencia',
+    subtotal: 400.0,
+    tax: 0.0,
+    total: 400.0,
+    timestamp: Date.now() - 75 * 60 * 1000,
+    closedBy: 'Carlos Ruiz'
+  },
+  {
+    id: 'SALE-1003',
+    folio: '#TC-Mesa5-341',
+    type: 'mesa',
+    concept: 'Mesa 5 (Salón Principal)',
+    itemsSummary: '1x Burger Doble Tocino & Cheddar, 1x Tacos de Ribeye Angus, 2x Refresco Cola',
+    itemsCount: 4,
+    paymentMethod: 'Tarjeta',
+    subtotal: 510.0,
+    tax: 81.6,
+    total: 591.6,
+    timestamp: Date.now() - 40 * 60 * 1000,
+    closedBy: 'Daniel Medina'
+  }
+];
+
 // =============================================================================
 // 3. ESTADO GLOBAL DE LA APLICACIÓN
 // =============================================================================
 
 const STORAGE_KEY = 'terraza_control_v2_store';
+
+const DEFAULT_SETTINGS = {
+  qrImageUrl: 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=TERRAZACONTROL-PAGO-MESA-TRANSFERENCIA',
+  bankName: 'BBVA Bancomer',
+  accountOwner: 'TerrazaControl Gastrobar S.A.',
+  bankClabe: '012180015555555555'
+};
 
 let appState = {
   currentUser: null, // Objeto de SYSTEM_ROLES o null si no hay sesión
@@ -296,11 +350,15 @@ let appState = {
   tables: [],
   kitchenTickets: [],
   deliveries: [],
+  salesHistory: [],
   soundEnabled: true,
+  settings: Object.assign({}, DEFAULT_SETTINGS),
   currentTableIdForOrder: null,
   kdsFilter: 'all',
   zoneFilter: 'all',
   deliveryFilter: 'all',
+  cajaFilterMethod: 'all',
+  cajaSearchTerm: '',
   newDeliveryTempItems: []
 };
 
@@ -332,21 +390,25 @@ function playSound(type) {
 
     const now = ctx.currentTime;
 
-    if (type === 'new-order') {
-      const freqs = [523.25, 659.25, 783.99];
-      freqs.forEach((freq, idx) => {
+    if (type === 'bell' || type === 'new-order') {
+      // Campana de servicio clásica de cocina / despacho (Service Bell "Ding!")
+      const bellPartials = [
+        { freq: 1760, gain: 0.35, decay: 1.1 },
+        { freq: 2793, gain: 0.22, decay: 0.8 },
+        { freq: 3520, gain: 0.15, decay: 0.6 },
+        { freq: 4400, gain: 0.08, decay: 0.4 }
+      ];
+      bellPartials.forEach(p => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now + idx * 0.1);
-        gain.gain.setValueAtTime(0.2, now + idx * 0.1);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.35);
-
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(p.freq, now);
+        gain.gain.setValueAtTime(p.gain, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
         osc.connect(gain);
         gain.connect(ctx.destination);
-
-        osc.start(now + idx * 0.1);
-        osc.stop(now + idx * 0.1 + 0.4);
+        osc.start(now);
+        osc.stop(now + p.decay + 0.05);
       });
     } else if (type === 'ready') {
       [880, 1174.66].forEach((freq, idx) => {
@@ -406,7 +468,9 @@ function saveToLocalStorage() {
       tables: appState.tables,
       kitchenTickets: appState.kitchenTickets,
       deliveries: appState.deliveries,
-      soundEnabled: appState.soundEnabled
+      salesHistory: appState.salesHistory,
+      soundEnabled: appState.soundEnabled,
+      settings: appState.settings
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch (e) {
@@ -424,7 +488,42 @@ function loadState() {
       appState.tables = parsed.tables || INITIAL_TABLES;
       appState.kitchenTickets = parsed.kitchenTickets || INITIAL_KITCHEN_TICKETS;
       appState.deliveries = parsed.deliveries || INITIAL_DELIVERIES;
+      appState.salesHistory = parsed.salesHistory || INITIAL_SALES_HISTORY;
       appState.soundEnabled = parsed.soundEnabled !== undefined ? parsed.soundEnabled : true;
+      appState.settings = Object.assign({}, DEFAULT_SETTINGS, parsed.settings || {});
+
+      // Normalizar categorías de inventario a las permitidas en caso de datos previos
+      const categoryMigrationMap = {
+        'Panadería': 'Abarrotes',
+        'Lácteos': 'Abarrotes',
+        'Vegetales': 'Verduras',
+        'Bar': 'Bebidas'
+      };
+      const validInventoryCategories = ['Carnes', 'Verduras', 'Bebidas', 'Salsas', 'Abarrotes'];
+      if (Array.isArray(appState.inventory)) {
+        appState.inventory.forEach(item => {
+          if (categoryMigrationMap[item.category]) {
+            item.category = categoryMigrationMap[item.category];
+          } else if (!validInventoryCategories.includes(item.category)) {
+            item.category = 'Abarrotes';
+          }
+        });
+      }
+
+      // Asegurar que las mesas tengan nombres limpios Mesa 1..Mesa 8 en caso de sesiones previas
+      if (Array.isArray(appState.tables)) {
+        appState.tables.forEach((t, i) => {
+          if (t.name.startsWith('Terraza') || t.name.startsWith('Barra') || t.name.startsWith('Mesa 0')) {
+            t.name = `Mesa ${i + 1}`;
+          }
+        });
+        if (appState.tables.length < 8) {
+          appState.tables = JSON.parse(JSON.stringify(INITIAL_TABLES));
+        }
+      } else {
+        appState.tables = JSON.parse(JSON.stringify(INITIAL_TABLES));
+      }
+
       return;
     }
   } catch (e) {
@@ -441,6 +540,8 @@ function resetToDefaultDemo(notify = true) {
   appState.tables = JSON.parse(JSON.stringify(INITIAL_TABLES));
   appState.kitchenTickets = JSON.parse(JSON.stringify(INITIAL_KITCHEN_TICKETS));
   appState.deliveries = JSON.parse(JSON.stringify(INITIAL_DELIVERIES));
+  appState.salesHistory = JSON.parse(JSON.stringify(INITIAL_SALES_HISTORY));
+  appState.settings = Object.assign({}, DEFAULT_SETTINGS);
   appState.soundEnabled = true;
   appState.currentUser = currentSavedUser;
   saveToLocalStorage();
@@ -841,6 +942,86 @@ function restockAllSuggested() {
   }
 }
 
+function openInventoryReportModal() {
+  const modal = document.getElementById('modalInventoryReport');
+  const tbody = document.getElementById('inventoryReportTableBody');
+  const dateEl = document.getElementById('reportDateText');
+  const totalCountEl = document.getElementById('reportTotalCount');
+  const alertCountEl = document.getElementById('reportAlertCount');
+
+  if (!modal || !tbody) return;
+
+  const now = new Date();
+  if (dateEl) {
+    dateEl.textContent = `${now.toLocaleDateString()} ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+  }
+
+  const items = appState.inventory || [];
+  let alertCount = 0;
+
+  if (items.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+          No hay insumos registrados en el inventario.
+        </td>
+      </tr>
+    `;
+  } else {
+    tbody.innerHTML = items.map(item => {
+      const isCritical = item.stock <= (item.minStock * 0.5);
+      const isLow = item.stock <= item.minStock && !isCritical;
+      const isAlert = isCritical || isLow;
+
+      if (isAlert) alertCount++;
+
+      let statusClass = 'status-optimal';
+      let statusLabel = 'Óptimo';
+      let rowClass = '';
+
+      if (isCritical) {
+        statusClass = 'status-danger';
+        statusLabel = item.stock === 0 ? 'Agotado' : 'Crítico';
+        rowClass = 'report-row-danger';
+      } else if (isLow) {
+        statusClass = 'status-warning';
+        statusLabel = 'Stock Bajo';
+        rowClass = 'report-row-warning';
+      }
+
+      return `
+        <tr class="${rowClass}">
+          <td>
+            <div class="report-item-name">
+              <strong>${item.name}</strong>
+              <small class="report-item-id">ID: ${item.id}</small>
+            </div>
+          </td>
+          <td>
+            <span class="category-tag">${item.category}</span>
+          </td>
+          <td>
+            <span class="stock-value ${isAlert ? 'color-warning' : ''}">
+              ${item.stock} <small style="color: var(--text-muted); font-size: 0.8rem;">${item.unit}</small>
+            </span>
+          </td>
+          <td>
+            <span class="badge-status ${statusClass}">${statusLabel}</span>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  if (totalCountEl) totalCountEl.textContent = items.length;
+  if (alertCountEl) alertCountEl.textContent = alertCount;
+
+  playSound('click');
+  if (modal.showModal) modal.showModal();
+}
+
+window.openInventoryReportModal = openInventoryReportModal;
+
 window.editSupply = function (id) {
   const item = appState.inventory.find(i => i.id === id);
   if (!item) return;
@@ -936,24 +1117,19 @@ function renderTables() {
   container.innerHTML = '';
 
   filtered.forEach(table => {
+    const isFree = table.status === 'libre';
     const card = document.createElement('div');
-    card.className = `table-card state-${table.status}`;
+    card.className = `table-card ${isFree ? 'state-libre' : 'state-ocupada'}`;
     card.onclick = () => openTableOrderModal(table.id);
 
-    const itemsCount = table.currentOrder.reduce((sum, item) => sum + item.qty, 0);
-    const subtotal = table.currentOrder.reduce((sum, item) => sum + (item.price * item.qty), 0);
-    const total = subtotal * 1.16;
+    const itemsCount = (table.currentOrder || []).reduce((sum, item) => sum + item.qty, 0);
+    const subtotal = (table.currentOrder || []).reduce((sum, item) => sum + (item.price * item.qty), 0);
+    const isCard = (table.paymentMethod || 'Efectivo').toLowerCase() === 'tarjeta';
+    const total = isCard ? subtotal * 1.16 : subtotal;
+    table.total = total;
 
-    let statusBadgeText = 'Libre';
-    let statusBadgeClass = 'status-optimal';
-
-    if (table.status === 'ocupada') {
-      statusBadgeText = 'Ocupada';
-      statusBadgeClass = 'status-warning';
-    } else if (table.status === 'cuenta') {
-      statusBadgeText = 'En Cuenta';
-      statusBadgeClass = 'status-info';
-    }
+    const statusBadgeText = isFree ? '🟢 Libre' : '🔴 Ocupada';
+    const statusBadgeClass = isFree ? 'status-optimal' : 'status-danger';
 
     card.innerHTML = `
       <div class="table-card-top">
@@ -967,10 +1143,10 @@ function renderTables() {
       </div>
 
       <div class="table-card-body">
-        ${table.status === 'libre' ? `
+        ${isFree ? `
           <div class="table-free-info">
-            <p>Mesa disponible</p>
-            <small style="color: var(--text-muted);">Clic para abrir comanda</small>
+            <p style="color: var(--success); font-weight: 700;">Mesa Disponible</p>
+            <small style="color: var(--text-muted);">Clic en la mesa para tomar pedido</small>
           </div>
         ` : `
           <div class="table-busy-info">
@@ -980,7 +1156,7 @@ function renderTables() {
             </div>
             <div class="busy-stat-row">
               <span>Total acumulado:</span>
-              <strong style="color: var(--primary-light);">$${total.toFixed(2)}</strong>
+              <strong style="color: #f87171;">$${total.toFixed(2)}${isCard ? ' (c/IVA)' : ''}</strong>
             </div>
             ${table.specialNotes ? `
               <div style="font-size: 0.75rem; color: #fbbf24; margin-top: 0.2rem;">
@@ -992,16 +1168,16 @@ function renderTables() {
       </div>
 
       <div class="table-card-actions" onclick="event.stopPropagation()">
-        ${table.status === 'libre' ? `
+        ${isFree ? `
           <button class="btn-primary btn-block btn-sm" onclick="openTableOrderModal('${table.id}')">
-            Abrir Mesa / Pedir
+            Tomar Pedido
           </button>
         ` : `
           <button class="btn-secondary btn-sm" style="flex: 1;" onclick="openTableOrderModal('${table.id}')">
-            Ver Pedido (${itemsCount})
+            Gestionar Orden (${itemsCount})
           </button>
-          <button class="btn-primary btn-sm" onclick="showReceiptModal('${table.id}')" title="Cobrar / Pre-cuenta">
-            Cobrar
+          <button class="btn-primary btn-sm" onclick="openTableOrderModal('${table.id}')" title="Cobrar / Pre-cuenta">
+            Cerrar Mesa
           </button>
         `}
       </div>
@@ -1027,9 +1203,15 @@ function openTableOrderModal(tableId) {
   document.getElementById('ticketTableRef').textContent = table.name;
   document.getElementById('ticketSpecialNotes').value = table.specialNotes || '';
 
+  const paymentSelect = document.getElementById('ticketPaymentMethod');
+  if (paymentSelect) {
+    paymentSelect.value = table.paymentMethod || 'Efectivo';
+  }
+
   const badge = document.getElementById('orderModalStatusBadge');
-  badge.textContent = table.status.toUpperCase();
-  badge.className = `badge status-${table.status === 'libre' ? 'optimal' : table.status === 'ocupada' ? 'warning' : 'info'}`;
+  const isFree = table.status === 'libre';
+  badge.textContent = isFree ? 'LIBRE (VERDE)' : 'OCUPADA (ROJO)';
+  badge.className = `badge ${isFree ? 'status-optimal' : 'status-danger'}`;
 
   renderPosCatalog();
   renderPosTicket();
@@ -1105,9 +1287,16 @@ function renderPosTicket() {
     table.currentOrder.forEach((item, index) => {
       const itemRow = document.createElement('div');
       itemRow.className = 'pos-ticket-item';
+      const isPendingKitchen = item.status === 'Pendiente de preparación';
+
       itemRow.innerHTML = `
         <div class="ticket-item-left">
-          <span class="ticket-item-title">${item.name}</span>
+          <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
+            <span class="ticket-item-title">${item.name}</span>
+            <span class="badge-status ${isPendingKitchen ? 'status-warning' : 'status-optimal'}" style="font-size: 0.68rem; padding: 1px 6px;">
+              ${isPendingKitchen ? '🟡 Pendiente de preparación' : '🟢 Por enviar'}
+            </span>
+          </div>
           <span class="ticket-item-sub">$${(item.price * item.qty).toFixed(2)} ($${item.price.toFixed(2)} c/u)</span>
           <input 
             type="text" 
@@ -1127,13 +1316,42 @@ function renderPosTicket() {
     });
   }
 
+  // Selección de Método de Pago dinámico
+  const paymentSelect = document.getElementById('ticketPaymentMethod');
+  const paymentMethod = paymentSelect ? paymentSelect.value : (table.paymentMethod || 'Efectivo');
+  table.paymentMethod = paymentMethod;
+
   const subtotal = table.currentOrder.reduce((sum, item) => sum + (item.price * item.qty), 0);
-  const tax = subtotal * 0.16;
+  const isCard = paymentMethod.toLowerCase() === 'tarjeta';
+  const tax = isCard ? subtotal * 0.16 : 0;
   const total = subtotal + tax;
 
-  document.getElementById('ticketSubtotal').textContent = `$${subtotal.toFixed(2)}`;
-  document.getElementById('ticketTax').textContent = `$${tax.toFixed(2)}`;
-  document.getElementById('ticketTotal').textContent = `$${total.toFixed(2)}`;
+  table.total = total;
+
+  const subtotalEl = document.getElementById('ticketSubtotal');
+  if (subtotalEl) subtotalEl.textContent = `$${subtotal.toFixed(2)}`;
+
+  const taxEl = document.getElementById('ticketTax');
+  const taxLabelEl = document.getElementById('ticketTaxLabel');
+  const taxRowEl = document.getElementById('ticketTaxRow');
+  const paymentHintEl = document.getElementById('paymentMethodHint');
+
+  if (taxEl) {
+    taxEl.textContent = isCard ? `+$${tax.toFixed(2)}` : '$0.00';
+  }
+  if (taxLabelEl) {
+    taxLabelEl.textContent = isCard ? 'IVA (16% con Tarjeta):' : 'IVA (0% No aplica):';
+  }
+  if (taxRowEl) {
+    taxRowEl.style.color = isCard ? '#fbbf24' : 'var(--text-muted)';
+  }
+  if (paymentHintEl) {
+    paymentHintEl.textContent = isCard ? '(+16% IVA sumado al total)' : '(Sin IVA por defecto)';
+    paymentHintEl.style.color = isCard ? '#fbbf24' : 'var(--text-muted)';
+  }
+
+  const totalEl = document.getElementById('ticketTotal');
+  if (totalEl) totalEl.textContent = `$${total.toFixed(2)}`;
 }
 
 function addItemToTableOrder(dish) {
@@ -1149,6 +1367,7 @@ function addItemToTableOrder(dish) {
       name: dish.name,
       price: dish.price,
       qty: 1,
+      status: 'Por enviar',
       notes: ''
     });
   }
@@ -1186,15 +1405,18 @@ function sendOrderToKitchen() {
   if (!table) return;
 
   if (table.currentOrder.length === 0) {
-    showToast('Agrega al menos un platillo o bebida a la comanda', 'warning');
+    showToast('Agrega al menos un producto a la comanda antes de enviar a cocina', 'warning');
     return;
   }
 
   table.specialNotes = document.getElementById('ticketSpecialNotes').value.trim();
   table.status = 'ocupada';
 
-  // Descontar insumos automáticamente
+  // Cambiar el estado de los productos seleccionados a 'Pendiente de preparación'
   table.currentOrder.forEach(orderItem => {
+    orderItem.status = 'Pendiente de preparación';
+
+    // Descontar insumos automáticamente del inventario
     const dish = MENU_CATALOG.find(d => d.id === orderItem.dishId);
     if (dish && dish.ingredients) {
       dish.ingredients.forEach(ing => {
@@ -1207,12 +1429,13 @@ function sendOrderToKitchen() {
     }
   });
 
-  // Generar ticket de cocina
+  // Generar ticket de cocina indicando: Número de Mesa, los platos pedidos y la hora
   const ticketId = 'TC-' + Math.floor(100 + Math.random() * 900);
   const ticketItems = table.currentOrder.map(item => ({
     name: item.name,
     qty: item.qty,
-    notes: item.notes
+    notes: item.notes || '',
+    status: 'Pendiente de preparación'
   }));
 
   const newTicket = {
@@ -1227,8 +1450,8 @@ function sendOrderToKitchen() {
 
   appState.kitchenTickets.unshift(newTicket);
 
-  playSound('new-order');
-  showToast(`¡Comanda ${ticketId} enviada a Cocina! Insumos descontados.`, 'success');
+  playSound('bell');
+  showToast(`¡Comanda enviada a Cocina! Productos en "Pendiente de preparación" y ${table.name} en estado Ocupada (Rojo).`, 'success');
 
   saveToLocalStorage();
   closeModal('modalTableOrder');
@@ -1244,32 +1467,56 @@ function askTableBill() {
     return;
   }
 
-  table.status = 'cuenta';
+  table.status = 'ocupada';
   saveToLocalStorage();
   closeModal('modalTableOrder');
   renderTables();
   showReceiptModal(table.id);
-  showToast(`Mesa ${table.name} en estado "En Cuenta"`, 'info');
+  showToast(`Generando pre-cuenta para ${table.name}`, 'info');
 }
 
 function payAndFreeTable() {
   const table = appState.tables.find(t => t.id === appState.currentTableIdForOrder);
   if (!table) return;
 
-  if (confirm(`¿Confirmas el cobro y liberación de ${table.name}?`)) {
-    appState.kitchenTickets = appState.kitchenTickets.filter(tk => tk.tableId !== table.id || tk.status !== 'Listo');
+  // Registrar venta en Historial de Caja antes de vaciar la cuenta
+  if (table.currentOrder && table.currentOrder.length > 0) {
+    const paymentMethod = table.paymentMethod || 'Efectivo';
+    const subtotal = table.currentOrder.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    const isCard = paymentMethod.toLowerCase() === 'tarjeta';
+    const tax = isCard ? subtotal * 0.16 : 0;
+    const total = subtotal + tax;
 
-    table.currentOrder = [];
-    table.specialNotes = '';
-    table.status = 'libre';
+    const itemsSummary = table.currentOrder.map(i => `${i.qty}x ${i.name}`).join(', ');
+    const itemsCount = table.currentOrder.reduce((sum, i) => sum + i.qty, 0);
 
-    saveToLocalStorage();
-    closeModal('modalTableOrder');
-    closeModal('modalReceipt');
-    renderAll();
-    playSound('ready');
-    showToast(`Mesa ${table.name} cobrada y liberada con éxito`, 'success');
+    registerSale({
+      folio: `#TC-${table.name.replace(/\s+/g, '')}-${Math.floor(100 + Math.random() * 900)}`,
+      type: 'mesa',
+      concept: `${table.name} (${table.zone})`,
+      itemsSummary,
+      itemsCount,
+      paymentMethod,
+      subtotal,
+      tax,
+      total,
+      timestamp: Date.now()
+    });
   }
+
+  // Quitar comandas activas de esta mesa en cocina
+  appState.kitchenTickets = appState.kitchenTickets.filter(tk => tk.tableId !== table.id);
+
+  table.currentOrder = [];
+  table.specialNotes = '';
+  table.status = 'libre';
+
+  saveToLocalStorage();
+  closeModal('modalTableOrder');
+  closeModal('modalReceipt');
+  renderAll();
+  playSound('ready');
+  showToast(`¡${table.name} cobrada y liberada! Venta registrada en Caja y mesa libre (Verde).`, 'success');
 }
 
 // =============================================================================
@@ -1305,15 +1552,138 @@ function showReceiptModal(tableId) {
     body.appendChild(row);
   });
 
-  const tax = subtotal * 0.16;
+  const isCard = (table.paymentMethod || 'Efectivo').toLowerCase() === 'tarjeta';
+  const tax = isCard ? subtotal * 0.16 : 0;
   const grandTotal = subtotal + tax;
 
   document.getElementById('rSubtotal').textContent = `$${subtotal.toFixed(2)}`;
-  document.getElementById('rTax').textContent = `$${tax.toFixed(2)}`;
+  document.getElementById('rTax').textContent = isCard ? `$${tax.toFixed(2)}` : '$0.00 (No aplica)';
   document.getElementById('rTotal').textContent = `$${grandTotal.toFixed(2)}`;
 
   const modal = document.getElementById('modalReceipt');
   if (modal.showModal) modal.showModal();
+}
+
+// =============================================================================
+// 11.1. MODAL DE PAGO CON CÓDIGO QR / TRANSFERENCIA BANCARIA
+// =============================================================================
+
+function openQrPaymentModal() {
+  const table = appState.tables.find(t => t.id === appState.currentTableIdForOrder);
+  if (!table) {
+    showToast('Selecciona una mesa para realizar el pago', 'warning');
+    return;
+  }
+
+  // Total a pagar sin IVA (exactamente el subtotal de los consumos)
+  const subtotalSinIva = table.currentOrder.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+  const modalTableTitle = document.getElementById('qrModalTableTitle');
+  if (modalTableTitle) {
+    modalTableTitle.textContent = `${table.name} • Total Neto (Sin IVA)`;
+  }
+
+  const amountDisplay = document.getElementById('qrModalAmountDisplay');
+  if (amountDisplay) {
+    amountDisplay.textContent = `$${subtotalSinIva.toFixed(2)}`;
+  }
+
+  const qrImage = document.getElementById('qrModalImage');
+  const qrUrl = (appState.settings && appState.settings.qrImageUrl) ? appState.settings.qrImageUrl : DEFAULT_SETTINGS.qrImageUrl;
+  if (qrImage) {
+    qrImage.src = qrUrl;
+    qrImage.onerror = () => {
+      qrImage.src = DEFAULT_SETTINGS.qrImageUrl;
+    };
+  }
+
+  const bankNameEl = document.getElementById('qrModalBankName');
+  if (bankNameEl) {
+    bankNameEl.textContent = (appState.settings && appState.settings.bankName) || 'BBVA Bancomer';
+  }
+
+  const accountOwnerEl = document.getElementById('qrModalAccountOwner');
+  if (accountOwnerEl) {
+    accountOwnerEl.textContent = (appState.settings && appState.settings.accountOwner) || 'Terraza Gastrobar S.A.';
+  }
+
+  const clabeEl = document.getElementById('qrModalClabe');
+  if (clabeEl) {
+    clabeEl.textContent = (appState.settings && appState.settings.bankClabe) || '012180015555555555';
+  }
+
+  const modal = document.getElementById('modalQrPayment');
+  if (modal && modal.showModal) modal.showModal();
+}
+
+// =============================================================================
+// 11.2. CONFIGURACIÓN EXCLUSIVA DEL ADMINISTRADOR (CUENTAS Y QR BANCARIO)
+// =============================================================================
+
+function renderAdminConfig() {
+  const settings = appState.settings || DEFAULT_SETTINGS;
+
+  const inputUrl = document.getElementById('configQrImageUrl');
+  const inputBank = document.getElementById('configBankName');
+  const inputOwner = document.getElementById('configAccountOwner');
+  const inputClabe = document.getElementById('configBankClabe');
+
+  if (inputUrl) inputUrl.value = settings.qrImageUrl || '';
+  if (inputBank) inputBank.value = settings.bankName || '';
+  if (inputOwner) inputOwner.value = settings.accountOwner || '';
+  if (inputClabe) inputClabe.value = settings.bankClabe || '';
+
+  const livePreview = document.getElementById('configQrLivePreview');
+  if (livePreview) {
+    livePreview.src = settings.qrImageUrl || DEFAULT_SETTINGS.qrImageUrl;
+    livePreview.onerror = () => {
+      livePreview.src = DEFAULT_SETTINGS.qrImageUrl;
+    };
+  }
+
+  const previewBank = document.getElementById('previewBankName');
+  if (previewBank) previewBank.textContent = settings.bankName || 'Banco Configurado';
+
+  const previewOwner = document.getElementById('previewAccountOwner');
+  if (previewOwner) previewOwner.textContent = settings.accountOwner || 'Titular de la Cuenta';
+
+  const previewClabe = document.getElementById('previewClabe');
+  if (previewClabe) previewClabe.textContent = `CLABE: ${settings.bankClabe || '012180015555555555'}`;
+}
+
+function saveAdminConfigHandler(e) {
+  e.preventDefault();
+
+  const urlInput = document.getElementById('configQrImageUrl');
+  const qrUrl = urlInput ? urlInput.value.trim() : '';
+  const bankName = document.getElementById('configBankName')?.value.trim() || '';
+  const accountOwner = document.getElementById('configAccountOwner')?.value.trim() || '';
+  const bankClabe = document.getElementById('configBankClabe')?.value.trim() || '';
+
+  if (!qrUrl) {
+    showToast('Por favor ingresa una URL válida para la imagen del código QR', 'warning');
+    return;
+  }
+
+  appState.settings = {
+    qrImageUrl: qrUrl,
+    bankName: bankName || 'BBVA Bancomer',
+    accountOwner: accountOwner || 'Terraza Gastrobar S.A.',
+    bankClabe: bankClabe || '012180015555555555'
+  };
+
+  saveToLocalStorage();
+  renderAdminConfig();
+  playSound('ready');
+  showToast('¡Configuración guardada en LocalStorage! El código QR se actualizó en todas las mesas.', 'success');
+}
+
+function resetDefaultQrHandler() {
+  appState.settings = Object.assign({}, DEFAULT_SETTINGS);
+  saveToLocalStorage();
+  renderAdminConfig();
+  playSound('click');
+  showToast('Código QR restaurado al valor de demostración.', 'info');
 }
 
 // =============================================================================
@@ -1325,64 +1695,67 @@ function renderKitchenKDS() {
   const emptyState = document.getElementById('kdsEmptyState');
   if (!board) return;
 
-  const filter = appState.kdsFilter;
-  const filtered = appState.kitchenTickets.filter(tk => {
-    if (tk.status === 'Entregado') return false;
-    return filter === 'all' || tk.status === filter;
-  });
+  // Filtrar comandas activas en cocina (aquellas no marcadas como Listo ni Entregado)
+  const activeTickets = appState.kitchenTickets.filter(tk => tk.status !== 'Listo' && tk.status !== 'Entregado');
 
-  const totalActive = appState.kitchenTickets.filter(t => t.status !== 'Entregado').length;
-  const pendientes = appState.kitchenTickets.filter(t => t.status === 'Pendiente').length;
-  const preparando = appState.kitchenTickets.filter(t => t.status === 'Preparando').length;
-  const listos = appState.kitchenTickets.filter(t => t.status === 'Listo').length;
-
-  document.getElementById('kdsCountAll').textContent = totalActive;
-  document.getElementById('kdsCountPendiente').textContent = pendientes;
-  document.getElementById('kdsCountPreparando').textContent = preparando;
-  document.getElementById('kdsCountListo').textContent = listos;
-
-  document.getElementById('headerCocinaStat').textContent = `${pendientes + preparando} activos`;
+  const totalActive = activeTickets.length;
   const tabBadgeCocina = document.getElementById('tabBadgeCocina');
   if (tabBadgeCocina) {
-    tabBadgeCocina.textContent = pendientes + preparando;
-    tabBadgeCocina.style.display = (pendientes + preparando > 0) ? 'inline-block' : 'none';
+    tabBadgeCocina.textContent = totalActive;
+    tabBadgeCocina.style.display = totalActive > 0 ? 'inline-block' : 'none';
   }
 
+  const kdsCountAll = document.getElementById('kdsCountAll');
+  if (kdsCountAll) kdsCountAll.textContent = totalActive;
+  const kdsCountPendiente = document.getElementById('kdsCountPendiente');
+  if (kdsCountPendiente) kdsCountPendiente.textContent = totalActive;
+  const kdsCountPreparando = document.getElementById('kdsCountPreparando');
+  if (kdsCountPreparando) kdsCountPreparando.textContent = 0;
+  const kdsCountListo = document.getElementById('kdsCountListo');
+  if (kdsCountListo) kdsCountListo.textContent = 0;
+
+  const headerCocinaStat = document.getElementById('headerCocinaStat');
+  if (headerCocinaStat) headerCocinaStat.textContent = `${totalActive} activas`;
+
   board.innerHTML = '';
-  if (filtered.length === 0) {
-    emptyState.style.display = 'flex';
+  if (activeTickets.length === 0) {
+    if (emptyState) emptyState.style.display = 'flex';
   } else {
-    emptyState.style.display = 'none';
+    if (emptyState) emptyState.style.display = 'none';
 
-    filtered.forEach(ticket => {
+    activeTickets.forEach(ticket => {
       const card = document.createElement('div');
-      const statusLower = ticket.status.toLowerCase();
-      card.className = `kds-ticket-card ticket-${statusLower}`;
+      card.className = 'kds-ticket-card ticket-pendiente';
 
+      const orderTime = new Date(ticket.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       const elapsedMins = Math.floor((Date.now() - ticket.createdAt) / 60000);
       const elapsedSecs = Math.floor(((Date.now() - ticket.createdAt) % 60000) / 1000);
-      const timeStr = `${String(elapsedMins).padStart(2, '0')}:${String(elapsedSecs).padStart(2, '0')}`;
-
-      let timerClass = 'timer-normal';
-      if (elapsedMins >= 15) {
-        timerClass = 'timer-urgent';
-      } else if (elapsedMins >= 10) {
-        timerClass = 'timer-warn';
-      }
+      const timerStr = `${String(elapsedMins).padStart(2, '0')}:${String(elapsedSecs).padStart(2, '0')}`;
 
       card.innerHTML = `
         <div class="kds-ticket-header">
           <div class="ticket-number-box">
-            <span class="ticket-number">Ticket ${ticket.id}</span>
-            <span class="ticket-table">${ticket.tableName}</span>
+            <span class="ticket-table" style="font-size: 1.25rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 0.5rem;">
+              🍽️ ${ticket.tableName}
+            </span>
+            <span class="ticket-number" style="color: var(--text-muted); font-size: 0.78rem;">
+              Comanda #${ticket.id}
+            </span>
           </div>
-          <div class="ticket-timer-wrap ${timerClass}" title="Tiempo transcurrido en cocina">
-            <span>⏱️</span>
-            <span>${timeStr}</span>
+          <div class="ticket-time-box" style="text-align: right;">
+            <div style="font-size: 0.95rem; font-weight: 700; color: var(--primary-light);">
+              🕒 Hora: ${orderTime}
+            </div>
+            <small style="color: var(--text-muted); font-family: var(--font-mono); font-size: 0.72rem;">
+              Hace ${timerStr}
+            </small>
           </div>
         </div>
 
         <div class="kds-ticket-items">
+          <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 700; margin-bottom: 0.4rem;">
+            Platos Pedidos:
+          </div>
           ${ticket.items.map(item => `
             <div class="kds-item-row">
               <span class="kds-item-qty">${item.qty}x</span>
@@ -1395,25 +1768,15 @@ function renderKitchenKDS() {
         </div>
 
         ${ticket.specialNotes ? `
-          <div class="kds-ticket-notes">
-            ⚠️ Nota: "${ticket.specialNotes}"
+          <div class="kds-ticket-notes" style="background: rgba(245, 158, 11, 0.1); border-left: 3px solid #f59e0b; padding: 0.5rem; border-radius: 4px; font-size: 0.8rem; color: #fbbf24;">
+            ⚠️ Nota mesa: "${ticket.specialNotes}"
           </div>
         ` : ''}
 
-        <div class="kds-ticket-footer">
-          ${ticket.status === 'Pendiente' ? `
-            <button class="btn-kds-action btn-kds-prepare" onclick="updateTicketStatus('${ticket.id}', 'Preparando')">
-              <span>🔥 Preparando</span>
-            </button>
-          ` : ticket.status === 'Preparando' ? `
-            <button class="btn-kds-action btn-kds-ready" onclick="updateTicketStatus('${ticket.id}', 'Listo')">
-              <span>✅ Marcar como Listo</span>
-            </button>
-          ` : `
-            <button class="btn-kds-action btn-kds-delivered" onclick="updateTicketStatus('${ticket.id}', 'Entregado')">
-              <span>🍽️ Entregado al Cliente</span>
-            </button>
-          `}
+        <div class="kds-ticket-footer" style="padding: 0.75rem 1rem;">
+          <button class="btn-success btn-block" style="padding: 0.75rem; font-weight: 700; font-size: 0.92rem; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; gap: 0.5rem;" onclick="markTicketReady('${ticket.id}')">
+            <span>✅ Marcar como Listo</span>
+          </button>
         </div>
       `;
 
@@ -1422,23 +1785,30 @@ function renderKitchenKDS() {
   }
 }
 
-window.updateTicketStatus = function (ticketId, newStatus) {
+window.markTicketReady = function (ticketId) {
   const ticket = appState.kitchenTickets.find(t => t.id === ticketId);
   if (!ticket) return;
 
-  ticket.status = newStatus;
+  ticket.status = 'Listo';
 
-  if (newStatus === 'Preparando') {
-    playSound('click');
-    showToast(`Comanda ${ticketId} puesta en preparación`, 'info');
-  } else if (newStatus === 'Listo') {
-    playSound('ready');
-    showToast(`¡Comanda ${ticketId} lista para servir!`, 'success');
-  } else if (newStatus === 'Entregado') {
-    playSound('click');
-    showToast(`Comanda ${ticketId} entregada y archivada`, 'info');
+  // Al marcarlo como 'Listo', desaparece de la cocina
+  appState.kitchenTickets = appState.kitchenTickets.filter(t => t.id !== ticketId);
+
+  playSound('ready');
+  showToast(`¡Pedido de ${ticket.tableName} marcado como Listo! Despachado de cocina.`, 'success');
+
+  saveToLocalStorage();
+  renderKitchenKDS();
+};
+
+window.updateTicketStatus = function (ticketId, newStatus) {
+  if (newStatus === 'Listo') {
+    window.markTicketReady(ticketId);
+    return;
   }
-
+  const ticket = appState.kitchenTickets.find(t => t.id === ticketId);
+  if (!ticket) return;
+  ticket.status = newStatus;
   saveToLocalStorage();
   renderKitchenKDS();
 };
@@ -1545,7 +1915,10 @@ function renderDeliveries() {
           </div>
         </div>
 
-        <div class="delivery-actions-bar">
+        <div class="delivery-actions-bar" style="display: flex; flex-direction: column; gap: 0.5rem;">
+          <button class="btn-whatsapp" onclick="sendDeliveryWhatsApp('${deliv.id}')" title="Enviar resumen por WhatsApp">
+            <span>📱 Enviar WhatsApp</span>
+          </button>
           ${deliv.status === 'Listo' ? `
             <button class="btn-delivery-start" onclick="updateDeliveryStatus('${deliv.id}', 'En Camino')">
               <span>🛵 Salir a Reparto</span>
@@ -1567,22 +1940,68 @@ function renderDeliveries() {
   }
 }
 
+window.sendDeliveryWhatsApp = function (deliveryId) {
+  const deliv = appState.deliveries.find(d => d.id === deliveryId);
+  if (!deliv) return;
+
+  let cleanPhone = deliv.phone.replace(/[^0-9]/g, '');
+  if (cleanPhone.length === 10) {
+    cleanPhone = '52' + cleanPhone;
+  }
+
+  const itemsList = deliv.items.map(i => `• ${i.qty}x ${i.name} ($${(i.price * i.qty).toFixed(2)})`).join('\n');
+
+  const msg = `🛵 *TERRAZACONTROL - DETALLE DE TU PEDIDO*\n\n` +
+    `¡Hola *${deliv.client}*! Tu pedido *#${deliv.id}* está en proceso:\n\n` +
+    `📋 *Resumen de la Orden:*\n${itemsList}\n\n` +
+    `💰 *Total a Cobrar:* $${deliv.total.toFixed(2)}\n` +
+    `💳 *Método de Pago:* ${deliv.paymentMethod}${deliv.cashChangeNote ? ` (${deliv.cashChangeNote})` : ''}\n\n` +
+    `📍 *Dirección de Entrega:*\n${deliv.address}\n` +
+    (deliv.notes ? `📌 *Notas:* ${deliv.notes}\n\n` : '\n') +
+    `¡Gracias por tu preferencia! En breve te informamos sobre tu entrega.`;
+
+  const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
+  window.open(waUrl, '_blank');
+  showToast(`Abriendo WhatsApp para pedido #${deliv.id}...`, 'info');
+};
+
 window.updateDeliveryStatus = function (deliveryId, newStatus) {
   const deliv = appState.deliveries.find(d => d.id === deliveryId);
   if (!deliv) return;
 
+  const prevStatus = deliv.status;
   deliv.status = newStatus;
 
   if (newStatus === 'En Camino') {
     playSound('delivery');
-    showToast(`Pedido ${deliveryId} puesto en camino para entrega`, 'info');
+    showToast(`Pedido #${deliveryId} en camino para entrega`, 'info');
   } else if (newStatus === 'Entregado') {
+    // Si no estaba registrado previamente como entregado, registrar en Historial de Ventas
+    if (prevStatus !== 'Entregado') {
+      const itemsSummary = deliv.items.map(i => `${i.qty}x ${i.name}`).join(', ');
+      const itemsCount = deliv.items.reduce((sum, i) => sum + i.qty, 0);
+
+      registerSale({
+        folio: `#${deliv.id}`,
+        type: 'delivery',
+        concept: `Domicilio: ${deliv.client} (${deliv.phone})`,
+        itemsSummary,
+        itemsCount,
+        paymentMethod: deliv.paymentMethod || 'Efectivo',
+        subtotal: deliv.total,
+        tax: 0,
+        total: deliv.total,
+        timestamp: Date.now()
+      });
+    }
+
     playSound('ready');
-    showToast(`¡Pedido ${deliveryId} entregado con éxito! Cobro liquidado.`, 'success');
+    showToast(`¡Pedido #${deliveryId} entregado con éxito! Cobro liquidado y guardado en Caja.`, 'success');
   }
 
   saveToLocalStorage();
   renderDeliveries();
+  renderCajaReportes();
 };
 
 function populateDeliveryDishSelect() {
@@ -1719,8 +2138,184 @@ function saveNewDeliveryHandler(e) {
   closeModal('modalNewDelivery');
   renderAll();
 
-  playSound('new-order');
-  showToast(`Pedido a domicilio ${delivId} registrado y enviado a cocina`, 'success');
+  playSound('bell');
+  showToast(`Pedido a domicilio #${delivId} registrado y enviado a cocina`, 'success');
+}
+
+// =============================================================================
+// 13.1. MÓDULO DE CAJA / REPORTES Y CIERRE DEL DÍA (HISTORIAL DE VENTAS)
+// =============================================================================
+
+function registerSale(saleData) {
+  if (!appState.salesHistory) {
+    appState.salesHistory = [];
+  }
+
+  const newSale = {
+    id: 'SALE-' + Math.floor(1000 + Math.random() * 9000),
+    folio: saleData.folio || `#TC-${Math.floor(1000 + Math.random() * 9000)}`,
+    type: saleData.type || 'mesa', // 'mesa' | 'delivery'
+    concept: saleData.concept || 'Consumo en Sala',
+    itemsSummary: saleData.itemsSummary || '',
+    itemsCount: saleData.itemsCount || 1,
+    paymentMethod: saleData.paymentMethod || 'Efectivo',
+    subtotal: Number(saleData.subtotal || saleData.total || 0),
+    tax: Number(saleData.tax || 0),
+    total: Number(saleData.total || 0),
+    timestamp: saleData.timestamp || Date.now(),
+    closedBy: appState.currentUser ? appState.currentUser.name : 'Administrador'
+  };
+
+  appState.salesHistory.unshift(newSale);
+  saveToLocalStorage();
+  renderCajaReportes();
+}
+
+function renderCajaReportes() {
+  const tableBody = document.getElementById('cajaSalesTableBody');
+  const emptyState = document.getElementById('cajaEmptyState');
+  if (!tableBody) return;
+
+  const sales = appState.salesHistory || [];
+
+  // Cálculos automáticos de KPIs superiores
+  const totalVendido = sales.reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+  const totalEfectivo = sales
+    .filter(s => (s.paymentMethod || '').toLowerCase() === 'efectivo')
+    .reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+  const totalTarjeta = sales
+    .filter(s => (s.paymentMethod || '').toLowerCase() === 'tarjeta')
+    .reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+  const totalTransferencia = sales
+    .filter(s => (s.paymentMethod || '').toLowerCase() === 'transferencia')
+    .reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+
+  const kpiTotalEl = document.getElementById('kpiCajaTotalVendido');
+  const kpiEfectivoEl = document.getElementById('kpiCajaEfectivo');
+  const kpiTarjetaEl = document.getElementById('kpiCajaTarjeta');
+  const kpiTransferenciaEl = document.getElementById('kpiCajaTransferencia');
+  const ticketsCountEl = document.getElementById('kpiCajaTicketsCount');
+
+  if (kpiTotalEl) kpiTotalEl.textContent = `$${totalVendido.toFixed(2)}`;
+  if (kpiEfectivoEl) kpiEfectivoEl.textContent = `$${totalEfectivo.toFixed(2)}`;
+  if (kpiTarjetaEl) kpiTarjetaEl.textContent = `$${totalTarjeta.toFixed(2)}`;
+  if (kpiTransferenciaEl) kpiTransferenciaEl.textContent = `$${totalTransferencia.toFixed(2)}`;
+
+  // Filtros y búsqueda
+  const currentFilter = appState.cajaFilterMethod || 'all';
+  const searchTerm = (appState.cajaSearchTerm || '').toLowerCase().trim();
+
+  const filteredSales = sales.filter(s => {
+    const matchFilter = currentFilter === 'all' || (s.paymentMethod || '').toLowerCase() === currentFilter.toLowerCase();
+    const matchSearch = !searchTerm ||
+      (s.folio && s.folio.toLowerCase().includes(searchTerm)) ||
+      (s.concept && s.concept.toLowerCase().includes(searchTerm)) ||
+      (s.itemsSummary && s.itemsSummary.toLowerCase().includes(searchTerm)) ||
+      (s.paymentMethod && s.paymentMethod.toLowerCase().includes(searchTerm)) ||
+      (s.closedBy && s.closedBy.toLowerCase().includes(searchTerm));
+    return matchFilter && matchSearch;
+  });
+
+  if (ticketsCountEl) {
+    ticketsCountEl.textContent = `${filteredSales.length} ticket(s) registrado(s)`;
+  }
+
+  tableBody.innerHTML = '';
+  if (filteredSales.length === 0) {
+    if (emptyState) emptyState.style.display = 'flex';
+  } else {
+    if (emptyState) emptyState.style.display = 'none';
+
+    filteredSales.forEach(sale => {
+      const row = document.createElement('tr');
+      const isDelivery = sale.type === 'delivery';
+      const saleDate = new Date(sale.timestamp || Date.now());
+      const timeStr = saleDate.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+      const dateStr = saleDate.toLocaleDateString('es-MX', { day: '2-digit', month: 'short' });
+
+      let paymentSlug = (sale.paymentMethod || 'Efectivo').toLowerCase();
+      let paymentIcon = '💵';
+      if (paymentSlug.includes('tarjeta')) {
+        paymentSlug = 'tarjeta';
+        paymentIcon = '💳';
+      } else if (paymentSlug.includes('transferencia')) {
+        paymentSlug = 'transferencia';
+        paymentIcon = '📱';
+      } else {
+        paymentSlug = 'efectivo';
+        paymentIcon = '💵';
+      }
+
+      row.innerHTML = `
+        <td>
+          <span class="sale-folio-tag">${sale.folio}</span>
+          <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 3px;">
+            ${timeStr} • ${dateStr}
+          </div>
+        </td>
+        <td>
+          <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <span class="badge-type ${isDelivery ? 'type-delivery' : 'type-mesa'}">
+              ${isDelivery ? '🛵 Domicilio' : '🍽️ Mesa'}
+            </span>
+            <span style="font-weight: 600; color: #fff;">${sale.concept}</span>
+          </div>
+        </td>
+        <td>
+          <div class="sale-items-preview" title="${sale.itemsSummary}">${sale.itemsSummary || 'Consumo general'}</div>
+          <small style="color: var(--text-muted); font-size: 0.72rem;">${sale.itemsCount || 1} producto(s)</small>
+        </td>
+        <td>
+          <span class="sale-payment-badge badge-${paymentSlug}">
+            ${paymentIcon} ${sale.paymentMethod}
+          </span>
+          ${sale.tax > 0 ? `<small style="display: block; color: #fbbf24; font-size: 0.7rem; margin-top: 2px;">(IVA $${sale.tax.toFixed(2)})</small>` : ''}
+        </td>
+        <td>
+          <span class="sale-amount">$${Number(sale.total).toFixed(2)}</span>
+        </td>
+        <td>
+          <span style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 500;">
+            ${sale.closedBy || 'Admin'}
+          </span>
+        </td>
+      `;
+
+      tableBody.appendChild(row);
+    });
+  }
+}
+
+function closeCajaDayHandler() {
+  const sales = appState.salesHistory || [];
+  if (sales.length === 0) {
+    showToast('No hay transacciones registradas para realizar el corte de caja', 'warning');
+    return;
+  }
+
+  const totalVendido = sales.reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+  const totalEfectivo = sales
+    .filter(s => (s.paymentMethod || '').toLowerCase() === 'efectivo')
+    .reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+  const totalTarjeta = sales
+    .filter(s => (s.paymentMethod || '').toLowerCase() === 'tarjeta')
+    .reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+  const totalTransferencia = sales
+    .filter(s => (s.paymentMethod || '').toLowerCase() === 'transferencia')
+    .reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+
+  const confirmMsg = `🔒 CORTE DE CAJA DEL DÍA\n\n` +
+    `• Total Ventas: $${totalVendido.toFixed(2)} (${sales.length} órdenes cobradas)\n` +
+    `• Total Efectivo: $${totalEfectivo.toFixed(2)}\n` +
+    `• Total Tarjeta: $${totalTarjeta.toFixed(2)}\n` +
+    `• Total Transferencia: $${totalTransferencia.toFixed(2)}\n\n` +
+    `¿Deseas imprimir el comprobante oficial del corte de caja del día?`;
+
+  if (confirm(confirmMsg)) {
+    playSound('ready');
+    window.print();
+    showToast('Corte de caja generado exitosamente', 'success');
+  }
 }
 
 // =============================================================================
@@ -1791,11 +2386,42 @@ function setupModals() {
   document.getElementById('btnCancelSupplyModal')?.addEventListener('click', () => closeModal('modalSupply'));
   document.getElementById('formSupply')?.addEventListener('submit', saveSupplyHandler);
 
+  // Modal Reporte de Inventario
+  document.getElementById('btnOpenInventoryReportModal')?.addEventListener('click', openInventoryReportModal);
+  document.getElementById('btnCloseReportModal')?.addEventListener('click', () => closeModal('modalInventoryReport'));
+  document.getElementById('btnCancelReportModal')?.addEventListener('click', () => closeModal('modalInventoryReport'));
+  document.getElementById('btnPrintReport')?.addEventListener('click', () => {
+    playSound('click');
+    window.print();
+  });
+
   // Modal Pedido / POS
   document.getElementById('btnCloseOrderModal')?.addEventListener('click', () => closeModal('modalTableOrder'));
   document.getElementById('btnSendToKitchen')?.addEventListener('click', sendOrderToKitchen);
   document.getElementById('btnAskBill')?.addEventListener('click', askTableBill);
   document.getElementById('btnCloseAndPayTable')?.addEventListener('click', payAndFreeTable);
+
+  // Modal Pago QR / Transferencia
+  document.getElementById('btnOpenQrPaymentModal')?.addEventListener('click', openQrPaymentModal);
+  document.getElementById('btnCloseQrModal')?.addEventListener('click', () => closeModal('modalQrPayment'));
+  document.getElementById('btnCancelQrModal')?.addEventListener('click', () => closeModal('modalQrPayment'));
+
+  // Configuración de Administrador
+  document.getElementById('formAdminConfig')?.addEventListener('submit', saveAdminConfigHandler);
+  document.getElementById('btnResetDefaultQr')?.addEventListener('click', resetDefaultQrHandler);
+  document.getElementById('btnPreviewQrUrl')?.addEventListener('click', () => {
+    const url = document.getElementById('configQrImageUrl')?.value.trim();
+    const liveImg = document.getElementById('configQrLivePreview');
+    if (url && liveImg) {
+      liveImg.src = url;
+      showToast('Actualizando vista previa del QR...', 'info');
+    }
+  });
+
+  // Selector de Método de Pago dinámico
+  document.getElementById('ticketPaymentMethod')?.addEventListener('change', () => {
+    renderPosTicket();
+  });
 
   // Modal Nueva Mesa
   document.getElementById('btnOpenNewTableModal')?.addEventListener('click', () => {
@@ -1826,6 +2452,13 @@ function setupModals() {
   document.getElementById('btnPrintReceipt')?.addEventListener('click', () => {
     window.print();
   });
+
+  // Módulo de Caja / Reportes
+  document.getElementById('btnPrintCajaReport')?.addEventListener('click', () => {
+    playSound('click');
+    window.print();
+  });
+  document.getElementById('btnCloseCajaDay')?.addEventListener('click', closeCajaDayHandler);
 
   // Cerrar al hacer clic en el backdrop
   document.querySelectorAll('dialog.app-modal').forEach(dialog => {
@@ -1901,6 +2534,23 @@ function setupFiltersAndEvents() {
     });
   });
 
+  // Filtros y Búsqueda en Caja / Reportes
+  document.getElementById('cajaSearchInput')?.addEventListener('input', (e) => {
+    appState.cajaSearchTerm = e.target.value;
+    renderCajaReportes();
+  });
+
+  const cajaPills = document.querySelectorAll('.caja-pill');
+  cajaPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      cajaPills.forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      appState.cajaFilterMethod = pill.getAttribute('data-caja-method');
+      renderCajaReportes();
+      playSound('click');
+    });
+  });
+
   // Toggle de Sonido
   const btnSound = document.getElementById('btnSoundToggle');
   btnSound?.addEventListener('click', () => {
@@ -1970,6 +2620,8 @@ function renderAll() {
   renderTables();
   renderKitchenKDS();
   renderDeliveries();
+  renderCajaReportes();
+  renderAdminConfig();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
