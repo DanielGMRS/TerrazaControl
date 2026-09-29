@@ -112,11 +112,14 @@
   <!-- ========================================================================== -->
   <div class="app-shell" id="appShell" style="display: none;">
     
-    <!-- ENCABEZADO GLOBAL -->
+    <!-- ====================================================================== -->
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR (TOP NAVBAR) MODERNA                      -->
+    <!-- ====================================================================== -->
     <header class="app-header">
-      <div class="brand-container">
+      <!-- Izquierda: Logo y Branding -->
+      <div class="brand-container" onclick="switchTab('tab-dashboard')" style="cursor: pointer;" title="Ir al Dashboard">
         <div class="brand-logo">
-          <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>
             <path d="M7 2v20"></path>
             <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>
@@ -125,41 +128,70 @@
         <div class="brand-info">
           <div class="brand-title-wrap">
             <h1 class="brand-title">TerrazaControl</h1>
-            <span class="brand-badge">SISTEMA MULTI-ROL</span>
+            <span class="brand-badge">GASTRO OS</span>
           </div>
           <p class="brand-subtitle" id="headerSystemSubtitle">Operaciones de Restaurante en Tiempo Real</p>
         </div>
       </div>
 
-      <!-- Resumen Rápido de Estado en Vivo (condicional según rol) -->
-      <div class="header-metrics">
+      <!-- Centro: Barra de Búsqueda Global -->
+      <div class="topbar-search-container">
+        <div class="topbar-search-box">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input 
+            type="text" 
+            id="globalSearchInput" 
+            placeholder="Buscar insumos, mesas, tickets o delivery..." 
+            aria-label="Buscar en el sistema"
+            autocomplete="off"
+          >
+          <kbd class="search-kbd-hint">⌘K</kbd>
+        </div>
+        <!-- Desplegable dinámico de resultados de búsqueda -->
+        <div id="globalSearchResults" class="search-results-dropdown" style="display: none;"></div>
+      </div>
+
+      <!-- Derecha: Notificaciones, Fecha Actual, Audio y Perfil de Usuario -->
+      <div class="topbar-actions-right">
         
-        <div class="metric-chip" id="metricMesas" title="Mesas Ocupadas vs Totales">
-          <span class="chip-dot dot-amber"></span>
-          <span class="chip-label">Mesas:</span>
-          <strong class="chip-value" id="headerMesasStat">0 / 0</strong>
+        <!-- Fecha Actual en Vivo -->
+        <div class="topbar-date-pill" title="Fecha operativa actual">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span id="topbarCurrentDate">Hoy</span>
         </div>
 
-        <div class="metric-chip" id="metricCocina" title="Tickets Activos en Cocina">
-          <span class="chip-dot dot-red"></span>
-          <span class="chip-label">Cocina:</span>
-          <strong class="chip-value" id="headerCocinaStat">0 pend.</strong>
+        <!-- Botón de Notificaciones con Badge -->
+        <div class="notifications-wrapper">
+          <button id="btnNotificationsToggle" class="btn-topbar-icon" title="Notificaciones del sistema" aria-label="Notificaciones">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="notification-badge" id="topbarNotifBadge">0</span>
+          </button>
+          
+          <!-- Dropdown Flotante de Notificaciones -->
+          <div id="notificationsDropdown" class="notifications-dropdown-menu" style="display: none;">
+            <div class="notif-dropdown-header">
+              <strong>Centro de Notificaciones</strong>
+              <span class="notif-badge-pill" id="notifDropdownCount">0 alertas</span>
+            </div>
+            <div class="notif-items-list" id="notifItemsList">
+              <div class="notif-empty">No hay alertas críticas en este momento.</div>
+            </div>
+          </div>
         </div>
 
-        <div class="metric-chip" id="metricDelivery" title="Pedidos de Entrega Activos">
-          <span class="chip-dot dot-blue"></span>
-          <span class="chip-label">Delivery:</span>
-          <strong class="chip-value" id="headerDeliveryStat">0 act.</strong>
-        </div>
-
-        <div class="metric-chip" id="metricAlertas" title="Insumos con stock crítico o bajo">
-          <span class="chip-dot dot-warning"></span>
-          <span class="chip-label">Stock:</span>
-          <strong class="chip-value" id="headerAlertasStat">0</strong>
-        </div>
-
-        <!-- Mute / Unmute Audio Synth -->
-        <button id="btnSoundToggle" class="btn-sound" title="Activar/Silenciar notificaciones sonoras">
+        <!-- Mute / Unmute Audio -->
+        <button id="btnSoundToggle" class="btn-topbar-sound" title="Activar/Silenciar notificaciones sonoras">
           <svg class="icon-volume-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -167,7 +199,19 @@
           <span class="sound-text">Sonido ON</span>
         </button>
 
-        <!-- PERFIL DE USUARIO ACTIVO Y BOTÓN CERRAR SESIÓN -->
+        <!-- Chips de estado compactos (ocultos o discretos para soporte de app.js) -->
+        <div class="header-metrics-hidden" style="display: none;">
+          <span id="headerMesasStat">0 / 0</span>
+          <span id="headerCocinaStat">0 pend.</span>
+          <span id="headerDeliveryStat">0 act.</span>
+          <span id="headerAlertasStat">0</span>
+          <div id="metricMesas"></div>
+          <div id="metricCocina"></div>
+          <div id="metricDelivery"></div>
+          <div id="metricAlertas"></div>
+        </div>
+
+        <!-- Widget de Perfil de Usuario Activo y Cerrar Sesión -->
         <div class="user-session-widget">
           <div class="user-info-chip">
             <div class="user-avatar" id="headerUserAvatar">AD</div>
@@ -183,89 +227,375 @@
               <polyline points="16 17 21 12 16 7"></polyline>
               <line x1="21" y1="12" x2="9" y2="12"></line>
             </svg>
-            <span>Cerrar Sesión</span>
+            <span>Salir</span>
           </button>
         </div>
 
       </div>
     </header>
 
-    <!-- BARRA DE NAVEGACIÓN POR PESTAÑAS (FILTRADA SEGÚN EL ROL) -->
-    <nav class="tabs-nav" aria-label="Navegación de módulos autorizados">
-      
-      <!-- Pestaña 1: Inventario (Admin) -->
-      <button class="tab-button" data-tab="tab-inventario" id="tabBtnInventario" data-allowed-roles="admin">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-        </svg>
-        <span>1. Control de Inventario</span>
-        <span class="tab-badge badge-warning" id="tabBadgeInventario" style="display: none;">0</span>
-      </button>
 
-      <!-- Pestaña 2: Mesas y Pedidos (Admin, Mesero) -->
-      <button class="tab-button" data-tab="tab-mesas" id="tabBtnMesas" data-allowed-roles="admin,mesero">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M4 19v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"></path>
-          <rect x="2" y="5" width="20" height="6" rx="2"></rect>
-          <path d="M12 11v8"></path>
-        </svg>
-        <span>2. Mesas y Pedidos</span>
-        <span class="tab-badge badge-info" id="tabBadgeMesas">0</span>
-      </button>
-
-      <!-- Pestaña 3: Cocina KDS (Admin, Cocina) -->
-      <button class="tab-button" data-tab="tab-cocina" id="tabBtnCocina" data-allowed-roles="admin,cocina">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
-        </svg>
-        <span>3. Cocina en Vivo (KDS)</span>
-        <span class="tab-badge badge-danger pulse" id="tabBadgeCocina">0</span>
-      </button>
-
-      <!-- Pestaña 4: Domicilios (Admin, Repartidor) -->
-      <button class="tab-button" data-tab="tab-delivery" id="tabBtnDelivery" data-allowed-roles="admin,repartidor">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="18.5" cy="17.5" r="3.5"></circle>
-          <circle cx="5.5" cy="17.5" r="3.5"></circle>
-          <circle cx="15" cy="5" r="1"></circle>
-          <path d="M12 17.5V14l-3-3 4-3 2 3h2"></path>
-        </svg>
-        <span>4. Domicilios</span>
-        <span class="tab-badge badge-blue" id="tabBadgeDelivery">0</span>
-      </button>
-
-      <!-- Pestaña 5: Caja / Reportes (Solo Admin) -->
-      <button class="tab-button" data-tab="tab-caja" id="tabBtnCaja" data-allowed-roles="admin">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-          <line x1="2" y1="10" x2="22" y2="10"></line>
-          <path d="M6 14h2"></path>
-          <path d="M12 14h6"></path>
-        </svg>
-        <span>5. Caja / Reportes</span>
-        <span class="tab-badge badge-success" id="tabBadgeCaja" style="display: none;">0</span>
-      </button>
-
-      <!-- Pestaña 6: Configuración (Solo Admin) -->
-      <button class="tab-button" data-tab="tab-configuracion" id="tabBtnConfiguracion" data-allowed-roles="admin">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-        <span>6. Configuración</span>
-      </button>
-
-    </nav>
 
     <!-- ÁREA DE CONTENIDO DE LAS PESTAÑAS -->
     <main class="main-content">
+
+      <!-- ====================================================================== -->
+      <!-- PESTAÑA 0: DASHBOARD MODERNO DEL ADMINISTRADOR                        -->
+      <!-- ====================================================================== -->
+      <section id="tab-dashboard" class="tab-pane active" aria-labelledby="tabBtnDashboard">
+        
+        <!-- Saludo y Bienvenida -->
+        <div class="dashboard-hero-banner">
+          <div class="hero-text-content">
+            <div class="hero-live-pill">
+              <span class="live-dot-pulse"></span>
+              <span>Panel Operativo en Tiempo Real</span>
+            </div>
+            <h2 class="hero-greeting" id="dashboardGreetingTitle">¡Buenas tardes, Daniel Medina! 👋</h2>
+            <p class="hero-subtitle" id="dashboardGreetingSubtitle">
+              Resumen operativo y comercial de TerrazaControl. Monitorea cocina, mesas ocupadas y repartos con un solo vistazo.
+            </p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="switchTab('tab-mesas')">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Atender Mesa</span>
+            </button>
+            <button class="btn-secondary" onclick="switchTab('tab-caja')">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+              </svg>
+              <span>Ver Caja</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TARJETAS DE KPI (4 COLUMNAS CON ACENTOS SUAVES) -->
+        <div class="dashboard-kpi-grid">
+          
+          <!-- KPI 1: Ventas del día (Verde / Emerald suave) -->
+          <div class="dash-kpi-card kpi-emerald" onclick="switchTab('tab-caja')">
+            <div class="kpi-top-row">
+              <div class="kpi-icon-bubble bubble-emerald">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <line x1="12" y1="1" x2="12" y2="23"></line>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+              </div>
+              <span class="kpi-tag tag-emerald">Ventas Hoy</span>
+            </div>
+            <div class="kpi-data-block">
+              <span class="kpi-title-label">Ventas del Día</span>
+              <h3 class="kpi-large-number text-emerald" id="dashKpiSales">$0.00</h3>
+              <p class="kpi-detail-sub" id="dashKpiSalesDesc">0 tickets cobrados hoy</p>
+            </div>
+          </div>
+
+          <!-- KPI 2: Pedidos activos (Azul suave) -->
+          <div class="dash-kpi-card kpi-blue" onclick="switchTab('tab-cocina')">
+            <div class="kpi-top-row">
+              <div class="kpi-icon-bubble bubble-blue">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                  <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+              </div>
+              <span class="kpi-tag tag-blue">En Operación</span>
+            </div>
+            <div class="kpi-data-block">
+              <span class="kpi-title-label">Pedidos Activos</span>
+              <h3 class="kpi-large-number text-blue" id="dashKpiOrders">0</h3>
+              <p class="kpi-detail-sub" id="dashKpiOrdersDesc">0 en cocina • 0 en delivery</p>
+            </div>
+          </div>
+
+          <!-- KPI 3: Mesas ocupadas (Morado suave) -->
+          <div class="dash-kpi-card kpi-purple" onclick="switchTab('tab-mesas')">
+            <div class="kpi-top-row">
+              <div class="kpi-icon-bubble bubble-purple">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M4 19v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"></path>
+                  <rect x="2" y="5" width="20" height="6" rx="2"></rect>
+                  <path d="M12 11v8"></path>
+                </svg>
+              </div>
+              <span class="kpi-tag tag-purple" id="dashKpiTablesPct">0%</span>
+            </div>
+            <div class="kpi-data-block">
+              <span class="kpi-title-label">Mesas Ocupadas</span>
+              <h3 class="kpi-large-number text-purple" id="dashKpiTables">0 / 0</h3>
+              <p class="kpi-detail-sub" id="dashKpiTablesDesc">Salón, Terraza y Barra</p>
+            </div>
+          </div>
+
+          <!-- KPI 4: Caja actual (Naranja suave) -->
+          <div class="dash-kpi-card kpi-orange" onclick="switchTab('tab-caja')">
+            <div class="kpi-top-row">
+              <div class="kpi-icon-bubble bubble-orange">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                  <line x1="2" y1="10" x2="22" y2="10"></line>
+                  <path d="M6 14h2"></path>
+                  <path d="M12 14h6"></path>
+                </svg>
+              </div>
+              <span class="kpi-tag tag-orange">En Arqueo</span>
+            </div>
+            <div class="kpi-data-block">
+              <span class="kpi-title-label">Caja Actual</span>
+              <h3 class="kpi-large-number text-orange" id="dashKpiCaja">$0.00</h3>
+              <p class="kpi-detail-sub" id="dashKpiCajaDesc">Efectivo y pagos electrónicos</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ESTRUCTURA PRINCIPAL DEL DASHBOARD (Columna Principal + Columna Lateral Derecha) -->
+        <div class="dashboard-layout-body">
+          
+          <!-- COLUMNA PRINCIPAL IZQUIERDA: Módulos y Productos Más Vendidos -->
+          <div class="dash-col-main">
+            
+            <!-- CUADRÍCULA DE MÓDULOS (GRID PRINCIPAL) -->
+            <div class="dash-section-header">
+              <div>
+                <h3 class="dash-section-title">Módulos de Gestión</h3>
+                <p class="dash-section-subtitle">Acceso directo a las áreas de trabajo del restaurante</p>
+              </div>
+              <span class="modules-badge-total">6 Módulos Disponibles</span>
+            </div>
+
+            <div class="dashboard-modules-grid">
+              
+              <!-- Módulo 1: Inventario -->
+              <div class="module-action-card card-mod-inventario" onclick="switchTab('tab-inventario')">
+                <div class="mod-card-header">
+                  <div class="mod-icon-box box-amber">
+                    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                      <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                      <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
+                  </div>
+                  <span class="mod-status-badge badge-warning" id="dashModuleBadgeInventario">0 alertas</span>
+                </div>
+                <div class="mod-card-body">
+                  <h4 class="mod-title">Inventario</h4>
+                  <p class="mod-description">Control de insumos, niveles de stock mínimo, costos y reabastecimiento rápido.</p>
+                </div>
+                <div class="mod-card-footer">
+                  <span class="mod-action-link">Abrir Inventario</span>
+                  <span class="mod-arrow-icon">→</span>
+                </div>
+              </div>
+
+              <!-- Módulo 2: Mesas y Pedidos -->
+              <div class="module-action-card card-mod-mesas" onclick="switchTab('tab-mesas')">
+                <div class="mod-card-header">
+                  <div class="mod-icon-box box-purple">
+                    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M4 19v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"></path>
+                      <rect x="2" y="5" width="20" height="6" rx="2"></rect>
+                      <path d="M12 11v8"></path>
+                    </svg>
+                  </div>
+                  <span class="mod-status-badge badge-purple" id="dashModuleBadgeMesas">0 ocupadas</span>
+                </div>
+                <div class="mod-card-body">
+                  <h4 class="mod-title">Mesas y Pedidos</h4>
+                  <p class="mod-description">Plano interactivo de zonas (Terraza, Salón, Barra), comandas y cobro en mesa.</p>
+                </div>
+                <div class="mod-card-footer">
+                  <span class="mod-action-link">Abrir Salón</span>
+                  <span class="mod-arrow-icon">→</span>
+                </div>
+              </div>
+
+              <!-- Módulo 3: Cocina (KDS) -->
+              <div class="module-action-card card-mod-cocina" onclick="switchTab('tab-cocina')">
+                <div class="mod-card-header">
+                  <div class="mod-icon-box box-red">
+                    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+                    </svg>
+                  </div>
+                  <span class="mod-status-badge badge-red pulse" id="dashModuleBadgeCocina">0 pend.</span>
+                </div>
+                <div class="mod-card-body">
+                  <h4 class="mod-title">Cocina en Vivo (KDS)</h4>
+                  <p class="mod-description">Comandero digital en tiempo real con estados de preparación y avisos a meseros.</p>
+                </div>
+                <div class="mod-card-footer">
+                  <span class="mod-action-link">Ver Comandas</span>
+                  <span class="mod-arrow-icon">→</span>
+                </div>
+              </div>
+
+              <!-- Módulo 4: Domicilios (Delivery) -->
+              <div class="module-action-card card-mod-delivery" onclick="switchTab('tab-delivery')">
+                <div class="mod-card-header">
+                  <div class="mod-icon-box box-blue">
+                    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="18.5" cy="17.5" r="3.5"></circle>
+                      <circle cx="5.5" cy="17.5" r="3.5"></circle>
+                      <circle cx="15" cy="5" r="1"></circle>
+                      <path d="M12 17.5V14l-3-3 4-3 2 3h2"></path>
+                    </svg>
+                  </div>
+                  <span class="mod-status-badge badge-blue" id="dashModuleBadgeDelivery">0 activos</span>
+                </div>
+                <div class="mod-card-body">
+                  <h4 class="mod-title">Domicilios (Delivery)</h4>
+                  <p class="mod-description">Despacho de pedidos a domicilio, rutas de reparto y control de cobro en efectivo.</p>
+                </div>
+                <div class="mod-card-footer">
+                  <span class="mod-action-link">Ver Repartos</span>
+                  <span class="mod-arrow-icon">→</span>
+                </div>
+              </div>
+
+              <!-- Módulo 5: Reportes y Caja -->
+              <div class="module-action-card card-mod-caja" onclick="switchTab('tab-caja')">
+                <div class="mod-card-header">
+                  <div class="mod-icon-box box-green">
+                    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                      <line x1="2" y1="10" x2="22" y2="10"></line>
+                      <path d="M6 14h2"></path>
+                      <path d="M12 14h6"></path>
+                    </svg>
+                  </div>
+                  <span class="mod-status-badge badge-green" id="dashModuleBadgeCaja">Caja Activa</span>
+                </div>
+                <div class="mod-card-body">
+                  <h4 class="mod-title">Reportes y Caja</h4>
+                  <p class="mod-description">Arqueo del turno, desglose por efectivo/tarjeta/transferencia y corte del día.</p>
+                </div>
+                <div class="mod-card-footer">
+                  <span class="mod-action-link">Historial y Cierre</span>
+                  <span class="mod-arrow-icon">→</span>
+                </div>
+              </div>
+
+              <!-- Módulo 6: Configuración -->
+              <div class="module-action-card card-mod-configuracion" onclick="switchTab('tab-configuracion')">
+                <div class="mod-card-header">
+                  <div class="mod-icon-box box-slate">
+                    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                  </div>
+                  <span class="mod-status-badge badge-slate">Ajustes</span>
+                </div>
+                <div class="mod-card-body">
+                  <h4 class="mod-title">Configuración</h4>
+                  <p class="mod-description">Parámetros del sistema, cuentas bancarias para cobro SPEI y código QR de mesa.</p>
+                </div>
+                <div class="mod-card-footer">
+                  <span class="mod-action-link">Configurar</span>
+                  <span class="mod-arrow-icon">→</span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- SECCIÓN INFERIOR: PRODUCTOS MÁS VENDIDOS -->
+            <div class="dash-white-card top-products-card">
+              <div class="card-inner-header">
+                <div>
+                  <div class="title-with-pill">
+                    <span class="header-icon-pill">🔥</span>
+                    <h4 class="card-headline">Productos Más Vendidos Hoy</h4>
+                  </div>
+                  <p class="card-subheadline">Ranking de platos y bebidas con mayor rotación y volumen</p>
+                </div>
+                <button class="btn-text btn-sm" onclick="switchTab('tab-caja')">Ver Reporte Financiero</button>
+              </div>
+
+              <!-- Lista con barras de progreso simples -->
+              <div class="top-products-progress-list" id="topProductsContainer">
+                <!-- Se inyecta dinámicamente con app.js -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- COLUMNA LATERAL DERECHA: ALERTAS Y ACTIVIDAD RECIENTE -->
+          <aside class="dash-col-sidebar">
+            
+            <!-- TARJETA 1: ALERTAS DE STOCK -->
+            <div class="dash-white-card sidebar-alerts-card">
+              <div class="card-inner-header">
+                <div class="title-with-pill">
+                  <span class="header-icon-pill bg-amber-soft text-amber">⚠️</span>
+                  <h4 class="card-headline">Alertas de Stock</h4>
+                </div>
+                <span class="badge-tag-warning" id="dashAlertsCount">0</span>
+              </div>
+              <p class="card-subheadline">Insumos que requieren compra o están por debajo del mínimo.</p>
+
+              <!-- Lista dinámica de alertas de stock -->
+              <div class="sidebar-alerts-list" id="dashAlertsList">
+                <!-- Inyectado por JS -->
+              </div>
+
+              <div class="sidebar-card-footer">
+                <button class="btn-secondary btn-block btn-sm" onclick="switchTab('tab-inventario')">
+                  <span>Ir al Inventario de Insumos</span>
+                  <span>→</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- TARJETA 2: ACTIVIDAD RECIENTE -->
+            <div class="dash-white-card sidebar-activity-card">
+              <div class="card-inner-header">
+                <div class="title-with-pill">
+                  <span class="header-icon-pill bg-blue-soft text-blue">⚡</span>
+                  <h4 class="card-headline">Actividad Reciente</h4>
+                </div>
+                <span class="live-status-chip"><span class="pulse-dot-sm"></span> En Vivo</span>
+              </div>
+              <p class="card-subheadline">Eventos registrados en sala, comandas y delivery.</p>
+
+              <!-- Feed dinámico de actividad -->
+              <div class="sidebar-timeline-feed" id="dashActivityTimeline">
+                <!-- Inyectado por JS -->
+              </div>
+            </div>
+
+          </aside>
+
+        </div>
+
+      </section>
 
       <!-- ========================================== -->
       <!-- PESTAÑA 1: CONTROL DE INVENTARIO (ADMIN)   -->
       <!-- ========================================== -->
       <section id="tab-inventario" class="tab-pane" aria-labelledby="tabBtnInventario">
         
+        <!-- Breadcrumb de Retorno al Dashboard -->
+        <div class="module-breadcrumb-bar">
+          <button class="btn-breadcrumb-back" onclick="switchTab('tab-dashboard')" title="Regresar al panel principal">
+            <span>⬅ Volver al Dashboard</span>
+          </button>
+          <div class="breadcrumb-trail">
+            <span>Inicio</span>
+            <span class="breadcrumb-sep">/</span>
+            <strong>Control de Inventario</strong>
+          </div>
+        </div>
+
         <!-- Tarjetas de Resumen de Inventario -->
         <div class="kpi-grid">
           <div class="kpi-card">
@@ -406,6 +736,18 @@
       <!-- ========================================== -->
       <section id="tab-mesas" class="tab-pane" aria-labelledby="tabBtnMesas">
         
+        <!-- Breadcrumb de Retorno al Dashboard -->
+        <div class="module-breadcrumb-bar">
+          <button class="btn-breadcrumb-back" onclick="switchTab('tab-dashboard')" title="Regresar al panel principal">
+            <span>⬅ Volver al Dashboard</span>
+          </button>
+          <div class="breadcrumb-trail">
+            <span>Inicio</span>
+            <span class="breadcrumb-sep">/</span>
+            <strong>Mesas y Pedidos</strong>
+          </div>
+        </div>
+        
         <!-- Barra de Control de Salón y Mesas -->
         <div class="toolbar">
           <div class="table-zone-tabs" id="zoneFilterContainer">
@@ -439,6 +781,18 @@
       <!-- PESTAÑA 3: PANTALLA DE COCINA (ADMIN, COC) -->
       <!-- ========================================== -->
       <section id="tab-cocina" class="tab-pane" aria-labelledby="tabBtnCocina">
+        
+        <!-- Breadcrumb de Retorno al Dashboard -->
+        <div class="module-breadcrumb-bar">
+          <button class="btn-breadcrumb-back" onclick="switchTab('tab-dashboard')" title="Regresar al panel principal">
+            <span>⬅ Volver al Dashboard</span>
+          </button>
+          <div class="breadcrumb-trail">
+            <span>Inicio</span>
+            <span class="breadcrumb-sep">/</span>
+            <strong>Cocina en Vivo (KDS)</strong>
+          </div>
+        </div>
         
         <!-- Header de Comanda de Cocina -->
         <div class="kds-header">
@@ -486,6 +840,18 @@
       <!-- PESTAÑA 4: REPARTOS A DOMICILIO (DELIVERY) -->
       <!-- ========================================== -->
       <section id="tab-delivery" class="tab-pane" aria-labelledby="tabBtnDelivery">
+        
+        <!-- Breadcrumb de Retorno al Dashboard -->
+        <div class="module-breadcrumb-bar">
+          <button class="btn-breadcrumb-back" onclick="switchTab('tab-dashboard')" title="Regresar al panel principal">
+            <span>⬅ Volver al Dashboard</span>
+          </button>
+          <div class="breadcrumb-trail">
+            <span>Inicio</span>
+            <span class="breadcrumb-sep">/</span>
+            <strong>Repartos a Domicilio</strong>
+          </div>
+        </div>
         
         <!-- KPIs de Delivery -->
         <div class="kpi-grid">
@@ -582,6 +948,19 @@
       <!-- PESTAÑA 5: HISTORIAL DE VENTAS Y CAJA (EXCLUSIVA ADMINISTRADOR)        -->
       <!-- ====================================================================== -->
       <section class="tab-pane" id="tab-caja" role="tabpanel" aria-labelledby="tabBtnCaja">
+        
+        <!-- Breadcrumb de Retorno al Dashboard -->
+        <div class="module-breadcrumb-bar">
+          <button class="btn-breadcrumb-back" onclick="switchTab('tab-dashboard')" title="Regresar al panel principal">
+            <span>⬅ Volver al Dashboard</span>
+          </button>
+          <div class="breadcrumb-trail">
+            <span>Inicio</span>
+            <span class="breadcrumb-sep">/</span>
+            <strong>Historial de Ventas y Caja</strong>
+          </div>
+        </div>
+
         <div class="section-header">
           <div>
             <h2>Historial de Ventas y Cierre de Caja</h2>
@@ -717,110 +1096,210 @@
       <!-- PESTAÑA 6: CONFIGURACIÓN GENERAL (EXCLUSIVA ADMINISTRADOR)              -->
       <!-- ====================================================================== -->
       <section class="tab-pane" id="tab-configuracion" role="tabpanel" aria-labelledby="tabBtnConfiguracion">
-        <div class="section-header">
-          <div>
-            <h2>Configuración del Sistema</h2>
-            <p class="section-subtitle">Gestión de cuentas bancarias, código QR de cobro y parámetros exclusivos del Administrador.</p>
+        
+        <!-- Breadcrumb de Retorno al Dashboard -->
+        <div class="module-breadcrumb-bar">
+          <button class="btn-breadcrumb-back" onclick="switchTab('tab-dashboard')" title="Regresar al panel principal">
+            <span>⬅ Volver al Dashboard</span>
+          </button>
+          <div class="breadcrumb-trail">
+            <span>Inicio</span>
+            <span class="breadcrumb-sep">/</span>
+            <strong>Configuración del Sistema</strong>
           </div>
-          <span class="badge status-optimal" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.4rem 0.85rem; font-size: 0.825rem;">
+        </div>
+
+        <div class="config-header-banner">
+          <div class="config-header-text">
+            <h2>Ajustes y Parámetros del Sistema</h2>
+            <p>Personaliza la apariencia visual, métodos de pago electrónico y preferencias operativas de TerrazaControl.</p>
+          </div>
+          <span class="config-admin-pill">
             <span>🛡️</span>
             <span>Exclusivo Administrador</span>
           </span>
         </div>
 
-        <div class="config-grid">
-          <!-- Tarjeta de Configuración de Código QR -->
-          <div class="config-card">
-            <div class="config-card-header">
-              <div class="config-icon-badge">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="3" width="7" height="7"></rect>
-                  <rect x="14" y="3" width="7" height="7"></rect>
-                  <rect x="14" y="14" width="7" height="7"></rect>
-                  <rect x="3" y="14" width="7" height="7"></rect>
-                </svg>
+        <!-- ACORDEÓN DE PANELES COLAPSABLES -->
+        <div class="config-accordion-container">
+
+          <!-- PANEL 1: APARIENCIA (MODO OSCURO) -->
+          <details class="config-accordion-item" open id="accordionTheme">
+            <summary class="config-accordion-summary">
+              <div class="summary-left">
+                <div class="accordion-icon-box box-theme">
+                  <span class="theme-icon-emoji">🌓</span>
+                </div>
+                <div>
+                  <h3 class="accordion-title">Sección 1: Apariencia del Sistema (Modo Oscuro)</h3>
+                  <p class="accordion-desc">Alterna entre Modo Claro y Modo Oscuro con persistencia en LocalStorage.</p>
+                </div>
               </div>
-              <div>
-                <h3>Código QR para Transferencias Bancarias</h3>
-                <p class="config-card-desc">Define el enlace de la imagen del código QR que se mostrará al personal de sala para el cobro por transferencia.</p>
+              <div class="summary-right">
+                <span class="theme-status-pill" id="themeStatusPill">Modo Claro Activo ☀️</span>
+                <span class="accordion-chevron">▼</span>
+              </div>
+            </summary>
+
+            <div class="config-accordion-content">
+              <div class="theme-toggle-card">
+                <div class="theme-toggle-info">
+                  <div class="theme-toggle-labels">
+                    <strong>Esquema de Color Visual</strong>
+                    <p>Activa el tema oscuro moderno de alto contraste, ideal para entornos con poca iluminación en sala, cocina o barra.</p>
+                  </div>
+                  <div class="theme-toggle-switch-wrap">
+                    <span class="theme-switch-label">☀️ Claro</span>
+                    <label class="switch-toggle" for="themeToggleCheckbox">
+                      <input type="checkbox" id="themeToggleCheckbox" aria-label="Alternar modo oscuro">
+                      <span class="slider-round"></span>
+                    </label>
+                    <span class="theme-switch-label">🌙 Oscuro</span>
+                  </div>
+                </div>
+
+                <div class="theme-palette-preview">
+                  <div class="palette-swatch swatch-bg" title="Fondo de la aplicación"></div>
+                  <div class="palette-swatch swatch-surface" title="Superficie de tarjetas"></div>
+                  <div class="palette-swatch swatch-primary" title="Acento de marca (Ámbar)"></div>
+                  <div class="palette-swatch swatch-border" title="Bordes y divisores"></div>
+                  <span class="palette-note">Esta preferencia se guarda automáticamente en <code>LocalStorage</code> y se mantiene al recargar la página.</span>
+                </div>
               </div>
             </div>
+          </details>
 
-            <form id="formAdminConfig" class="config-form">
-              <div class="form-field">
-                <label for="configQrImageUrl">URL de la Imagen del Código QR *</label>
-                <div class="input-with-button">
-                  <input 
-                    type="url" 
-                    id="configQrImageUrl" 
-                    placeholder="https://ejemplo.com/codigo-qr.png" 
-                    required
-                  >
-                  <button type="button" class="btn-secondary btn-sm" id="btnPreviewQrUrl" title="Comprobar enlace">Probar URL</button>
-                </div>
-                <small class="field-hint">Pega el enlace directo a la imagen del QR de tu cuenta bancaria (BBVA, Mercado Pago, Nu, Santander, etc.).</small>
-              </div>
-
-              <div class="form-row">
-                <div class="form-field">
-                  <label for="configBankName">Banco / Institución (Opcional)</label>
-                  <input type="text" id="configBankName" placeholder="Ej: BBVA Bancomer">
-                </div>
-                <div class="form-field">
-                  <label for="configAccountOwner">Titular de la Cuenta (Opcional)</label>
-                  <input type="text" id="configAccountOwner" placeholder="Ej: Terraza Gastrobar S.A.">
-                </div>
-              </div>
-
-              <div class="form-field">
-                <label for="configBankClabe">CLABE Interbancaria / Cuenta (Opcional)</label>
-                <input type="text" id="configBankClabe" placeholder="Ej: 012180015555555555 o Alias SPEI">
-              </div>
-
-              <div class="config-form-actions">
-                <button type="submit" class="btn-primary" id="btnSaveAdminConfig">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
-                    <polyline points="7 3 7 8 15 8"></polyline>
+          <!-- PANEL 2: MÉTODOS DE PAGO (QR DE TRANSFERENCIA & FILE UPLOAD) -->
+          <details class="config-accordion-item" open id="accordionQr">
+            <summary class="config-accordion-summary">
+              <div class="summary-left">
+                <div class="accordion-icon-box box-qr">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
                   </svg>
-                  <span>Guardar Configuración</span>
-                </button>
-
-                <button type="button" class="btn-secondary" id="btnResetDefaultQr">
-                  <span>Restablecer QR de Demostración</span>
-                </button>
+                </div>
+                <div>
+                  <h3 class="accordion-title">Sección 2: Métodos de Pago (Código QR de Transferencias)</h3>
+                  <p class="accordion-desc">Sube la foto del código QR bancario y configura datos SPEI para cobro sin IVA en mesas.</p>
+                </div>
               </div>
-            </form>
-          </div>
-
-          <!-- Tarjeta de Vista Previa del QR en Tiempo Real -->
-          <div class="config-card config-preview-card">
-            <div class="config-card-header">
-              <h3>Vista Previa del QR para las Mesas</h3>
-              <span class="badge-status status-optimal">Sincronizado</span>
-            </div>
-            
-            <div class="qr-preview-box">
-              <div class="qr-img-frame">
-                <img id="configQrLivePreview" src="" alt="Vista previa del QR bancario" class="qr-preview-img">
+              <div class="summary-right">
+                <span class="qr-status-pill badge-status status-optimal" id="qrStatusPill">QR Sincronizado</span>
+                <span class="accordion-chevron">▼</span>
               </div>
-              <div class="qr-preview-metadata">
-                <strong id="previewBankName">Banco Configurado</strong>
-                <span id="previewAccountOwner">Titular de la Cuenta</span>
-                <span id="previewClabe" class="clabe-badge">CLABE: 012180015555555555</span>
+            </summary>
+
+            <div class="config-accordion-content">
+              <div class="qr-management-grid">
+                
+                <!-- Columna Izquierda: Subida de Archivo (Base64) y Formulario -->
+                <div class="qr-form-column">
+                  
+                  <!-- Zona Interactiva de Carga de Archivo -->
+                  <div class="qr-upload-zone" id="qrDropZone">
+                    <div class="upload-icon-circle">
+                      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                      </svg>
+                    </div>
+                    <div class="upload-instructions">
+                      <strong>Subir foto del código QR bancario</strong>
+                      <p>Arrastra tu imagen aquí o haz clic en el botón inferior para seleccionarla</p>
+                      <small>Formatos aceptados: PNG, JPG, JPEG, WEBP • Se convertirá automáticamente a Base64</small>
+                    </div>
+                    <label for="configQrFileInput" class="btn-primary btn-sm btn-upload-file">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                      </svg>
+                      <span>Seleccionar Archivo de Imagen</span>
+                    </label>
+                    <input type="file" id="configQrFileInput" accept="image/*" style="display: none;">
+                  </div>
+
+                  <!-- Formulario de Datos Bancarios SPEI -->
+                  <form id="formAdminConfig" class="config-form">
+                    <div class="form-field">
+                      <label for="configQrImageUrl">Opcional: URL directa de la imagen</label>
+                      <div class="input-with-button">
+                        <input 
+                          type="url" 
+                          id="configQrImageUrl" 
+                          placeholder="https://ejemplo.com/codigo-qr.png"
+                        >
+                        <button type="button" class="btn-secondary btn-sm" id="btnPreviewQrUrl" title="Comprobar enlace">Probar URL</button>
+                      </div>
+                      <small class="field-hint">Si subes un archivo, este campo se actualizará automáticamente con la referencia Base64.</small>
+                    </div>
+
+                    <div class="form-row">
+                      <div class="form-field">
+                        <label for="configBankName">Banco / Institución (Opcional)</label>
+                        <input type="text" id="configBankName" placeholder="Ej: BBVA Bancomer">
+                      </div>
+                      <div class="form-field">
+                        <label for="configAccountOwner">Titular de la Cuenta (Opcional)</label>
+                        <input type="text" id="configAccountOwner" placeholder="Ej: Terraza Gastrobar S.A.">
+                      </div>
+                    </div>
+
+                    <div class="form-field">
+                      <label for="configBankClabe">CLABE Interbancaria / Cuenta / Alias (Opcional)</label>
+                      <input type="text" id="configBankClabe" placeholder="Ej: 012180015555555555 o Alias SPEI">
+                    </div>
+
+                    <div class="config-form-actions">
+                      <button type="submit" class="btn-primary" id="btnSaveAdminConfig">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                          <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                          <polyline points="7 3 7 8 15 8"></polyline>
+                        </svg>
+                        <span>Guardar Configuración</span>
+                      </button>
+
+                      <button type="button" class="btn-secondary" id="btnResetDefaultQr">
+                        <span>Restablecer QR Demo</span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+
+                <!-- Columna Derecha: Vista Previa en Vivo del QR -->
+                <div class="qr-preview-column">
+                  <div class="preview-card-wrapper">
+                    <div class="preview-header">
+                      <strong>Vista Previa del QR en Mesas</strong>
+                      <span class="preview-tag">Sincronizado</span>
+                    </div>
+                    
+                    <div class="qr-preview-box">
+                      <div class="qr-img-frame">
+                        <img id="configQrLivePreview" src="" alt="Vista previa del QR bancario" class="qr-preview-img">
+                      </div>
+                      <div class="qr-preview-metadata">
+                        <strong id="previewBankName">Banco Configurado</strong>
+                        <span id="previewAccountOwner">Titular de la Cuenta</span>
+                        <span id="previewClabe" class="clabe-badge">CLABE: 012180015555555555</span>
+                      </div>
+                    </div>
+
+                    <div class="preview-footnote">
+                      📱 Esta es la imagen exacta que se abrirá al pulsar el botón <strong>"Pago QR / Transferencia"</strong> en el modal de cobro de mesas.
+                    </div>
+                  </div>
+                </div>
+
               </div>
             </div>
+          </details>
 
-            <div class="config-info-callout">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--primary);">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-              </svg>
-              <span>Esta configuración se guarda en <code>LocalStorage</code> y actualiza al instante la imagen mostrada por el botón <strong>"Pago QR / Transferencia"</strong> en el modal de mesas.</span>
-            </div>
-          </div>
         </div>
       </section>
 

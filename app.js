@@ -16,7 +16,7 @@ const SYSTEM_ROLES = {
     role: 'admin',
     title: 'Administrador General',
     avatar: '👑',
-    allowedTabs: ['tab-inventario', 'tab-mesas', 'tab-cocina', 'tab-delivery', 'tab-caja', 'tab-configuracion'],
+    allowedTabs: ['tab-dashboard', 'tab-inventario', 'tab-mesas', 'tab-cocina', 'tab-delivery', 'tab-caja', 'tab-configuracion'],
     badgeClass: 'role-badge-admin',
     systemSubtitle: 'Control Total de Operaciones Gastronómicas'
   },
@@ -483,7 +483,11 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      appState.currentUser = parsed.currentUser || null;
+      if (parsed.currentUser && parsed.currentUser.role && SYSTEM_ROLES[parsed.currentUser.role]) {
+        appState.currentUser = SYSTEM_ROLES[parsed.currentUser.role];
+      } else {
+        appState.currentUser = parsed.currentUser || null;
+      }
       appState.inventory = parsed.inventory || INITIAL_INVENTORY;
       appState.tables = parsed.tables || INITIAL_TABLES;
       appState.kitchenTickets = parsed.kitchenTickets || INITIAL_KITCHEN_TICKETS;
@@ -491,6 +495,10 @@ function loadState() {
       appState.salesHistory = parsed.salesHistory || INITIAL_SALES_HISTORY;
       appState.soundEnabled = parsed.soundEnabled !== undefined ? parsed.soundEnabled : true;
       appState.settings = Object.assign({}, DEFAULT_SETTINGS, parsed.settings || {});
+      const storedQr = localStorage.getItem('terraza_qr_base64');
+      if (storedQr) {
+        appState.settings.qrImageUrl = storedQr;
+      }
 
       // Normalizar categorías de inventario a las permitidas en caso de datos previos
       const categoryMigrationMap = {
@@ -622,32 +630,45 @@ function applyUserSession() {
   roleBadge.className = `user-role-badge ${user.badgeClass}`;
 
   document.getElementById('headerSystemSubtitle').textContent = user.systemSubtitle;
-  document.getElementById('footerUserRoleLabel').textContent = `${user.name} • ${user.title}`;
+  const footerLabel = document.getElementById('footerUserRoleLabel');
+  if (footerLabel) footerLabel.textContent = `${user.name} • ${user.title}`;
 
-  // Filtrar Pestañas según el rol
+  // Filtrar Pestañas si existen botones secundarios en el DOM
   const tabButtons = document.querySelectorAll('.tab-button');
-  let firstAvailableTab = null;
-
   tabButtons.forEach(btn => {
     const allowed = (btn.getAttribute('data-allowed-roles') || '').split(',');
     if (allowed.includes(user.role)) {
       btn.style.display = 'inline-flex';
-      if (!firstAvailableTab) firstAvailableTab = btn;
     } else {
       btn.style.display = 'none';
       btn.classList.remove('active');
     }
   });
 
-  // Ocultar paneles que no correspondan y activar la primera pestaña permitida
+  // Determinar pestaña inicial según el rol del usuario
+  let initialTab = 'tab-dashboard';
+  if (user.role === 'cocina') initialTab = 'tab-cocina';
+  else if (user.role === 'mesero') initialTab = 'tab-mesas';
+  else if (user.role === 'repartidor') initialTab = 'tab-delivery';
+  else if (user.role === 'admin') initialTab = 'tab-dashboard';
+
+  // Mostrar u ocultar botones de retorno al Dashboard según permisos del rol
+  const backButtons = document.querySelectorAll('.btn-breadcrumb-back');
+  backButtons.forEach(btn => {
+    if (user.allowedTabs && user.allowedTabs.includes('tab-dashboard')) {
+      btn.style.display = 'inline-flex';
+    } else {
+      btn.style.display = 'none';
+    }
+  });
+
+  // Ocultar todos los paneles y activar la pestaña inicial permitida
   const allPanes = document.querySelectorAll('.tab-pane');
   allPanes.forEach(pane => pane.classList.remove('active'));
 
-  if (firstAvailableTab) {
-    firstAvailableTab.classList.add('active');
-    const targetId = firstAvailableTab.getAttribute('data-tab');
-    const targetPane = document.getElementById(targetId);
-    if (targetPane) targetPane.classList.add('active');
+  const targetPane = document.getElementById(initialTab);
+  if (targetPane) {
+    targetPane.classList.add('active');
   }
 
   // Restricciones de interfaz según el rol
@@ -921,6 +942,8 @@ window.quickRestock = function (id, amount) {
   item.stock = parseFloat((item.stock + amount).toFixed(2));
   saveToLocalStorage();
   renderInventory();
+  renderDashboard();
+  renderNotifications();
   playSound('click');
   showToast(`Reabastecido: +${amount} ${item.unit} a ${item.name}`, 'success');
 };
@@ -937,6 +960,8 @@ function restockAllSuggested() {
   if (count > 0) {
     saveToLocalStorage();
     renderInventory();
+    renderDashboard();
+    renderNotifications();
     playSound('click');
     showToast(`Se reabastecieron +20 unidades a ${count} insumos en alerta`, 'success');
   }
@@ -1589,7 +1614,8 @@ function openQrPaymentModal() {
   }
 
   const qrImage = document.getElementById('qrModalImage');
-  const qrUrl = (appState.settings && appState.settings.qrImageUrl) ? appState.settings.qrImageUrl : DEFAULT_SETTINGS.qrImageUrl;
+  const storedQrBase64 = localStorage.getItem('terraza_qr_base64');
+  const qrUrl = (appState.settings && appState.settings.qrImageUrl) ? appState.settings.qrImageUrl : (storedQrBase64 || DEFAULT_SETTINGS.qrImageUrl);
   if (qrImage) {
     qrImage.src = qrUrl;
     qrImage.onerror = () => {
@@ -1622,33 +1648,44 @@ function openQrPaymentModal() {
 
 function renderAdminConfig() {
   const settings = appState.settings || DEFAULT_SETTINGS;
+  const storedQrBase64 = localStorage.getItem('terraza_qr_base64');
+  const effectiveQr = (appState.settings && appState.settings.qrImageUrl) || storedQrBase64 || DEFAULT_SETTINGS.qrImageUrl;
 
   const inputUrl = document.getElementById('configQrImageUrl');
   const inputBank = document.getElementById('configBankName');
   const inputOwner = document.getElementById('configAccountOwner');
   const inputClabe = document.getElementById('configBankClabe');
 
-  if (inputUrl) inputUrl.value = settings.qrImageUrl || '';
+  if (inputUrl) inputUrl.value = effectiveQr || '';
   if (inputBank) inputBank.value = settings.bankName || '';
   if (inputOwner) inputOwner.value = settings.accountOwner || '';
   if (inputClabe) inputClabe.value = settings.bankClabe || '';
 
   const livePreview = document.getElementById('configQrLivePreview');
   if (livePreview) {
-    livePreview.src = settings.qrImageUrl || DEFAULT_SETTINGS.qrImageUrl;
+    livePreview.src = effectiveQr;
     livePreview.onerror = () => {
       livePreview.src = DEFAULT_SETTINGS.qrImageUrl;
     };
   }
 
   const previewBank = document.getElementById('previewBankName');
-  if (previewBank) previewBank.textContent = settings.bankName || 'Banco Configurado';
+  if (previewBank) previewBank.textContent = settings.bankName || 'BBVA Bancomer';
 
   const previewOwner = document.getElementById('previewAccountOwner');
-  if (previewOwner) previewOwner.textContent = settings.accountOwner || 'Titular de la Cuenta';
+  if (previewOwner) previewOwner.textContent = settings.accountOwner || 'Terraza Gastrobar S.A.';
 
   const previewClabe = document.getElementById('previewClabe');
   if (previewClabe) previewClabe.textContent = `CLABE: ${settings.bankClabe || '012180015555555555'}`;
+
+  // Sincronizar estado visual del switch de Modo Oscuro
+  const isDark = document.body.classList.contains('dark-theme');
+  const themeToggle = document.getElementById('themeToggleCheckbox');
+  if (themeToggle) themeToggle.checked = isDark;
+  const themePill = document.getElementById('themeStatusPill');
+  if (themePill) {
+    themePill.textContent = isDark ? 'Modo Oscuro Activo 🌙' : 'Modo Claro Activo ☀️';
+  }
 }
 
 function saveAdminConfigHandler(e) {
@@ -1661,7 +1698,7 @@ function saveAdminConfigHandler(e) {
   const bankClabe = document.getElementById('configBankClabe')?.value.trim() || '';
 
   if (!qrUrl) {
-    showToast('Por favor ingresa una URL válida para la imagen del código QR', 'warning');
+    showToast('Por favor sube una imagen o ingresa una URL válida para el código QR', 'warning');
     return;
   }
 
@@ -1672,6 +1709,12 @@ function saveAdminConfigHandler(e) {
     bankClabe: bankClabe || '012180015555555555'
   };
 
+  try {
+    localStorage.setItem('terraza_qr_base64', qrUrl);
+  } catch (err) {
+    console.warn('Advertencia al almacenar en LocalStorage:', err);
+  }
+
   saveToLocalStorage();
   renderAdminConfig();
   playSound('ready');
@@ -1679,11 +1722,176 @@ function saveAdminConfigHandler(e) {
 }
 
 function resetDefaultQrHandler() {
+  localStorage.removeItem('terraza_qr_base64');
   appState.settings = Object.assign({}, DEFAULT_SETTINGS);
   saveToLocalStorage();
   renderAdminConfig();
   playSound('click');
   showToast('Código QR restaurado al valor de demostración.', 'info');
+}
+
+// =============================================================================
+// 11.3. GESTIÓN DE TEMA DE APARIENCIA (MODO CLARO / MODO OSCURO CON LOCALSTORAGE)
+// =============================================================================
+const THEME_STORAGE_KEY = 'terraza_theme';
+
+function initTheme() {
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
+  applyTheme(savedTheme, false);
+
+  const themeToggle = document.getElementById('themeToggleCheckbox');
+  if (themeToggle) {
+    themeToggle.checked = (savedTheme === 'dark');
+    themeToggle.addEventListener('change', (e) => {
+      const newTheme = e.target.checked ? 'dark' : 'light';
+      applyTheme(newTheme, true);
+    });
+  }
+}
+
+function applyTheme(theme, save = true) {
+  const isDark = (theme === 'dark');
+  if (isDark) {
+    document.body.classList.add('dark-theme');
+  } else {
+    document.body.classList.remove('dark-theme');
+  }
+
+  if (save) {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+    playSound('click');
+    showToast(isDark ? 'Modo Oscuro activado 🌙' : 'Modo Claro activado ☀️', 'info');
+  }
+
+  const themeToggle = document.getElementById('themeToggleCheckbox');
+  if (themeToggle && themeToggle.checked !== isDark) {
+    themeToggle.checked = isDark;
+  }
+
+  const themePill = document.getElementById('themeStatusPill');
+  if (themePill) {
+    themePill.textContent = isDark ? 'Modo Oscuro Activo 🌙' : 'Modo Claro Activo ☀️';
+  }
+}
+
+// =============================================================================
+// 11.4. SUBIDA DE ARCHIVO QR CON FILEREADER & BASE64 EN LOCALSTORAGE
+// =============================================================================
+const QR_STORAGE_KEY = 'terraza_qr_base64';
+
+function setupQrFileUpload() {
+  const fileInput = document.getElementById('configQrFileInput');
+  const dropZone = document.getElementById('qrDropZone');
+  const previewImg = document.getElementById('configQrLivePreview');
+  const urlInput = document.getElementById('configQrImageUrl');
+  const statusPill = document.getElementById('qrStatusPill');
+
+  if (!fileInput) return;
+
+  function handleQrFile(file) {
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      showToast('Por favor selecciona un archivo de imagen válido (PNG, JPG, WEBP)', 'danger');
+      return;
+    }
+
+    if (file.size > 4 * 1024 * 1024) {
+      showToast('La imagen es mayor a 4MB. Te recomendamos una imagen más liviana para fluidez.', 'warning');
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function (event) {
+      const base64Data = event.target.result;
+
+      // 1. Guardar Base64 en LocalStorage
+      try {
+        localStorage.setItem(QR_STORAGE_KEY, base64Data);
+      } catch (err) {
+        console.warn('Advertencia al guardar QR en LocalStorage:', err);
+      }
+
+      // 2. Sincronizar en el estado de configuración global
+      if (!appState.settings) {
+        appState.settings = Object.assign({}, DEFAULT_SETTINGS);
+      }
+      appState.settings.qrImageUrl = base64Data;
+      saveToLocalStorage();
+
+      // 3. Actualizar vistas previas e inputs
+      if (previewImg) previewImg.src = base64Data;
+      if (urlInput) urlInput.value = base64Data;
+      if (statusPill) {
+        statusPill.textContent = 'QR Sincronizado ✅';
+        statusPill.className = 'qr-status-pill badge-status status-optimal';
+      }
+
+      // Sincronizar imagen en el modal de cobro si estuviera abierto
+      const modalQrImg = document.getElementById('qrModalImage');
+      if (modalQrImg) modalQrImg.src = base64Data;
+
+      playSound('ready');
+      showToast('¡Foto del código QR procesada en Base64 y guardada exitosamente!', 'success');
+    };
+
+    reader.onerror = function () {
+      showToast('Ocurrió un error al procesar el archivo de imagen', 'danger');
+    };
+
+    reader.readAsDataURL(file);
+  }
+
+  fileInput.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file) {
+      handleQrFile(file);
+    }
+  });
+
+  if (dropZone) {
+    ['dragenter', 'dragover'].forEach(name => {
+      dropZone.addEventListener(name, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.add('dragover');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(name => {
+      dropZone.addEventListener(name, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.remove('dragover');
+      });
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      const dt = e.dataTransfer;
+      const file = dt && dt.files && dt.files[0];
+      if (file) {
+        handleQrFile(file);
+      }
+    });
+  }
+
+  document.getElementById('btnPreviewQrUrl')?.addEventListener('click', () => {
+    const url = urlInput ? urlInput.value.trim() : '';
+    if (!url) {
+      showToast('Ingresa una URL antes de probar', 'warning');
+      return;
+    }
+    if (previewImg) {
+      previewImg.src = url;
+      previewImg.onerror = () => {
+        previewImg.src = DEFAULT_SETTINGS.qrImageUrl;
+        showToast('No se pudo cargar la imagen desde esa dirección URL', 'warning');
+      };
+      previewImg.onload = () => {
+        showToast('Vista previa cargada correctamente', 'success');
+      };
+    }
+  });
 }
 
 // =============================================================================
@@ -2352,22 +2560,56 @@ function saveNewTableHandler(e) {
 // 15. GESTIÓN DE MODALES Y PESTAÑAS (TABS)
 // =============================================================================
 
-function setupTabs() {
+window.switchTab = function (tabId) {
   const tabButtons = document.querySelectorAll('.tab-button');
   const tabPanes = document.querySelectorAll('.tab-pane');
+
+  // Si hay usuario autenticado, validar permisos de acceso RBAC
+  if (appState.currentUser) {
+    const user = appState.currentUser;
+    if (Array.isArray(user.allowedTabs) && !user.allowedTabs.includes(tabId)) {
+      showToast(`Módulo restringido para tu perfil (${user.title})`, 'warning');
+      return;
+    }
+  }
+
+  // Alternar clases activas en los botones de navegación
+  tabButtons.forEach(btn => {
+    if (btn.getAttribute('data-tab') === tabId) {
+      btn.classList.add('active');
+    } else {
+      btn.classList.remove('active');
+    }
+  });
+
+  // Alternar paneles de contenido
+  tabPanes.forEach(pane => {
+    if (pane.id === tabId) {
+      pane.classList.add('active');
+    } else {
+      pane.classList.remove('active');
+    }
+  });
+
+  // Si se navega al Dashboard, refrescar sus métricas
+  if (tabId === 'tab-dashboard') {
+    renderDashboard();
+    renderNotifications();
+  }
+
+  playSound('click');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+function setupTabs() {
+  const tabButtons = document.querySelectorAll('.tab-button');
 
   tabButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       const targetId = btn.getAttribute('data-tab');
-
-      tabButtons.forEach(b => b.classList.remove('active'));
-      tabPanes.forEach(p => p.classList.remove('active'));
-
-      btn.classList.add('active');
-      const targetPane = document.getElementById(targetId);
-      if (targetPane) targetPane.classList.add('active');
-
-      playSound('click');
+      if (targetId) {
+        window.switchTab(targetId);
+      }
     });
   });
 }
@@ -2578,21 +2820,623 @@ function setupFiltersAndEvents() {
 
   // Clic en chips del encabezado para navegar a pestañas autorizadas
   document.getElementById('metricMesas')?.addEventListener('click', () => {
-    document.getElementById('tabBtnMesas')?.click();
+    window.switchTab('tab-mesas');
   });
   document.getElementById('metricCocina')?.addEventListener('click', () => {
-    document.getElementById('tabBtnCocina')?.click();
+    window.switchTab('tab-cocina');
   });
   document.getElementById('metricDelivery')?.addEventListener('click', () => {
-    document.getElementById('tabBtnDelivery')?.click();
+    window.switchTab('tab-delivery');
   });
   document.getElementById('metricAlertas')?.addEventListener('click', () => {
-    document.getElementById('tabBtnInventario')?.click();
+    window.switchTab('tab-inventario');
   });
+
+  // Notificaciones flotantes
+  document.getElementById('btnNotificationsToggle')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const dd = document.getElementById('notificationsDropdown');
+    if (dd) {
+      const isVisible = dd.style.display === 'block';
+      dd.style.display = isVisible ? 'none' : 'block';
+      playSound('click');
+    }
+  });
+
+  // Cerrar menús desplegables al hacer clic fuera
+  document.addEventListener('click', (e) => {
+    const notifDropdown = document.getElementById('notificationsDropdown');
+    const notifBtn = document.getElementById('btnNotificationsToggle');
+    if (notifDropdown && notifDropdown.style.display === 'block') {
+      if (!notifDropdown.contains(e.target) && !notifBtn?.contains(e.target)) {
+        notifDropdown.style.display = 'none';
+      }
+    }
+
+    const searchDropdown = document.getElementById('globalSearchResults');
+    const searchInput = document.getElementById('globalSearchInput');
+    if (searchDropdown && searchDropdown.style.display === 'block') {
+      if (!searchDropdown.contains(e.target) && e.target !== searchInput) {
+        searchDropdown.style.display = 'none';
+      }
+    }
+  });
+
+  // Inicializar Búsqueda Global
+  setupGlobalSearch();
 }
 
 // =============================================================================
-// 17. RELOJ EN VIVO Y ACTUALIZADOR DE TIEMPOS DE COCINA
+// 17. DASHBOARD DEL ADMINISTRADOR, BARRA SUPERIOR Y NOTIFICACIONES
+// =============================================================================
+
+function updateTopbarDate() {
+  const dateEl = document.getElementById('topbarCurrentDate');
+  if (!dateEl) return;
+  const options = { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' };
+  const dateStr = new Date().toLocaleDateString('es-MX', options);
+  dateEl.textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+}
+
+function renderNotifications() {
+  const badge = document.getElementById('topbarNotifBadge');
+  const dropdownCount = document.getElementById('notifDropdownCount');
+  const itemsList = document.getElementById('notifItemsList');
+  if (!itemsList) return;
+
+  const notifs = [];
+
+  // 1. Alertas de stock bajo
+  (appState.inventory || []).forEach(item => {
+    if (item.stock <= item.minStock) {
+      notifs.push({
+        icon: '⚠️',
+        title: `Stock bajo: ${item.name}`,
+        detail: `Quedan ${item.stock} ${item.unit} (mínimo sugerido: ${item.minStock})`,
+        tab: 'tab-inventario'
+      });
+    }
+  });
+
+  // 2. Comandas en cocina pendientes o en espera (>10 min)
+  (appState.kitchenTickets || []).forEach(ticket => {
+    if (ticket.status !== 'Listo') {
+      const elapsedMins = Math.floor((Date.now() - ticket.createdAt) / 60000);
+      if (elapsedMins >= 10) {
+        notifs.push({
+          icon: '⏱️',
+          title: `Demora en Cocina: ${ticket.tableName}`,
+          detail: `Comanda en curso (${ticket.items.length} platos) hace ${elapsedMins} minutos`,
+          tab: 'tab-cocina'
+        });
+      }
+    }
+  });
+
+  // 3. Pedidos a domicilio listos para despacho
+  (appState.deliveries || []).forEach(delivery => {
+    if (delivery.status === 'Listo') {
+      notifs.push({
+        icon: '🛵',
+        title: `Delivery listo: ${delivery.id}`,
+        detail: `${delivery.client} • Destino: ${delivery.address.split(',')[0]}`,
+        tab: 'tab-delivery'
+      });
+    }
+  });
+
+  const total = notifs.length;
+  if (badge) {
+    badge.textContent = total;
+    badge.style.display = total > 0 ? 'flex' : 'none';
+  }
+  if (dropdownCount) {
+    dropdownCount.textContent = `${total} alerta${total !== 1 ? 's' : ''}`;
+  }
+
+  if (total === 0) {
+    itemsList.innerHTML = `<div class="notif-empty">No hay alertas críticas en este momento.</div>`;
+  } else {
+    itemsList.innerHTML = notifs.map(n => `
+      <div class="notif-item-row" onclick="window.switchTab('${n.tab}'); closeNotifDropdown();">
+        <div class="notif-icon-circle">${n.icon}</div>
+        <div style="flex: 1;">
+          <strong style="display: block; font-size: 0.825rem; color: #0f172a;">${n.title}</strong>
+          <small style="font-size: 0.75rem; color: #64748b;">${n.detail}</small>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function closeNotifDropdown() {
+  const dd = document.getElementById('notificationsDropdown');
+  if (dd) dd.style.display = 'none';
+}
+
+function setupGlobalSearch() {
+  const input = document.getElementById('globalSearchInput');
+  const dropdown = document.getElementById('globalSearchResults');
+  if (!input || !dropdown) return;
+
+  // Atajo rápido de teclado: ⌘K / Ctrl+K y Escape
+  window.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      input.focus();
+      input.select();
+    }
+    if (e.key === 'Escape') {
+      dropdown.style.display = 'none';
+    }
+  });
+
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    if (!q) {
+      dropdown.style.display = 'none';
+      dropdown.innerHTML = '';
+      return;
+    }
+
+    // Filtrar en Insumos
+    const foundSupplies = (appState.inventory || []).filter(i => 
+      i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q) || i.id.toLowerCase().includes(q)
+    ).slice(0, 3);
+
+    // Filtrar en Platos del Menú
+    const foundDishes = MENU_CATALOG.filter(d => 
+      d.name.toLowerCase().includes(q) || d.category.toLowerCase().includes(q)
+    ).slice(0, 3);
+
+    // Filtrar en Mesas
+    const foundTables = (appState.tables || []).filter(t => 
+      t.name.toLowerCase().includes(q) || t.zone.toLowerCase().includes(q)
+    ).slice(0, 2);
+
+    // Filtrar en Domicilios
+    const foundDeliveries = (appState.deliveries || []).filter(d => 
+      d.client.toLowerCase().includes(q) || d.id.toLowerCase().includes(q) || d.address.toLowerCase().includes(q)
+    ).slice(0, 2);
+
+    const totalFound = foundSupplies.length + foundDishes.length + foundTables.length + foundDeliveries.length;
+
+    if (totalFound === 0) {
+      dropdown.innerHTML = `
+        <div style="padding: 1.25rem; text-align: center; color: var(--text-muted); font-size: 0.85rem;">
+          No se encontraron coincidencias para "${q}"
+        </div>
+      `;
+      dropdown.style.display = 'block';
+      return;
+    }
+
+    let html = '';
+
+    if (foundSupplies.length > 0) {
+      html += `<div class="search-result-group-title">Insumos de Inventario</div>`;
+      foundSupplies.forEach(s => {
+        html += `
+          <div class="search-result-item" onclick="selectSearchResult('tab-inventario', '${s.id}')">
+            <div>
+              <strong style="color: #0f172a;">${s.name}</strong>
+              <small style="display: block; color: var(--text-muted);">Stock: ${s.stock} ${s.unit} • ${s.category}</small>
+            </div>
+            <span class="badge-status ${s.stock <= s.minStock ? 'status-warning' : 'status-optimal'}">
+              ${s.stock <= s.minStock ? 'Stock Bajo' : 'Óptimo'}
+            </span>
+          </div>
+        `;
+      });
+    }
+
+    if (foundDishes.length > 0) {
+      html += `<div class="search-result-group-title">Carta & Menú</div>`;
+      foundDishes.forEach(d => {
+        html += `
+          <div class="search-result-item" onclick="selectSearchResult('tab-mesas', '')">
+            <div>
+              <strong style="color: #0f172a;">${d.name}</strong>
+              <small style="display: block; color: var(--text-muted);">${d.category}</small>
+            </div>
+            <strong style="color: var(--primary-dark); font-family: var(--font-mono);">$${d.price.toFixed(2)}</strong>
+          </div>
+        `;
+      });
+    }
+
+    if (foundTables.length > 0) {
+      html += `<div class="search-result-group-title">Mesas del Salón</div>`;
+      foundTables.forEach(t => {
+        html += `
+          <div class="search-result-item" onclick="selectSearchResult('tab-mesas', '${t.id}')">
+            <div>
+              <strong style="color: #0f172a;">${t.name}</strong>
+              <small style="display: block; color: var(--text-muted);">${t.zone} • ${t.capacity} personas</small>
+            </div>
+            <span class="badge-status ${t.status === 'busy' ? 'status-danger' : 'status-optimal'}">
+              ${t.status === 'busy' ? 'Ocupada' : 'Libre'}
+            </span>
+          </div>
+        `;
+      });
+    }
+
+    if (foundDeliveries.length > 0) {
+      html += `<div class="search-result-group-title">Pedidos Delivery</div>`;
+      foundDeliveries.forEach(d => {
+        html += `
+          <div class="search-result-item" onclick="selectSearchResult('tab-delivery', '${d.id}')">
+            <div>
+              <strong style="color: #0f172a;">${d.client} (${d.id})</strong>
+              <small style="display: block; color: var(--text-muted);">${d.address}</small>
+            </div>
+            <span class="badge-status status-info">${d.status}</span>
+          </div>
+        `;
+      });
+    }
+
+    dropdown.innerHTML = html;
+    dropdown.style.display = 'block';
+  });
+}
+
+window.selectSearchResult = function(tabId, targetId) {
+  const dropdown = document.getElementById('globalSearchResults');
+  const input = document.getElementById('globalSearchInput');
+  if (dropdown) dropdown.style.display = 'none';
+  if (input) input.value = '';
+
+  window.switchTab(tabId);
+
+  if (tabId === 'tab-mesas' && targetId) {
+    setTimeout(() => {
+      if (typeof openOrderModal === 'function') {
+        openOrderModal(targetId);
+      }
+    }, 250);
+  } else if (tabId === 'tab-inventario' && targetId) {
+    const invInput = document.getElementById('inventorySearchInput');
+    if (invInput) {
+      invInput.value = targetId;
+      renderInventory();
+    }
+  }
+};
+
+function renderDashboard() {
+  const user = appState.currentUser;
+  const userName = user ? user.name : 'Administrador';
+
+  // 1. Saludo dinámico según la hora actual
+  const hour = new Date().getHours();
+  let greetingWord = '¡Buenas tardes';
+  let greetingIcon = '👋';
+  if (hour >= 5 && hour < 12) {
+    greetingWord = '¡Buenos días';
+    greetingIcon = '☀️';
+  } else if (hour >= 12 && hour < 19) {
+    greetingWord = '¡Buenas tardes';
+    greetingIcon = '👋';
+  } else {
+    greetingWord = '¡Buenas noches';
+    greetingIcon = '🌙';
+  }
+
+  const titleEl = document.getElementById('dashboardGreetingTitle');
+  if (titleEl) {
+    titleEl.textContent = `${greetingWord}, ${userName}! ${greetingIcon}`;
+  }
+
+  // 2. Cálculos para los 4 KPIs
+  const today = new Date();
+  const todaySales = (appState.salesHistory || []).filter(s => {
+    const d = new Date(s.timestamp);
+    return d.getDate() === today.getDate() &&
+           d.getMonth() === today.getMonth() &&
+           d.getFullYear() === today.getFullYear();
+  });
+  const totalSalesVal = todaySales.reduce((acc, s) => acc + (Number(s.total) || 0), 0);
+  const salesCount = todaySales.length;
+
+  const salesEl = document.getElementById('dashKpiSales');
+  if (salesEl) {
+    salesEl.textContent = `$${totalSalesVal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+  const salesDescEl = document.getElementById('dashKpiSalesDesc');
+  if (salesDescEl) {
+    salesDescEl.textContent = `${salesCount} ticket${salesCount !== 1 ? 's' : ''} cobrado${salesCount !== 1 ? 's' : ''} hoy`;
+  }
+
+  // Pedidos activos (Cocina + Delivery)
+  const kitchenPending = (appState.kitchenTickets || []).filter(k => k.status !== 'Listo').length;
+  const deliveryActive = (appState.deliveries || []).filter(d => d.status !== 'Entregado').length;
+  const totalActiveOrders = kitchenPending + deliveryActive;
+
+  const ordersEl = document.getElementById('dashKpiOrders');
+  if (ordersEl) ordersEl.textContent = totalActiveOrders;
+
+  const ordersDescEl = document.getElementById('dashKpiOrdersDesc');
+  if (ordersDescEl) {
+    ordersDescEl.textContent = `${kitchenPending} en cocina • ${deliveryActive} en delivery`;
+  }
+
+  // Mesas ocupadas
+  const totalTables = (appState.tables || []).length;
+  const busyTables = (appState.tables || []).filter(t => t.status === 'busy').length;
+  const occupiedPct = totalTables > 0 ? Math.round((busyTables / totalTables) * 100) : 0;
+
+  const tablesEl = document.getElementById('dashKpiTables');
+  if (tablesEl) tablesEl.textContent = `${busyTables} / ${totalTables}`;
+
+  const tablesPctEl = document.getElementById('dashKpiTablesPct');
+  if (tablesPctEl) tablesPctEl.textContent = `${occupiedPct}%`;
+
+  const tablesDescEl = document.getElementById('dashKpiTablesDesc');
+  if (tablesDescEl) {
+    tablesDescEl.textContent = `${busyTables} mesas atendiendo comensales`;
+  }
+
+  // Caja actual (Arqueo)
+  const cashVal = todaySales
+    .filter(s => s.paymentMethod === 'Efectivo')
+    .reduce((acc, s) => acc + (Number(s.total) || 0), 0);
+
+  const cajaEl = document.getElementById('dashKpiCaja');
+  if (cajaEl) {
+    cajaEl.textContent = `$${totalSalesVal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  const cajaDescEl = document.getElementById('dashKpiCajaDesc');
+  if (cajaDescEl) {
+    cajaDescEl.textContent = `Efectivo en caja: $${cashVal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  // Subtítulo descriptivo de bienvenida
+  const subEl = document.getElementById('dashboardGreetingSubtitle');
+  if (subEl) {
+    subEl.textContent = `Resumen operativo de TerrazaControl. Tienes ${totalActiveOrders} pedidos en curso, ${busyTables} mesas ocupadas y $${totalSalesVal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} en ventas del turno.`;
+  }
+
+  // 3. Badges en las 6 Tarjetas de Módulos (Grid)
+  const alertItems = (appState.inventory || []).filter(i => i.stock <= i.minStock);
+  const badgeInv = document.getElementById('dashModuleBadgeInventario');
+  if (badgeInv) {
+    if (alertItems.length > 0) {
+      badgeInv.textContent = `${alertItems.length} alertas`;
+      badgeInv.className = 'mod-status-badge badge-warning';
+    } else {
+      badgeInv.textContent = 'Stock al día';
+      badgeInv.className = 'mod-status-badge badge-green';
+    }
+  }
+
+  const badgeMesas = document.getElementById('dashModuleBadgeMesas');
+  if (badgeMesas) {
+    badgeMesas.textContent = `${busyTables} ocupadas`;
+  }
+
+  const badgeCocina = document.getElementById('dashModuleBadgeCocina');
+  if (badgeCocina) {
+    badgeCocina.textContent = `${kitchenPending} pend.`;
+    if (kitchenPending > 0) {
+      badgeCocina.classList.add('pulse');
+    } else {
+      badgeCocina.classList.remove('pulse');
+    }
+  }
+
+  const badgeDelivery = document.getElementById('dashModuleBadgeDelivery');
+  if (badgeDelivery) {
+    badgeDelivery.textContent = `${deliveryActive} activos`;
+  }
+
+  // 4. Renderizar Alertas de Stock (Sidebar derecho)
+  renderDashboardAlerts(alertItems);
+
+  // 5. Renderizar Actividad Reciente (Sidebar derecho)
+  renderDashboardActivity();
+
+  // 6. Renderizar Productos Más Vendidos (Sección inferior)
+  renderTopProducts();
+}
+
+function renderDashboardAlerts(alertItems) {
+  const countEl = document.getElementById('dashAlertsCount');
+  const listEl = document.getElementById('dashAlertsList');
+  if (!listEl) return;
+
+  if (countEl) countEl.textContent = `${alertItems.length} alertas`;
+
+  if (alertItems.length === 0) {
+    listEl.innerHTML = `
+      <div style="padding: 1.25rem 0.5rem; text-align: center; color: var(--text-muted); font-size: 0.85rem;">
+        <span style="font-size: 1.6rem; display: block; margin-bottom: 0.35rem;">✨</span>
+        ¡Excelente! Todos los insumos tienen stock por encima del nivel mínimo.
+      </div>
+    `;
+    return;
+  }
+
+  listEl.innerHTML = alertItems.slice(0, 5).map(item => `
+    <div class="sidebar-alert-item">
+      <div class="alert-info-left">
+        <span class="alert-item-name">${item.name}</span>
+        <span class="alert-item-stock">Stock actual: <strong>${item.stock}</strong> / Mín: ${item.minStock} ${item.unit}</span>
+      </div>
+      <button class="btn-alert-restock" onclick="quickRestock('${item.id}', 10)" title="Añadir +10 ${item.unit}">
+        +10 Stock
+      </button>
+    </div>
+  `).join('');
+}
+
+function renderDashboardActivity() {
+  const container = document.getElementById('dashActivityTimeline');
+  if (!container) return;
+
+  const events = [];
+
+  // Actividades de Ventas
+  (appState.salesHistory || []).forEach(s => {
+    events.push({
+      type: 'sale',
+      iconClass: 'timeline-sale',
+      iconEmoji: '💰',
+      title: `Venta cobrada ${s.folio || ''}`,
+      desc: `${s.concept || 'Servicio'} • $${Number(s.total).toFixed(2)} (${s.paymentMethod || 'Efectivo'})`,
+      timestamp: s.timestamp || (Date.now() - 3600000)
+    });
+  });
+
+  // Actividades de Cocina
+  (appState.kitchenTickets || []).forEach(k => {
+    events.push({
+      type: 'kitchen',
+      iconClass: 'timeline-order',
+      iconEmoji: '👨‍🍳',
+      title: `Comanda ${k.id} (${k.tableName})`,
+      desc: `${k.items.map(i => `${i.qty}x ${i.name}`).slice(0, 2).join(', ')}${k.items.length > 2 ? '...' : ''} • Estado: ${k.status}`,
+      timestamp: k.createdAt || (Date.now() - 1800000)
+    });
+  });
+
+  // Actividades de Delivery
+  (appState.deliveries || []).forEach(d => {
+    events.push({
+      type: 'delivery',
+      iconClass: 'timeline-delivery',
+      iconEmoji: '🛵',
+      title: `Pedido Delivery ${d.id}`,
+      desc: `${d.client} • $${Number(d.total).toFixed(2)} • Estado: ${d.status}`,
+      timestamp: d.createdAt || (Date.now() - 2400000)
+    });
+  });
+
+  // Ordenar por fecha cronológica descendente
+  events.sort((a, b) => b.timestamp - a.timestamp);
+
+  const topEvents = events.slice(0, 6);
+
+  if (topEvents.length === 0) {
+    container.innerHTML = `
+      <div style="padding: 1rem 0.5rem; text-align: center; color: var(--text-muted); font-size: 0.85rem;">
+        No hay registros recientes en la sesión.
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = topEvents.map(evt => {
+    const timeAgo = formatTimeAgo(evt.timestamp);
+    return `
+      <div class="timeline-item">
+        <div class="timeline-icon-dot ${evt.iconClass}">${evt.iconEmoji}</div>
+        <div class="timeline-body">
+          <span class="timeline-title">${evt.title}</span>
+          <span class="timeline-desc">${evt.desc}</span>
+          <span class="timeline-time">${timeAgo}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function formatTimeAgo(timestamp) {
+  const diffSec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
+  if (diffSec < 60) return 'Hace unos segundos';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `Hace ${diffMin} min`;
+  const diffHour = Math.floor(diffMin / 60);
+  if (diffHour < 24) return `Hace ${diffHour} hora${diffHour > 1 ? 's' : ''}`;
+  const diffDays = Math.floor(diffHour / 24);
+  return `Hace ${diffDays} día${diffDays > 1 ? 's' : ''}`;
+}
+
+function renderTopProducts() {
+  const container = document.getElementById('topProductsContainer');
+  if (!container) return;
+
+  const productStats = {};
+
+  MENU_CATALOG.forEach(dish => {
+    productStats[dish.name] = {
+      name: dish.name,
+      category: dish.category,
+      price: dish.price,
+      units: 0,
+      revenue: 0
+    };
+  });
+
+  // Calcular ventas desde el historial registrado
+  (appState.salesHistory || []).forEach(sale => {
+    if (sale.itemsSummary) {
+      MENU_CATALOG.forEach(dish => {
+        if (sale.itemsSummary.includes(dish.name)) {
+          const match = sale.itemsSummary.match(new RegExp(`(\\d+)x\\s*${dish.name}`));
+          const qty = match ? parseInt(match[1], 10) : 1;
+          if (productStats[dish.name]) {
+            productStats[dish.name].units += qty;
+            productStats[dish.name].revenue += qty * dish.price;
+          }
+        }
+      });
+    }
+  });
+
+  // Semilla representativa para garantizar gráficos ricos desde el inicio
+  const demoSeed = [
+    { name: 'Hamburguesa Clásica Angus', baseUnits: 28 },
+    { name: 'Cerveza Corona Extra Fría', baseUnits: 36 },
+    { name: 'Burger Doble Tocino & Cheddar', baseUnits: 22 },
+    { name: 'Tacos de Ribeye Angus (3 pzas)', baseUnits: 17 },
+    { name: 'Margarita Clásica de Tequila', baseUnits: 13 },
+    { name: 'Guacamole Tradicional con Totopos', baseUnits: 9 }
+  ];
+
+  demoSeed.forEach(seed => {
+    if (productStats[seed.name]) {
+      productStats[seed.name].units += seed.baseUnits;
+      productStats[seed.name].revenue += seed.baseUnits * productStats[seed.name].price;
+    }
+  });
+
+  const sortedList = Object.values(productStats).sort((a, b) => b.units - a.units).slice(0, 5);
+  const maxUnits = sortedList.length > 0 ? sortedList[0].units : 1;
+
+  const fillClasses = ['fill-amber', 'fill-blue', 'fill-purple', 'fill-amber', 'fill-blue'];
+
+  container.innerHTML = sortedList.map((item, index) => {
+    const rank = index + 1;
+    const rankClass = rank <= 3 ? `rank-${rank}` : '';
+    const percent = Math.max(12, Math.min(100, Math.round((item.units / maxUnits) * 100)));
+    const fillClass = fillClasses[index % fillClasses.length];
+
+    return `
+      <div class="product-progress-item">
+        <div class="product-progress-row">
+          <div class="product-rank-wrap">
+            <span class="product-rank-badge ${rankClass}">${rank}</span>
+            <span class="product-name-bold">${item.name}</span>
+            <span class="product-category-chip">${item.category}</span>
+          </div>
+          <div class="product-stats-right">
+            <span class="product-units">${item.units} uds.</span>
+            <span class="product-revenue">$${item.revenue.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+          </div>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill ${fillClass}" style="width: ${percent}%;"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// =============================================================================
+// 18. RELOJ EN VIVO Y ACTUALIZADOR DE TIEMPOS DE COCINA
 // =============================================================================
 
 function startLiveTimers() {
@@ -2612,7 +3456,7 @@ function startLiveTimers() {
 }
 
 // =============================================================================
-// 18. RENDERIZADO GLOBAL E INICIALIZACIÓN
+// 19. RENDERIZADO GLOBAL E INICIALIZACIÓN
 // =============================================================================
 
 function renderAll() {
@@ -2622,14 +3466,20 @@ function renderAll() {
   renderDeliveries();
   renderCajaReportes();
   renderAdminConfig();
+  renderDashboard();
+  renderNotifications();
+  updateTopbarDate();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  initTheme();
   loadState();
   setupTabs();
   setupModals();
   setupFiltersAndEvents();
+  setupQrFileUpload();
   applyUserSession();
   startLiveTimers();
-  console.log('🍽️ TerrazaControl v2 (Roles & Delivery) inicializado correctamente.');
+  updateTopbarDate();
+  console.log('🍽️ TerrazaControl v2 (Dashboard & Modern UI) inicializado correctamente.');
 });
