@@ -59,6 +59,15 @@ const SYSTEM_ROLES = {
 // 2. DATOS INICIALES DE DEMOSTRACIÓN
 // =============================================================================
 
+const DEFAULT_INVENTORY_CATEGORIES = [
+  'Carnes',
+  'Verduras',
+  'Bebidas',
+  'Salsas',
+  'Abarrotes',
+  'Desechables'
+];
+
 const INITIAL_INVENTORY = [
   { id: 'ins_1', name: 'Carne Angus 200g (Patties)', category: 'Carnes', stock: 18, minStock: 25, unit: 'pzas', cost: 42.0 },
   { id: 'ins_2', name: 'Pan Brioche Artesanal', category: 'Abarrotes', stock: 30, minStock: 20, unit: 'pzas', cost: 12.5 },
@@ -73,7 +82,9 @@ const INITIAL_INVENTORY = [
   { id: 'ins_11', name: 'Limón Colima Fresco', category: 'Verduras', stock: 5.0, minStock: 3.0, unit: 'kg', cost: 35.0 },
   { id: 'ins_12', name: 'Mezcal Espadín Artesanal', category: 'Bebidas', stock: 2, minStock: 2, unit: 'botellas', cost: 450.0 },
   { id: 'ins_13', name: 'Salsa Habanero Tatemada', category: 'Salsas', stock: 6.0, minStock: 4.0, unit: 'lts', cost: 45.0 },
-  { id: 'ins_14', name: 'Salsa BBQ Ahumada Artesanal', category: 'Salsas', stock: 2.5, minStock: 5.0, unit: 'lts', cost: 55.0 }
+  { id: 'ins_14', name: 'Salsa BBQ Ahumada Artesanal', category: 'Salsas', stock: 2.5, minStock: 5.0, unit: 'lts', cost: 55.0 },
+  { id: 'ins_15', name: 'Caja Térmica para Alimentos', category: 'Desechables', stock: 120, minStock: 30, unit: 'pzas', cost: 3.5 },
+  { id: 'ins_16', name: 'Bolsa Kraft para Delivery', category: 'Desechables', stock: 95, minStock: 25, unit: 'pzas', cost: 2.0 }
 ];
 
 const MENU_CATALOG = [
@@ -165,6 +176,7 @@ const MENU_CATALOG = [
 ];
 
 const INITIAL_TABLES = [
+  // 4 Mesas en Zona Terraza
   {
     id: 'tbl_1', name: 'Mesa 1', zone: 'Terraza', capacity: 4, status: 'ocupada', currentOrder: [
       { dishId: 'dish_1', name: 'Hamburguesa Clásica Angus', price: 175.0, qty: 2, status: 'Pendiente de preparación', notes: 'Término medio' },
@@ -178,21 +190,27 @@ const INITIAL_TABLES = [
     ], specialNotes: 'Pidieron cuenta dividida'
   },
   { id: 'tbl_3', name: 'Mesa 3', zone: 'Terraza', capacity: 6, status: 'libre', currentOrder: [], specialNotes: '' },
+  { id: 'tbl_4', name: 'Mesa 4', zone: 'Terraza', capacity: 4, status: 'libre', currentOrder: [], specialNotes: '' },
+
+  // 4 Mesas en Salón Principal
   {
-    id: 'tbl_4', name: 'Mesa 4', zone: 'Salón Principal', capacity: 4, status: 'ocupada', currentOrder: [
+    id: 'tbl_5', name: 'Mesa 5', zone: 'Salón Principal', capacity: 4, status: 'ocupada', currentOrder: [
       { dishId: 'dish_2', name: 'Burger Doble Tocino & Cheddar', price: 225.0, qty: 1, status: 'Pendiente de preparación', notes: 'Sin cebolla' },
       { dishId: 'dish_3', name: 'Tacos de Ribeye Angus (3 pzas)', price: 195.0, qty: 1, status: 'Pendiente de preparación', notes: 'Salsa aparte' },
       { dishId: 'dish_6', name: 'Gaseosa / Refresco Cola', price: 45.0, qty: 2, status: 'Pendiente de preparación', notes: '' }
     ], specialNotes: 'Cliente con prisa'
   },
-  { id: 'tbl_5', name: 'Mesa 5', zone: 'Salón Principal', capacity: 4, status: 'libre', currentOrder: [], specialNotes: '' },
-  { id: 'tbl_6', name: 'Mesa 6', zone: 'Salón Principal', capacity: 8, status: 'libre', currentOrder: [], specialNotes: '' },
+  { id: 'tbl_6', name: 'Mesa 6', zone: 'Salón Principal', capacity: 4, status: 'libre', currentOrder: [], specialNotes: '' },
+  { id: 'tbl_7', name: 'Mesa 7', zone: 'Salón Principal', capacity: 6, status: 'libre', currentOrder: [], specialNotes: '' },
+  { id: 'tbl_8', name: 'Mesa 8', zone: 'Salón Principal', capacity: 8, status: 'libre', currentOrder: [], specialNotes: '' },
+
+  // 2 Mesas en Barra
   {
-    id: 'tbl_7', name: 'Mesa 7', zone: 'Barra', capacity: 2, status: 'ocupada', currentOrder: [
+    id: 'tbl_9', name: 'Mesa 9', zone: 'Barra', capacity: 2, status: 'ocupada', currentOrder: [
       { dishId: 'dish_8', name: 'Mezcalina de la Casa con Cítricos', price: 145.0, qty: 2, status: 'Pendiente de preparación', notes: 'Poco hielo' }
     ], specialNotes: ''
   },
-  { id: 'tbl_8', name: 'Mesa 8', zone: 'Barra', capacity: 2, status: 'libre', currentOrder: [], specialNotes: '' }
+  { id: 'tbl_10', name: 'Mesa 10', zone: 'Barra', capacity: 2, status: 'libre', currentOrder: [], specialNotes: '' }
 ];
 
 const INITIAL_KITCHEN_TICKETS = [
@@ -210,9 +228,9 @@ const INITIAL_KITCHEN_TICKETS = [
   },
   {
     id: 'TC-102',
-    tableId: 'tbl_4',
-    tableName: 'Mesa 4',
-    status: 'Pendiente',
+    tableId: 'tbl_5',
+    tableName: 'Mesa 5',
+    status: 'Preparando',
     items: [
       { name: 'Burger Doble Tocino & Cheddar', qty: 1, notes: 'Sin cebolla' },
       { name: 'Tacos de Ribeye Angus (3 pzas)', qty: 1, notes: 'Salsa aparte' },
@@ -223,8 +241,8 @@ const INITIAL_KITCHEN_TICKETS = [
   },
   {
     id: 'TC-103',
-    tableId: 'tbl_7',
-    tableName: 'Mesa 7',
+    tableId: 'tbl_9',
+    tableName: 'Mesa 9',
     status: 'Pendiente',
     items: [
       { name: 'Mezcalina de la Casa con Cítricos', qty: 2, notes: 'Poco hielo' }
@@ -331,6 +349,33 @@ const INITIAL_SALES_HISTORY = [
   }
 ];
 
+const INITIAL_EXPENSES = [
+  {
+    id: 'EXP-101',
+    concept: 'Compra de Jitomate, Cebolla y Aguacate Hass',
+    category: 'Verduras',
+    amount: 185.50,
+    timestamp: Date.now() - 4 * 3600 * 1000,
+    registeredBy: 'Daniel Medina'
+  },
+  {
+    id: 'EXP-102',
+    concept: 'Corte de Ribeye Angus Fresco (3 kg)',
+    category: 'Carnes',
+    amount: 520.00,
+    timestamp: Date.now() - 2 * 3600 * 1000,
+    registeredBy: 'Daniel Medina'
+  },
+  {
+    id: 'EXP-103',
+    concept: 'Bolsas para empaque delivery y servilletas',
+    category: 'Abarrotes',
+    amount: 140.00,
+    timestamp: Date.now() - 60 * 60 * 1000,
+    registeredBy: 'Carlos Ruiz'
+  }
+];
+
 // =============================================================================
 // 3. ESTADO GLOBAL DE LA APLICACIÓN
 // =============================================================================
@@ -351,6 +396,8 @@ let appState = {
   kitchenTickets: [],
   deliveries: [],
   salesHistory: [],
+  dailyExpenses: [],
+  monthlyClosuresHistory: [],
   soundEnabled: true,
   settings: Object.assign({}, DEFAULT_SETTINGS),
   currentTableIdForOrder: null,
@@ -359,7 +406,9 @@ let appState = {
   deliveryFilter: 'all',
   cajaFilterMethod: 'all',
   cajaSearchTerm: '',
-  newDeliveryTempItems: []
+  newDeliveryTempItems: [],
+  inventoryCategories: [...DEFAULT_INVENTORY_CATEGORIES],
+  readyTablesToServe: [] // IDs de mesas cuyos platos están listos en cocina (esperando al mesero)
 };
 
 // =============================================================================
@@ -469,10 +518,21 @@ function saveToLocalStorage() {
       kitchenTickets: appState.kitchenTickets,
       deliveries: appState.deliveries,
       salesHistory: appState.salesHistory,
+      dailyExpenses: appState.dailyExpenses,
+      monthlyClosuresHistory: appState.monthlyClosuresHistory,
       soundEnabled: appState.soundEnabled,
-      settings: appState.settings
+      settings: appState.settings,
+      inventoryCategories: appState.inventoryCategories,
+      readyTablesToServe: appState.readyTablesToServe
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+
+    // Registro oculto permanente de cierres mensuales
+    try {
+      localStorage.setItem('terraza_control_monthly_closures', JSON.stringify(appState.monthlyClosuresHistory || []));
+    } catch (errStorage) {
+      console.warn('Error al guardar registro oculto de meses en LocalStorage:', errStorage);
+    }
   } catch (e) {
     console.error('Error al guardar en LocalStorage:', e);
   }
@@ -493,6 +553,31 @@ function loadState() {
       appState.kitchenTickets = parsed.kitchenTickets || INITIAL_KITCHEN_TICKETS;
       appState.deliveries = parsed.deliveries || INITIAL_DELIVERIES;
       appState.salesHistory = parsed.salesHistory || INITIAL_SALES_HISTORY;
+      appState.dailyExpenses = Array.isArray(parsed.dailyExpenses) ? parsed.dailyExpenses : JSON.parse(JSON.stringify(INITIAL_EXPENSES));
+
+      // Cargar categorías dinámicas y mesas listas para servir
+      appState.inventoryCategories = Array.isArray(parsed.inventoryCategories) && parsed.inventoryCategories.length > 0
+        ? parsed.inventoryCategories
+        : [...DEFAULT_INVENTORY_CATEGORIES];
+
+      if (!appState.inventoryCategories.includes('Desechables')) {
+        appState.inventoryCategories.push('Desechables');
+      }
+
+      appState.readyTablesToServe = Array.isArray(parsed.readyTablesToServe) ? parsed.readyTablesToServe : [];
+
+      // Cargar registro oculto de cierres de meses
+      const hiddenClosuresRaw = localStorage.getItem('terraza_control_monthly_closures');
+      if (hiddenClosuresRaw) {
+        try {
+          appState.monthlyClosuresHistory = JSON.parse(hiddenClosuresRaw);
+        } catch (e) {
+          appState.monthlyClosuresHistory = Array.isArray(parsed.monthlyClosuresHistory) ? parsed.monthlyClosuresHistory : [];
+        }
+      } else {
+        appState.monthlyClosuresHistory = Array.isArray(parsed.monthlyClosuresHistory) ? parsed.monthlyClosuresHistory : [];
+      }
+
       appState.soundEnabled = parsed.soundEnabled !== undefined ? parsed.soundEnabled : true;
       appState.settings = Object.assign({}, DEFAULT_SETTINGS, parsed.settings || {});
       const storedQr = localStorage.getItem('terraza_qr_base64');
@@ -500,32 +585,41 @@ function loadState() {
         appState.settings.qrImageUrl = storedQr;
       }
 
-      // Normalizar categorías de inventario a las permitidas en caso de datos previos
+      // Normalizar categorías de inventario a las válidas del sistema
       const categoryMigrationMap = {
         'Panadería': 'Abarrotes',
         'Lácteos': 'Abarrotes',
         'Vegetales': 'Verduras',
         'Bar': 'Bebidas'
       };
-      const validInventoryCategories = ['Carnes', 'Verduras', 'Bebidas', 'Salsas', 'Abarrotes'];
       if (Array.isArray(appState.inventory)) {
         appState.inventory.forEach(item => {
           if (categoryMigrationMap[item.category]) {
             item.category = categoryMigrationMap[item.category];
-          } else if (!validInventoryCategories.includes(item.category)) {
-            item.category = 'Abarrotes';
+          } else if (!appState.inventoryCategories.includes(item.category)) {
+            // Si la categoría no está en la lista de categorías, añadirla a la lista en lugar de destruirla
+            appState.inventoryCategories.push(item.category);
           }
         });
+
+        // Asegurar que existan insumos desechables para pruebas operativas de delivery
+        const hasDesechables = appState.inventory.some(item => item.category === 'Desechables');
+        if (!hasDesechables) {
+          appState.inventory.push(
+            { id: 'ins_15', name: 'Caja Térmica para Alimentos', category: 'Desechables', stock: 120, minStock: 30, unit: 'pzas', cost: 3.5 },
+            { id: 'ins_16', name: 'Bolsa Kraft para Delivery', category: 'Desechables', stock: 95, minStock: 25, unit: 'pzas', cost: 2.0 }
+          );
+        }
       }
 
-      // Asegurar que las mesas tengan nombres limpios Mesa 1..Mesa 8 en caso de sesiones previas
+      // Asegurar que las mesas tengan nombres limpios y que existan las 10 mesas completas (4 Terraza, 4 Salón Principal, 2 Barra)
       if (Array.isArray(appState.tables)) {
         appState.tables.forEach((t, i) => {
-          if (t.name.startsWith('Terraza') || t.name.startsWith('Barra') || t.name.startsWith('Mesa 0')) {
+          if (t.name && (t.name.startsWith('Terraza') || t.name.startsWith('Barra') || t.name.startsWith('Mesa 0'))) {
             t.name = `Mesa ${i + 1}`;
           }
         });
-        if (appState.tables.length < 8) {
+        if (appState.tables.length < 10) {
           appState.tables = JSON.parse(JSON.stringify(INITIAL_TABLES));
         }
       } else {
@@ -549,6 +643,9 @@ function resetToDefaultDemo(notify = true) {
   appState.kitchenTickets = JSON.parse(JSON.stringify(INITIAL_KITCHEN_TICKETS));
   appState.deliveries = JSON.parse(JSON.stringify(INITIAL_DELIVERIES));
   appState.salesHistory = JSON.parse(JSON.stringify(INITIAL_SALES_HISTORY));
+  appState.dailyExpenses = JSON.parse(JSON.stringify(INITIAL_EXPENSES));
+  appState.inventoryCategories = [...DEFAULT_INVENTORY_CATEGORIES];
+  appState.readyTablesToServe = [];
   appState.settings = Object.assign({}, DEFAULT_SETTINGS);
   appState.soundEnabled = true;
   appState.currentUser = currentSavedUser;
@@ -633,24 +730,33 @@ function applyUserSession() {
   const footerLabel = document.getElementById('footerUserRoleLabel');
   if (footerLabel) footerLabel.textContent = `${user.name} • ${user.title}`;
 
-  // Filtrar Pestañas si existen botones secundarios en el DOM
-  const tabButtons = document.querySelectorAll('.tab-button');
-  tabButtons.forEach(btn => {
-    const allowed = (btn.getAttribute('data-allowed-roles') || '').split(',');
-    if (allowed.includes(user.role)) {
-      btn.style.display = 'inline-flex';
-    } else {
-      btn.style.display = 'none';
-      btn.classList.remove('active');
-    }
-  });
-
   // Determinar pestaña inicial según el rol del usuario
   let initialTab = 'tab-dashboard';
   if (user.role === 'cocina') initialTab = 'tab-cocina';
   else if (user.role === 'mesero') initialTab = 'tab-mesas';
   else if (user.role === 'repartidor') initialTab = 'tab-delivery';
   else if (user.role === 'admin') initialTab = 'tab-dashboard';
+
+  // Filtrar Pestañas según permisos de rol y allowedTabs
+  const tabButtons = document.querySelectorAll('.tab-button');
+  tabButtons.forEach(btn => {
+    const targetTab = btn.getAttribute('data-tab');
+    const allowed = (btn.getAttribute('data-allowed-roles') || '').split(',').map(s => s.trim()).filter(Boolean);
+    const hasRoleAccess = allowed.length === 0 || allowed.includes(user.role);
+    const hasTabAccess = user.allowedTabs && user.allowedTabs.includes(targetTab);
+
+    if (hasRoleAccess || hasTabAccess) {
+      btn.style.display = 'inline-flex';
+      if (targetTab === initialTab) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    } else {
+      btn.style.display = 'none';
+      btn.classList.remove('active');
+    }
+  });
 
   // Mostrar u ocultar botones de retorno al Dashboard según permisos del rol
   const backButtons = document.querySelectorAll('.btn-breadcrumb-back');
@@ -707,26 +813,26 @@ function enforceRoleUIConstraints(role) {
   const chipAlertas = document.getElementById('metricAlertas');
 
   if (role === 'cocina') {
-    chipMesas.style.display = 'none';
-    chipAlertas.style.display = 'none';
-    chipDelivery.style.display = 'none';
-    chipCocina.style.display = 'flex';
+    if (chipMesas) chipMesas.style.display = 'none';
+    if (chipAlertas) chipAlertas.style.display = 'none';
+    if (chipDelivery) chipDelivery.style.display = 'none';
+    if (chipCocina) chipCocina.style.display = 'flex';
   } else if (role === 'mesero') {
-    chipCocina.style.display = 'none';
-    chipAlertas.style.display = 'none';
-    chipDelivery.style.display = 'none';
-    chipMesas.style.display = 'flex';
+    if (chipCocina) chipCocina.style.display = 'none';
+    if (chipAlertas) chipAlertas.style.display = 'none';
+    if (chipDelivery) chipDelivery.style.display = 'none';
+    if (chipMesas) chipMesas.style.display = 'flex';
   } else if (role === 'repartidor') {
-    chipMesas.style.display = 'none';
-    chipAlertas.style.display = 'none';
-    chipCocina.style.display = 'none';
-    chipDelivery.style.display = 'flex';
+    if (chipMesas) chipMesas.style.display = 'none';
+    if (chipAlertas) chipAlertas.style.display = 'none';
+    if (chipCocina) chipCocina.style.display = 'none';
+    if (chipDelivery) chipDelivery.style.display = 'flex';
   } else {
     // Admin ve todas
-    chipMesas.style.display = 'flex';
-    chipCocina.style.display = 'flex';
-    chipDelivery.style.display = 'flex';
-    chipAlertas.style.display = 'flex';
+    if (chipMesas) chipMesas.style.display = 'flex';
+    if (chipCocina) chipCocina.style.display = 'flex';
+    if (chipDelivery) chipDelivery.style.display = 'flex';
+    if (chipAlertas) chipAlertas.style.display = 'flex';
   }
 }
 
@@ -764,6 +870,139 @@ function showToast(message, type = 'info') {
     }, 300);
   }, 3500);
 }
+
+// =============================================================================
+// 7.1 GESTIÓN DINÁMICA DE CATEGORÍAS DE INVENTARIO
+// =============================================================================
+
+function renderCategorySelectors() {
+  const filterSelect = document.getElementById('inventoryCategoryFilter');
+  const supplySelect = document.getElementById('supplyCategory');
+  const categories = appState.inventoryCategories || DEFAULT_INVENTORY_CATEGORIES;
+
+  // Actualizar selector de filtro en la barra de inventario
+  if (filterSelect) {
+    const currentVal = filterSelect.value || 'all';
+    let html = '<option value="all">Todas las Categorías</option>';
+    categories.forEach(cat => {
+      html += `<option value="${cat}" ${currentVal === cat ? 'selected' : ''}>${cat}</option>`;
+    });
+    filterSelect.innerHTML = html;
+  }
+
+  // Actualizar selector en el formulario de "Nuevo Insumo"
+  if (supplySelect) {
+    const currentVal = supplySelect.value;
+    let html = '';
+    categories.forEach((cat, idx) => {
+      const isSelected = currentVal ? (currentVal === cat) : (idx === 0);
+      html += `<option value="${cat}" ${isSelected ? 'selected' : ''}>${cat}</option>`;
+    });
+    supplySelect.innerHTML = html;
+  }
+}
+
+function openManageCategoriesModal() {
+  renderManageCategoriesList();
+  const modal = document.getElementById('modalManageCategories');
+  if (modal && modal.showModal) {
+    modal.showModal();
+  }
+}
+
+function renderManageCategoriesList() {
+  const container = document.getElementById('categoriesListContainer');
+  if (!container) return;
+
+  const categories = appState.inventoryCategories || DEFAULT_INVENTORY_CATEGORIES;
+  if (categories.length === 0) {
+    container.innerHTML = '<p style="text-align: center; color: var(--text-muted); font-size: 0.85rem; padding: 1rem;">No hay categorías registradas.</p>';
+    return;
+  }
+
+  container.innerHTML = categories.map(cat => {
+    const itemCount = (appState.inventory || []).filter(item => item.category === cat).length;
+    return `
+      <div class="category-manage-item">
+        <div class="category-manage-item-info">
+          <span>🏷️</span>
+          <span>${cat}</span>
+          <small style="color: var(--text-muted); font-weight: 500; font-size: 0.8rem;">(${itemCount} insumos)</small>
+        </div>
+        <button type="button" class="btn-delete-category" onclick="deleteCategoryHandler('${cat}')" title="Eliminar categoría ${cat}">
+          <span>🗑️ Eliminar</span>
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function addCategoryHandler(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const input = document.getElementById('newCategoryInput');
+  if (!input) return;
+
+  const catName = input.value.trim();
+  if (!catName) {
+    showToast('Ingresa un nombre para la categoría', 'warning');
+    return;
+  }
+
+  if (!appState.inventoryCategories) {
+    appState.inventoryCategories = [...DEFAULT_INVENTORY_CATEGORIES];
+  }
+
+  const exists = appState.inventoryCategories.some(c => c.toLowerCase() === catName.toLowerCase());
+  if (exists) {
+    showToast(`La categoría "${catName}" ya existe en el sistema`, 'warning');
+    return;
+  }
+
+  appState.inventoryCategories.push(catName);
+  input.value = '';
+  saveToLocalStorage();
+  renderCategorySelectors();
+  renderManageCategoriesList();
+  renderInventory();
+  playSound('click');
+  showToast(`Categoría "${catName}" agregada con éxito`, 'success');
+}
+
+window.deleteCategoryHandler = function (categoryName) {
+  if (!appState.inventoryCategories) return;
+
+  if (appState.inventoryCategories.length <= 1) {
+    showToast('Debe existir al menos una categoría en el sistema', 'warning');
+    return;
+  }
+
+  // Reasignar insumos que usaban esta categoría a otra disponible para no romper integridad
+  const remainingCategories = appState.inventoryCategories.filter(c => c !== categoryName);
+  const fallbackCat = remainingCategories[0] || 'Abarrotes';
+
+  let reassignedCount = 0;
+  if (Array.isArray(appState.inventory)) {
+    appState.inventory.forEach(item => {
+      if (item.category === categoryName) {
+        item.category = fallbackCat;
+        reassignedCount++;
+      }
+    });
+  }
+
+  appState.inventoryCategories = remainingCategories;
+  saveToLocalStorage();
+  renderCategorySelectors();
+  renderManageCategoriesList();
+  renderInventory();
+  playSound('click');
+
+  if (reassignedCount > 0) {
+    showToast(`Categoría "${categoryName}" eliminada. Se reasignaron ${reassignedCount} insumos a "${fallbackCat}".`, 'info');
+  } else {
+    showToast(`Categoría "${categoryName}" eliminada con éxito.`, 'success');
+  }
+};
 
 // =============================================================================
 // 8. GESTIÓN Y RENDERIZADO DE INVENTARIO (SECCIÓN 1)
@@ -1124,28 +1363,64 @@ function saveSupplyHandler(e) {
 // =============================================================================
 
 function renderTables() {
-  const container = document.getElementById('tablesContainer');
+  const container = document.getElementById('mesas-container') || document.getElementById('mesas-grid') || document.getElementById('tablesContainer');
   if (!container) return;
 
-  const zone = appState.zoneFilter;
-  const filtered = appState.tables.filter(t => zone === 'all' || t.zone === zone);
+  const zone = appState.zoneFilter || 'all';
+  const tables = appState.tables || [];
+  const filtered = tables.filter(t => zone === 'all' || t.zone === zone);
 
-  document.getElementById('countZoneAll').textContent = appState.tables.length;
-  document.getElementById('countZoneTerraza').textContent = appState.tables.filter(t => t.zone === 'Terraza').length;
-  document.getElementById('countZoneSalon').textContent = appState.tables.filter(t => t.zone === 'Salón Principal').length;
-  document.getElementById('countZoneBarra').textContent = appState.tables.filter(t => t.zone === 'Barra').length;
+  const countAll = document.getElementById('countZoneAll');
+  if (countAll) countAll.textContent = tables.length;
+  const countTerraza = document.getElementById('countZoneTerraza');
+  if (countTerraza) countTerraza.textContent = tables.filter(t => t.zone === 'Terraza').length;
+  const countSalon = document.getElementById('countZoneSalon');
+  if (countSalon) countSalon.textContent = tables.filter(t => t.zone === 'Salón Principal').length;
+  const countBarra = document.getElementById('countZoneBarra');
+  if (countBarra) countBarra.textContent = tables.filter(t => t.zone === 'Barra').length;
 
-  const busyCount = appState.tables.filter(t => t.status === 'ocupada' || t.status === 'cuenta').length;
-  document.getElementById('headerMesasStat').textContent = `${busyCount} / ${appState.tables.length}`;
-  document.getElementById('tabBadgeMesas').textContent = busyCount;
+  const busyCount = tables.filter(t => t.status === 'ocupada' || t.status === 'cuenta').length;
+  const headerStat = document.getElementById('headerMesasStat');
+  if (headerStat) headerStat.textContent = `${busyCount} / ${tables.length}`;
+  const tabBadge = document.getElementById('tabBadgeMesas');
+  if (tabBadge) tabBadge.textContent = busyCount;
+
+  // Actualizar también indicadores del Dashboard
+  const dashBadgeMesas = document.getElementById('dashModuleBadgeMesas');
+  if (dashBadgeMesas) dashBadgeMesas.textContent = `${busyCount} ocupadas`;
+  const dashKpiTables = document.getElementById('dashKpiTables');
+  if (dashKpiTables) dashKpiTables.textContent = `${busyCount} / ${tables.length}`;
+  const dashKpiTablesPct = document.getElementById('dashKpiTablesPct');
+  if (dashKpiTablesPct && tables.length > 0) {
+    const pct = Math.round((busyCount / tables.length) * 100);
+    dashKpiTablesPct.textContent = `${pct}%`;
+  }
 
   container.innerHTML = '';
 
   filtered.forEach(table => {
     const isFree = table.status === 'libre';
+    const isFoodReady = Array.isArray(appState.readyTablesToServe) && appState.readyTablesToServe.includes(table.id);
     const card = document.createElement('div');
-    card.className = `table-card ${isFree ? 'state-libre' : 'state-ocupada'}`;
-    card.onclick = () => openTableOrderModal(table.id);
+    card.className = `table-card ${isFree ? 'state-libre' : 'state-ocupada'} ${isFoodReady ? 'table-food-ready' : ''}`;
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('data-table-id', table.id);
+    card.style.cursor = 'pointer';
+
+    // Asignación explícita del evento de clic para abrir el modal de pedido
+    card.onclick = () => {
+      openTableOrderModal(table.id);
+    };
+    card.addEventListener('click', () => {
+      openTableOrderModal(table.id);
+    });
+    card.onkeydown = (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openTableOrderModal(table.id);
+      }
+    };
 
     const itemsCount = (table.currentOrder || []).reduce((sum, item) => sum + item.qty, 0);
     const subtotal = (table.currentOrder || []).reduce((sum, item) => sum + (item.price * item.qty), 0);
@@ -1157,6 +1432,13 @@ function renderTables() {
     const statusBadgeClass = isFree ? 'status-optimal' : 'status-danger';
 
     card.innerHTML = `
+      ${isFoodReady ? `
+        <div class="table-food-ready-banner" role="alert" title="¡Platos listos en cocina! Avisar al mesero para entrega inmediata">
+          <span class="food-ready-bell">🔔</span>
+          <span class="food-ready-text">¡PLATOS LISTOS EN COCINA!</span>
+        </div>
+      ` : ''}
+
       <div class="table-card-top">
         <div class="table-name-wrap">
           <h3>
@@ -1192,16 +1474,22 @@ function renderTables() {
         `}
       </div>
 
+      ${isFoodReady ? `
+        <button type="button" class="btn-serve-food" onclick="event.stopPropagation(); window.acknowledgeFoodReady('${table.id}');" title="Confirmar que los platos fueron retirados de cocina y servidos en la mesa">
+          <span>🛎️ Platos Recogidos / Servidos</span>
+        </button>
+      ` : ''}
+
       <div class="table-card-actions" onclick="event.stopPropagation()">
         ${isFree ? `
-          <button class="btn-primary btn-block btn-sm" onclick="openTableOrderModal('${table.id}')">
+          <button type="button" class="btn-primary btn-block btn-sm" onclick="event.stopPropagation(); window.openTableOrderModal('${table.id}')">
             Tomar Pedido
           </button>
         ` : `
-          <button class="btn-secondary btn-sm" style="flex: 1;" onclick="openTableOrderModal('${table.id}')">
+          <button type="button" class="btn-secondary btn-sm" style="flex: 1;" onclick="event.stopPropagation(); window.openTableOrderModal('${table.id}')">
             Gestionar Orden (${itemsCount})
           </button>
-          <button class="btn-primary btn-sm" onclick="openTableOrderModal('${table.id}')" title="Cobrar / Pre-cuenta">
+          <button type="button" class="btn-primary btn-sm" onclick="event.stopPropagation(); window.openTableOrderModal('${table.id}')" title="Cobrar / Pre-cuenta">
             Cerrar Mesa
           </button>
         `}
@@ -1211,6 +1499,36 @@ function renderTables() {
     container.appendChild(card);
   });
 }
+
+window.renderTables = renderTables;
+window.openTableOrderModal = openTableOrderModal;
+
+window.acknowledgeFoodReady = function (tableId) {
+  if (Array.isArray(appState.readyTablesToServe)) {
+    appState.readyTablesToServe = appState.readyTablesToServe.filter(id => id !== tableId);
+  }
+
+  // Retirar cualquier comanda marcada como 'Listo' de esta mesa de la cocina
+  if (Array.isArray(appState.kitchenTickets)) {
+    appState.kitchenTickets = appState.kitchenTickets.filter(tk => !(tk.tableId === tableId && tk.status === 'Listo'));
+  }
+
+  const table = (appState.tables || []).find(t => t.id === tableId);
+  const tableName = table ? table.name : 'Mesa';
+
+  playSound('click');
+  showToast(`🛎️ Platos de ${tableName} recogidos y servidos con éxito.`, 'success');
+
+  saveToLocalStorage();
+  renderTables();
+  renderKitchenKDS();
+};
+
+function renderMesas() {
+  renderTables();
+}
+window.renderMesas = renderMesas;
+window.renderTables = renderTables;
 
 // =============================================================================
 // 10. MODAL DE TOMA DE PEDIDOS (POS COMANDERO DE MESA)
@@ -1679,7 +1997,7 @@ function renderAdminConfig() {
   if (previewClabe) previewClabe.textContent = `CLABE: ${settings.bankClabe || '012180015555555555'}`;
 
   // Sincronizar estado visual del switch de Modo Oscuro
-  const isDark = document.body.classList.contains('dark-theme');
+  const isDark = document.body && document.body.classList ? document.body.classList.contains('dark-theme') : false;
   const themeToggle = document.getElementById('themeToggleCheckbox');
   if (themeToggle) themeToggle.checked = isDark;
   const themePill = document.getElementById('themeStatusPill');
@@ -1899,134 +2217,285 @@ function setupQrFileUpload() {
 // =============================================================================
 
 function renderKitchenKDS() {
-  const board = document.getElementById('kdsTicketsGrid');
+  const containerPendiente = document.getElementById('cocina-pendientes') || document.getElementById('kdsCardsPendiente');
+  const containerPreparando = document.getElementById('cocina-preparando') || document.getElementById('kdsCardsPreparando');
+  const containerListo = document.getElementById('cocina-listos') || document.getElementById('kdsCardsListo');
   const emptyState = document.getElementById('kdsEmptyState');
-  if (!board) return;
+  const board = document.getElementById('kdsTicketsGrid');
 
-  // Filtrar comandas activas en cocina (aquellas no marcadas como Listo ni Entregado)
-  const activeTickets = appState.kitchenTickets.filter(tk => tk.status !== 'Listo' && tk.status !== 'Entregado');
+  if (!containerPendiente && !containerPreparando && !containerListo) return;
 
-  const totalActive = activeTickets.length;
+  const allTickets = appState.kitchenTickets || [];
+  const pendientes = allTickets.filter(tk => tk.status === 'Pendiente' || !tk.status);
+  const preparando = allTickets.filter(tk => tk.status === 'Preparando');
+  const listos = allTickets.filter(tk => tk.status === 'Listo');
+
+  const totalActive = allTickets.length;
   const tabBadgeCocina = document.getElementById('tabBadgeCocina');
   if (tabBadgeCocina) {
     tabBadgeCocina.textContent = totalActive;
     tabBadgeCocina.style.display = totalActive > 0 ? 'inline-block' : 'none';
   }
 
+  // Actualizar contadores de las columnas del Kanban
+  const countColPendiente = document.getElementById('kdsCountColPendiente');
+  if (countColPendiente) countColPendiente.textContent = pendientes.length;
+  const countColPreparando = document.getElementById('kdsCountColPreparando');
+  if (countColPreparando) countColPreparando.textContent = preparando.length;
+  const countColListo = document.getElementById('kdsCountColListo');
+  if (countColListo) countColListo.textContent = listos.length;
+
+  // Actualizar filtros superiores
   const kdsCountAll = document.getElementById('kdsCountAll');
   if (kdsCountAll) kdsCountAll.textContent = totalActive;
   const kdsCountPendiente = document.getElementById('kdsCountPendiente');
-  if (kdsCountPendiente) kdsCountPendiente.textContent = totalActive;
+  if (kdsCountPendiente) kdsCountPendiente.textContent = pendientes.length;
   const kdsCountPreparando = document.getElementById('kdsCountPreparando');
-  if (kdsCountPreparando) kdsCountPreparando.textContent = 0;
+  if (kdsCountPreparando) kdsCountPreparando.textContent = preparando.length;
   const kdsCountListo = document.getElementById('kdsCountListo');
-  if (kdsCountListo) kdsCountListo.textContent = 0;
+  if (kdsCountListo) kdsCountListo.textContent = listos.length;
 
   const headerCocinaStat = document.getElementById('headerCocinaStat');
-  if (headerCocinaStat) headerCocinaStat.textContent = `${totalActive} activas`;
+  if (headerCocinaStat) headerCocinaStat.textContent = `${totalActive} comandas`;
 
-  board.innerHTML = '';
-  if (activeTickets.length === 0) {
+  if (totalActive === 0) {
     if (emptyState) emptyState.style.display = 'flex';
   } else {
     if (emptyState) emptyState.style.display = 'none';
-
-    activeTickets.forEach(ticket => {
-      const card = document.createElement('div');
-      card.className = 'kds-ticket-card ticket-pendiente';
-
-      const orderTime = new Date(ticket.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const elapsedMins = Math.floor((Date.now() - ticket.createdAt) / 60000);
-      const elapsedSecs = Math.floor(((Date.now() - ticket.createdAt) % 60000) / 1000);
-      const timerStr = `${String(elapsedMins).padStart(2, '0')}:${String(elapsedSecs).padStart(2, '0')}`;
-
-      card.innerHTML = `
-        <div class="kds-ticket-header">
-          <div class="ticket-number-box">
-            <span class="ticket-table" style="font-size: 1.25rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 0.5rem;">
-              🍽️ ${ticket.tableName}
-            </span>
-            <span class="ticket-number" style="color: var(--text-muted); font-size: 0.78rem;">
-              Comanda #${ticket.id}
-            </span>
-          </div>
-          <div class="ticket-time-box" style="text-align: right;">
-            <div style="font-size: 0.95rem; font-weight: 700; color: var(--primary-light);">
-              🕒 Hora: ${orderTime}
-            </div>
-            <small style="color: var(--text-muted); font-family: var(--font-mono); font-size: 0.72rem;">
-              Hace ${timerStr}
-            </small>
-          </div>
-        </div>
-
-        <div class="kds-ticket-items">
-          <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 700; margin-bottom: 0.4rem;">
-            Platos Pedidos:
-          </div>
-          ${ticket.items.map(item => `
-            <div class="kds-item-row">
-              <span class="kds-item-qty">${item.qty}x</span>
-              <div class="kds-item-details">
-                <span class="kds-item-name">${item.name}</span>
-                ${item.notes ? `<div class="kds-item-notes">📝 ${item.notes}</div>` : ''}
-              </div>
-            </div>
-          `).join('')}
-        </div>
-
-        ${ticket.specialNotes ? `
-          <div class="kds-ticket-notes" style="background: rgba(245, 158, 11, 0.1); border-left: 3px solid #f59e0b; padding: 0.5rem; border-radius: 4px; font-size: 0.8rem; color: #fbbf24;">
-            ⚠️ Nota mesa: "${ticket.specialNotes}"
-          </div>
-        ` : ''}
-
-        <div class="kds-ticket-footer" style="padding: 0.75rem 1rem;">
-          <button class="btn-success btn-block" style="padding: 0.75rem; font-weight: 700; font-size: 0.92rem; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; gap: 0.5rem;" onclick="markTicketReady('${ticket.id}')">
-            <span>✅ Marcar como Listo</span>
-          </button>
-        </div>
-      `;
-
-      board.appendChild(card);
-    });
   }
+
+  // Filtrado visual por pestañas si el usuario selecciona una pestaña específica
+  const filter = appState.kdsFilter || 'all';
+  const colPendienteEl = document.getElementById('kdsColPendiente');
+  const colPreparandoEl = document.getElementById('kdsColPreparando');
+  const colListoEl = document.getElementById('kdsColListo');
+
+  if (colPendienteEl) colPendienteEl.style.display = (filter === 'all' || filter === 'Pendiente') ? 'flex' : 'none';
+  if (colPreparandoEl) colPreparandoEl.style.display = (filter === 'all' || filter === 'Preparando') ? 'flex' : 'none';
+  if (colListoEl) colListoEl.style.display = (filter === 'all' || filter === 'Listo') ? 'flex' : 'none';
+
+  // Renderizar tarjetas en cada columna con verificación individual de nulidad
+  if (containerPendiente) renderTicketColumn(containerPendiente, pendientes, 'Pendiente');
+  if (containerPreparando) renderTicketColumn(containerPreparando, preparando, 'Preparando');
+  if (containerListo) renderTicketColumn(containerListo, listos, 'Listo');
 }
 
-window.markTicketReady = function (ticketId) {
+function renderTicketColumn(container, tickets, columnStatus) {
+  if (!container) return;
+  container.innerHTML = '';
+  if (tickets.length === 0) {
+    let emptyMsg = 'Sin comandas pendientes';
+    let emptyIcon = '⏳';
+    if (columnStatus === 'Preparando') {
+      emptyMsg = 'Ningún platillo en preparación';
+      emptyIcon = '🍳';
+    } else if (columnStatus === 'Listo') {
+      emptyMsg = 'No hay pedidos listos por recoger';
+      emptyIcon = '🛎️';
+    }
+    container.innerHTML = `
+      <div class="kds-col-empty">
+        <span class="kds-col-empty-icon">${emptyIcon}</span>
+        <span>${emptyMsg}</span>
+      </div>
+    `;
+    return;
+  }
+
+  tickets.forEach(ticket => {
+    const card = document.createElement('div');
+    const statusClass = columnStatus === 'Preparando'
+      ? 'ticket-preparando'
+      : (columnStatus === 'Listo' ? 'ticket-listo' : 'ticket-pendiente');
+    card.className = `kds-ticket-card ${statusClass}`;
+    card.setAttribute('data-ticket-id', ticket.id);
+
+    const orderTime = new Date(ticket.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const elapsedMins = Math.floor((Date.now() - ticket.createdAt) / 60000);
+    const elapsedSecs = Math.floor(((Date.now() - ticket.createdAt) % 60000) / 1000);
+    const timerStr = `${String(elapsedMins).padStart(2, '0')}:${String(elapsedSecs).padStart(2, '0')}`;
+
+    // Semáforo de tiempo de espera en cocina
+    let timerClass = 'timer-normal';
+    let timerBadgeIcon = '⏱️';
+    let timerPrefix = 'Hace';
+    if (elapsedMins >= 15) {
+      timerClass = 'timer-urgent';
+      timerBadgeIcon = '🚨';
+      timerPrefix = '¡URGENTE!';
+    } else if (elapsedMins >= 8) {
+      timerClass = 'timer-warn';
+      timerBadgeIcon = '⚠️';
+      timerPrefix = 'Atención:';
+    }
+
+    const hasEmoji = /^\p{Extended_Pictographic}/u.test(ticket.tableName);
+    const tableIcon = hasEmoji ? '' : '🍽️ ';
+
+    let actionButtonHtml = '';
+    if (columnStatus === 'Pendiente') {
+      actionButtonHtml = `
+        <button type="button" class="btn-kds-advance btn-kds-prepare" onclick="advanceTicketStatus('${ticket.id}', 'Preparando')" title="Comenzar preparación en cocina">
+          <span>👨‍🍳 Empezar a preparar</span>
+          <span>→</span>
+        </button>
+      `;
+    } else if (columnStatus === 'Preparando') {
+      actionButtonHtml = `
+        <button type="button" class="btn-kds-advance btn-kds-ready" onclick="advanceTicketStatus('${ticket.id}', 'Listo')" title="Marcar comanda lista y notificar a sala">
+          <span>✅ Marcar como Listo</span>
+          <span>🛎️</span>
+        </button>
+      `;
+    } else if (columnStatus === 'Listo') {
+      actionButtonHtml = `
+        <button type="button" class="btn-kds-advance btn-kds-dismiss" onclick="dismissKitchenTicket('${ticket.id}')" title="Retirar comanda de cocina (platos recogidos por mesero)">
+          <span>🚀 Despachado / Retirar de Cocina</span>
+        </button>
+      `;
+    }
+
+    card.innerHTML = `
+      <div class="kds-ticket-header">
+        <div class="ticket-number-box">
+          <span class="ticket-table">
+            ${tableIcon}${ticket.tableName}
+          </span>
+          <span class="ticket-number">
+            Comanda #${ticket.id}
+          </span>
+        </div>
+        <div class="ticket-time-box">
+          <div class="ticket-order-time">
+            🕒 ${orderTime}
+          </div>
+          <div class="ticket-timer-badge ${timerClass}" title="Tiempo transcurrido desde el pedido">
+            <span>${timerBadgeIcon}</span>
+            <span>${timerPrefix} ${timerStr} (${elapsedMins}m)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kds-ticket-items">
+        <div class="kds-items-heading">
+          📋 PLATOS PEDIDOS:
+        </div>
+        ${ticket.items.map(item => `
+          <div class="kds-item-row">
+            <span class="kds-item-qty" title="Cantidad">${item.qty}x</span>
+            <div class="kds-item-details">
+              <span class="kds-item-name">${item.name}</span>
+              ${item.notes ? `
+                <div class="kds-item-notes" role="alert" title="Instrucción especial del cliente">
+                  <span class="kds-notes-badge">⚠️ EXCLUSIÓN / NOTA:</span>
+                  <span class="kds-notes-text">${item.notes}</span>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      ${ticket.specialNotes ? `
+        <div class="kds-ticket-notes" role="alert" title="Nota general de la comanda">
+          <span class="kds-ticket-notes-badge">⚠️ NOTA GENERAL:</span>
+          <span class="kds-ticket-notes-content">${ticket.specialNotes}</span>
+        </div>
+      ` : ''}
+
+      ${columnStatus === 'Listo' ? `
+        <div class="ticket-ready-notice">
+          <span>🔔</span>
+          <span>¡LISTO! Notificación enviada a la mesa en sala</span>
+        </div>
+      ` : ''}
+
+      <div class="kds-ticket-footer">
+        ${actionButtonHtml}
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+window.advanceTicketStatus = function (ticketId, newStatus) {
   const ticket = appState.kitchenTickets.find(t => t.id === ticketId);
   if (!ticket) return;
 
-  ticket.status = 'Listo';
+  ticket.status = newStatus;
 
-  // Al marcarlo como 'Listo', desaparece de la cocina
-  appState.kitchenTickets = appState.kitchenTickets.filter(t => t.id !== ticketId);
+  if (newStatus === 'Preparando') {
+    playSound('click');
+    showToast(`🔥 Comanda #${ticket.id} (${ticket.tableName}) ahora en PREPARACIÓN.`, 'info');
+  } else if (newStatus === 'Listo') {
+    // Si la orden pertenece a una mesa física de sala, alertar a los meseros
+    if (ticket.tableId && ticket.tableId !== 'delivery') {
+      if (!Array.isArray(appState.readyTablesToServe)) {
+        appState.readyTablesToServe = [];
+      }
+      if (!appState.readyTablesToServe.includes(ticket.tableId)) {
+        appState.readyTablesToServe.push(ticket.tableId);
+      }
+    }
 
-  playSound('ready');
-  showToast(`¡Pedido de ${ticket.tableName} marcado como Listo! Despachado de cocina.`, 'success');
+    playSound('ready');
+    showToast(`🛎️ ¡Comanda #${ticket.id} de ${ticket.tableName} marcada como LISTA! Notificación enviada a Mesas.`, 'success');
+
+    // Desaparece de cocina tras permitir ver la confirmación visual en la columna Listo
+    setTimeout(() => {
+      const stillReady = appState.kitchenTickets.find(t => t.id === ticketId && t.status === 'Listo');
+      if (stillReady) {
+        appState.kitchenTickets = appState.kitchenTickets.filter(t => t.id !== ticketId);
+        saveToLocalStorage();
+        renderKitchenKDS();
+      }
+    }, 4500);
+  }
 
   saveToLocalStorage();
   renderKitchenKDS();
+  renderTables();
+};
+
+window.dismissKitchenTicket = function (ticketId) {
+  const ticket = appState.kitchenTickets.find(t => t.id === ticketId);
+  if (ticket) {
+    if (ticket.tableId && ticket.tableId !== 'delivery') {
+      if (!Array.isArray(appState.readyTablesToServe)) appState.readyTablesToServe = [];
+      if (!appState.readyTablesToServe.includes(ticket.tableId)) {
+        appState.readyTablesToServe.push(ticket.tableId);
+      }
+    }
+  }
+  appState.kitchenTickets = appState.kitchenTickets.filter(t => t.id !== ticketId);
+  playSound('ready');
+  showToast(`Comanda #${ticketId} retirada de la cocina.`, 'success');
+  saveToLocalStorage();
+  renderKitchenKDS();
+  renderTables();
+};
+
+window.markTicketReady = function (ticketId) {
+  window.advanceTicketStatus(ticketId, 'Listo');
 };
 
 window.updateTicketStatus = function (ticketId, newStatus) {
-  if (newStatus === 'Listo') {
-    window.markTicketReady(ticketId);
-    return;
-  }
-  const ticket = appState.kitchenTickets.find(t => t.id === ticketId);
-  if (!ticket) return;
-  ticket.status = newStatus;
-  saveToLocalStorage();
-  renderKitchenKDS();
+  window.advanceTicketStatus(ticketId, newStatus);
 };
+
+function renderCocina() {
+  renderKitchenKDS();
+}
+window.renderCocina = renderCocina;
+window.renderKitchenKDS = renderKitchenKDS;
 
 // =============================================================================
 // 13. GESTIÓN Y RENDERIZADO DE PEDIDOS A DOMICILIO (DELIVERY - SECCIÓN 4)
 // =============================================================================
 
 function renderDeliveries() {
-  const grid = document.getElementById('deliveryOrdersGrid');
+  const grid = document.getElementById('domicilios-lista') || document.getElementById('deliveryOrdersGrid');
   const emptyState = document.getElementById('deliveryEmptyState');
   if (!grid) return;
 
@@ -2045,29 +2514,38 @@ function renderDeliveries() {
     .filter(d => d.status !== 'Entregado' && d.paymentMethod === 'Efectivo')
     .reduce((sum, d) => sum + d.total, 0);
 
-  document.getElementById('kpiDeliveryActivos').textContent = totalActivos;
-  document.getElementById('kpiDeliveryEnCamino').textContent = enCaminoCount;
-  document.getElementById('kpiDeliveryEntregados').textContent = entregadosCount;
-  document.getElementById('kpiDeliveryCashTotal').textContent = `$${cashTotal.toFixed(2)}`;
+  const elActivos = document.getElementById('kpiDeliveryActivos');
+  if (elActivos) elActivos.textContent = totalActivos;
+  const elCamino = document.getElementById('kpiDeliveryEnCamino');
+  if (elCamino) elCamino.textContent = enCaminoCount;
+  const elEntregados = document.getElementById('kpiDeliveryEntregados');
+  if (elEntregados) elEntregados.textContent = entregadosCount;
+  const elCashTotal = document.getElementById('kpiDeliveryCashTotal');
+  if (elCashTotal) elCashTotal.textContent = `$${cashTotal.toFixed(2)}`;
 
   // Header metric & Tab badge
-  document.getElementById('headerDeliveryStat').textContent = `${totalActivos} act.`;
+  const headerDeliv = document.getElementById('headerDeliveryStat');
+  if (headerDeliv) headerDeliv.textContent = `${totalActivos} act.`;
   const tabBadgeDeliv = document.getElementById('tabBadgeDelivery');
   if (tabBadgeDeliv) {
     tabBadgeDeliv.textContent = totalActivos;
   }
 
   // Filtros pills count
-  document.getElementById('dCountAll').textContent = appState.deliveries.length;
-  document.getElementById('dCountListo').textContent = listosCount;
-  document.getElementById('dCountCamino').textContent = enCaminoCount;
-  document.getElementById('dCountEntregado').textContent = entregadosCount;
+  const elCountAll = document.getElementById('dCountAll');
+  if (elCountAll) elCountAll.textContent = appState.deliveries.length;
+  const elCountListo = document.getElementById('dCountListo');
+  if (elCountListo) elCountListo.textContent = listosCount;
+  const elCountCamino = document.getElementById('dCountCamino');
+  if (elCountCamino) elCountCamino.textContent = enCaminoCount;
+  const elCountEntregado = document.getElementById('dCountEntregado');
+  if (elCountEntregado) elCountEntregado.textContent = entregadosCount;
 
   grid.innerHTML = '';
   if (filtered.length === 0) {
-    emptyState.style.display = 'flex';
+    if (emptyState) emptyState.style.display = 'flex';
   } else {
-    emptyState.style.display = 'none';
+    if (emptyState) emptyState.style.display = 'none';
 
     filtered.forEach(deliv => {
       const card = document.createElement('div');
@@ -2147,6 +2625,12 @@ function renderDeliveries() {
     });
   }
 }
+
+function renderDomicilios() {
+  renderDeliveries();
+}
+window.renderDomicilios = renderDomicilios;
+window.renderDeliveries = renderDeliveries;
 
 window.sendDeliveryWhatsApp = function (deliveryId) {
   const deliv = appState.deliveries.find(d => d.id === deliveryId);
@@ -2297,7 +2781,7 @@ function saveNewDeliveryHandler(e) {
   const total = appState.newDeliveryTempItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
   const delivId = 'DEL-' + Math.floor(200 + Math.random() * 800);
 
-  // Descontar inventario
+  // Descontar inventario de ingredientes
   appState.newDeliveryTempItems.forEach(item => {
     const dish = MENU_CATALOG.find(d => d.id === item.dishId);
     if (dish && dish.ingredients) {
@@ -2308,6 +2792,25 @@ function saveNewDeliveryHandler(e) {
         }
       });
     }
+  });
+
+  // Descuento automático de insumos de la categoría 'Desechables' (1 por plato o 1 por pedido)
+  const totalDishes = appState.newDeliveryTempItems.reduce((sum, item) => sum + item.qty, 0);
+  const desechables = (appState.inventory || []).filter(s => s.category === 'Desechables');
+  let totalDesechablesDiscounted = 0;
+
+  desechables.forEach(sup => {
+    const nameLower = sup.name.toLowerCase();
+    let qtyToDiscount = 1;
+    // Cajas, envases térmicos y recipientes: 1 por plato pedido
+    if (nameLower.includes('caja') || nameLower.includes('envase') || nameLower.includes('empaque') || nameLower.includes('plato')) {
+      qtyToDiscount = totalDishes;
+    } else {
+      // Bolsas kraft y empaque general: 1 por pedido a domicilio
+      qtyToDiscount = 1;
+    }
+    sup.stock = Math.max(0, parseFloat((sup.stock - qtyToDiscount).toFixed(2)));
+    totalDesechablesDiscounted += qtyToDiscount;
   });
 
   const newDelivery = {
@@ -2347,11 +2850,15 @@ function saveNewDeliveryHandler(e) {
   renderAll();
 
   playSound('bell');
-  showToast(`Pedido a domicilio #${delivId} registrado y enviado a cocina`, 'success');
+  if (totalDesechablesDiscounted > 0) {
+    showToast(`Pedido #${delivId} registrado (${totalDesechablesDiscounted} insumos desechables descontados)`, 'success');
+  } else {
+    showToast(`Pedido a domicilio #${delivId} registrado y enviado a cocina`, 'success');
+  }
 }
 
 // =============================================================================
-// 13.1. MÓDULO DE CAJA / REPORTES Y CIERRE DEL DÍA (HISTORIAL DE VENTAS)
+// 13.1. MÓDULO DE CAJA, GASTOS DIARIOS Y BALANCE FINANCIERO (3 SECCIONES)
 // =============================================================================
 
 function registerSale(saleData) {
@@ -2379,14 +2886,72 @@ function registerSale(saleData) {
   renderCajaReportes();
 }
 
+function handleRegistrarGasto(e) {
+  if (e) e.preventDefault();
+  const conceptoInput = document.getElementById('gastoConcepto');
+  const categoriaSelect = document.getElementById('gastoCategoria');
+  const montoInput = document.getElementById('gastoMonto');
+
+  if (!conceptoInput || !categoriaSelect || !montoInput) return;
+
+  const concept = conceptoInput.value.trim();
+  const category = categoriaSelect.value;
+  const amount = parseFloat(montoInput.value);
+
+  if (!concept) {
+    showToast('Por favor ingresa el concepto o descripción del gasto', 'warning');
+    conceptoInput.focus();
+    return;
+  }
+
+  if (isNaN(amount) || amount <= 0) {
+    showToast('Ingresa un monto de gasto válido mayor a $0.00', 'warning');
+    montoInput.focus();
+    return;
+  }
+
+  if (!appState.dailyExpenses) {
+    appState.dailyExpenses = [];
+  }
+
+  const newExpense = {
+    id: 'EXP-' + Date.now(),
+    concept,
+    category,
+    amount,
+    timestamp: Date.now(),
+    registeredBy: appState.currentUser ? appState.currentUser.name : 'Administrador'
+  };
+
+  appState.dailyExpenses.unshift(newExpense);
+  saveToLocalStorage();
+  renderCajaReportes();
+
+  conceptoInput.value = '';
+  montoInput.value = '';
+  categoriaSelect.value = 'Carnes';
+
+  playSound('ready');
+  showToast(`Gasto "${concept}" por $${amount.toFixed(2)} registrado correctamente`, 'success');
+}
+
+window.deleteGasto = function (gastoId) {
+  if (!confirm('¿Deseas eliminar este registro de compra / gasto?')) return;
+
+  appState.dailyExpenses = (appState.dailyExpenses || []).filter(e => e.id !== gastoId);
+  saveToLocalStorage();
+  renderCajaReportes();
+  showToast('Gasto eliminado del registro diario', 'info');
+};
+
 function renderCajaReportes() {
-  const tableBody = document.getElementById('cajaSalesTableBody');
-  const emptyState = document.getElementById('cajaEmptyState');
-  if (!tableBody) return;
-
   const sales = appState.salesHistory || [];
+  const expenses = appState.dailyExpenses || [];
+  const closures = appState.monthlyClosuresHistory || [];
 
-  // Cálculos automáticos de KPIs superiores
+  // =========================================================================
+  // CÁLCULOS GENERALES: VENTAS, GASTOS Y BALANCE NETO
+  // =========================================================================
   const totalVendido = sales.reduce((sum, s) => sum + (Number(s.total) || 0), 0);
   const totalEfectivo = sales
     .filter(s => (s.paymentMethod || '').toLowerCase() === 'efectivo')
@@ -2398,18 +2963,26 @@ function renderCajaReportes() {
     .filter(s => (s.paymentMethod || '').toLowerCase() === 'transferencia')
     .reduce((sum, s) => sum + (Number(s.total) || 0), 0);
 
+  const totalGastos = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+  const gananciaNeta = totalVendido - totalGastos;
+  const margenPct = totalVendido > 0 ? (gananciaNeta / totalVendido) * 100 : 0;
+
+  // =========================================================================
+  // SECCIÓN 1: HISTORIAL DE VENTAS (INGRESOS)
+  // =========================================================================
   const kpiTotalEl = document.getElementById('kpiCajaTotalVendido');
   const kpiEfectivoEl = document.getElementById('kpiCajaEfectivo');
   const kpiTarjetaEl = document.getElementById('kpiCajaTarjeta');
   const kpiTransferenciaEl = document.getElementById('kpiCajaTransferencia');
   const ticketsCountEl = document.getElementById('kpiCajaTicketsCount');
+  const summaryVentasPill = document.getElementById('cajaSummaryVentasPill');
 
   if (kpiTotalEl) kpiTotalEl.textContent = `$${totalVendido.toFixed(2)}`;
   if (kpiEfectivoEl) kpiEfectivoEl.textContent = `$${totalEfectivo.toFixed(2)}`;
   if (kpiTarjetaEl) kpiTarjetaEl.textContent = `$${totalTarjeta.toFixed(2)}`;
   if (kpiTransferenciaEl) kpiTransferenciaEl.textContent = `$${totalTransferencia.toFixed(2)}`;
+  if (summaryVentasPill) summaryVentasPill.textContent = `Ingresos: $${totalVendido.toFixed(2)}`;
 
-  // Filtros y búsqueda
   const currentFilter = appState.cajaFilterMethod || 'all';
   const searchTerm = (appState.cajaSearchTerm || '').toLowerCase().trim();
 
@@ -2428,76 +3001,275 @@ function renderCajaReportes() {
     ticketsCountEl.textContent = `${filteredSales.length} ticket(s) registrado(s)`;
   }
 
-  tableBody.innerHTML = '';
-  if (filteredSales.length === 0) {
-    if (emptyState) emptyState.style.display = 'flex';
-  } else {
-    if (emptyState) emptyState.style.display = 'none';
+  const tableBody = document.getElementById('cajaSalesTableBody');
+  const emptyState = document.getElementById('cajaEmptyState');
 
-    filteredSales.forEach(sale => {
-      const row = document.createElement('tr');
-      const isDelivery = sale.type === 'delivery';
-      const saleDate = new Date(sale.timestamp || Date.now());
-      const timeStr = saleDate.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
-      const dateStr = saleDate.toLocaleDateString('es-MX', { day: '2-digit', month: 'short' });
+  if (tableBody) {
+    tableBody.innerHTML = '';
+    if (filteredSales.length === 0) {
+      if (emptyState) emptyState.style.display = 'flex';
+    } else {
+      if (emptyState) emptyState.style.display = 'none';
 
-      let paymentSlug = (sale.paymentMethod || 'Efectivo').toLowerCase();
-      let paymentIcon = '💵';
-      if (paymentSlug.includes('tarjeta')) {
-        paymentSlug = 'tarjeta';
-        paymentIcon = '💳';
-      } else if (paymentSlug.includes('transferencia')) {
-        paymentSlug = 'transferencia';
-        paymentIcon = '📱';
-      } else {
-        paymentSlug = 'efectivo';
-        paymentIcon = '💵';
-      }
+      filteredSales.forEach(sale => {
+        const row = document.createElement('tr');
+        const isDelivery = sale.type === 'delivery';
+        const saleDate = new Date(sale.timestamp || Date.now());
+        const timeStr = saleDate.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+        const dateStr = saleDate.toLocaleDateString('es-MX', { day: '2-digit', month: 'short' });
 
-      row.innerHTML = `
-        <td>
-          <span class="sale-folio-tag">${sale.folio}</span>
-          <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 3px;">
-            ${timeStr} • ${dateStr}
-          </div>
-        </td>
-        <td>
-          <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-            <span class="badge-type ${isDelivery ? 'type-delivery' : 'type-mesa'}">
-              ${isDelivery ? '🛵 Domicilio' : '🍽️ Mesa'}
+        let paymentSlug = (sale.paymentMethod || 'Efectivo').toLowerCase();
+        let paymentIcon = '💵';
+        if (paymentSlug.includes('tarjeta')) {
+          paymentSlug = 'tarjeta';
+          paymentIcon = '💳';
+        } else if (paymentSlug.includes('transferencia')) {
+          paymentSlug = 'transferencia';
+          paymentIcon = '📱';
+        } else {
+          paymentSlug = 'efectivo';
+          paymentIcon = '💵';
+        }
+
+        row.innerHTML = `
+          <td>
+            <span class="sale-folio-tag">${sale.folio}</span>
+            <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 3px;">
+              ${timeStr} • ${dateStr}
+            </div>
+          </td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+              <span class="badge-type ${isDelivery ? 'type-delivery' : 'type-mesa'}">
+                ${isDelivery ? '🛵 Domicilio' : '🍽️ Mesa'}
+              </span>
+              <span style="font-weight: 600; color: #fff;">${sale.concept}</span>
+            </div>
+          </td>
+          <td>
+            <div class="sale-items-preview" title="${sale.itemsSummary}">${sale.itemsSummary || 'Consumo general'}</div>
+            <small style="color: var(--text-muted); font-size: 0.72rem;">${sale.itemsCount || 1} producto(s)</small>
+          </td>
+          <td>
+            <span class="sale-payment-badge badge-${paymentSlug}">
+              ${paymentIcon} ${sale.paymentMethod}
             </span>
-            <span style="font-weight: 600; color: #fff;">${sale.concept}</span>
-          </div>
-        </td>
-        <td>
-          <div class="sale-items-preview" title="${sale.itemsSummary}">${sale.itemsSummary || 'Consumo general'}</div>
-          <small style="color: var(--text-muted); font-size: 0.72rem;">${sale.itemsCount || 1} producto(s)</small>
-        </td>
-        <td>
-          <span class="sale-payment-badge badge-${paymentSlug}">
-            ${paymentIcon} ${sale.paymentMethod}
-          </span>
-          ${sale.tax > 0 ? `<small style="display: block; color: #fbbf24; font-size: 0.7rem; margin-top: 2px;">(IVA $${sale.tax.toFixed(2)})</small>` : ''}
-        </td>
-        <td>
-          <span class="sale-amount">$${Number(sale.total).toFixed(2)}</span>
-        </td>
-        <td>
-          <span style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 500;">
-            ${sale.closedBy || 'Admin'}
-          </span>
-        </td>
-      `;
+            ${sale.tax > 0 ? `<small style="display: block; color: #fbbf24; font-size: 0.7rem; margin-top: 2px;">(IVA $${sale.tax.toFixed(2)})</small>` : ''}
+          </td>
+          <td class="text-right">
+            <span class="sale-amount">$${Number(sale.total).toFixed(2)}</span>
+          </td>
+          <td>
+            <span style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 500;">
+              ${sale.closedBy || 'Admin'}
+            </span>
+          </td>
+        `;
 
-      tableBody.appendChild(row);
-    });
+        tableBody.appendChild(row);
+      });
+    }
+  }
+
+  // =========================================================================
+  // SECCIÓN 2: REGISTRO DE GASTOS DIARIOS (EGRESOS)
+  // =========================================================================
+  const summaryGastosPill = document.getElementById('cajaSummaryGastosPill');
+  const kpiTotalGastosEl = document.getElementById('kpiCajaTotalGastos');
+  const kpiGastosCountBadge = document.getElementById('kpiGastosCountBadge');
+  const gastosLegend = document.getElementById('cajaGastosListLegend');
+
+  if (summaryGastosPill) summaryGastosPill.textContent = `Gastos: $${totalGastos.toFixed(2)}`;
+  if (kpiTotalGastosEl) kpiTotalGastosEl.textContent = `$${totalGastos.toFixed(2)}`;
+  if (kpiGastosCountBadge) kpiGastosCountBadge.textContent = `${expenses.length} compra${expenses.length !== 1 ? 's' : ''}`;
+  if (gastosLegend) gastosLegend.textContent = `${expenses.length} compra${expenses.length !== 1 ? 's' : ''} registrada${expenses.length !== 1 ? 's' : ''} hoy`;
+
+  // Desglose por categoría
+  const carnesTotal = expenses.filter(e => e.category === 'Carnes').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const verdurasTotal = expenses.filter(e => e.category === 'Verduras').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const abarrotesTotal = expenses.filter(e => e.category === 'Abarrotes').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const otrosTotal = expenses.filter(e => e.category === 'Otros').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+  const chipCarnes = document.getElementById('chipGastoCarnes');
+  const chipVerduras = document.getElementById('chipGastoVerduras');
+  const chipAbarrotes = document.getElementById('chipGastoAbarrotes');
+  const chipOtros = document.getElementById('chipGastoOtros');
+
+  if (chipCarnes) chipCarnes.textContent = `🥩 Carnes: $${carnesTotal.toFixed(2)}`;
+  if (chipVerduras) chipVerduras.textContent = `🥬 Verduras: $${verdurasTotal.toFixed(2)}`;
+  if (chipAbarrotes) chipAbarrotes.textContent = `🥫 Abarrotes: $${abarrotesTotal.toFixed(2)}`;
+  if (chipOtros) chipOtros.textContent = `📦 Otros: $${otrosTotal.toFixed(2)}`;
+
+  // Tabla de gastos
+  const gastosTableBody = document.getElementById('cajaGastosTableBody');
+  const gastosEmptyState = document.getElementById('cajaGastosEmptyState');
+
+  if (gastosTableBody) {
+    gastosTableBody.innerHTML = '';
+    if (expenses.length === 0) {
+      if (gastosEmptyState) gastosEmptyState.style.display = 'flex';
+    } else {
+      if (gastosEmptyState) gastosEmptyState.style.display = 'none';
+
+      expenses.forEach(exp => {
+        const row = document.createElement('tr');
+        const expDate = new Date(exp.timestamp || Date.now());
+        const timeStr = expDate.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+        const dateStr = expDate.toLocaleDateString('es-MX', { day: '2-digit', month: 'short' });
+
+        let catClass = 'cat-otros';
+        let catEmoji = '📦';
+        const cat = exp.category || 'Otros';
+        if (cat === 'Carnes') {
+          catClass = 'cat-carnes';
+          catEmoji = '🥩';
+        } else if (cat === 'Verduras') {
+          catClass = 'cat-verduras';
+          catEmoji = '🥬';
+        } else if (cat === 'Abarrotes') {
+          catClass = 'cat-abarrotes';
+          catEmoji = '🥫';
+        }
+
+        row.innerHTML = `
+          <td>
+            <span style="font-weight: 600; color: #fff;">${timeStr}</span>
+            <div style="font-size: 0.72rem; color: var(--text-muted);">${dateStr}</div>
+          </td>
+          <td>
+            <strong style="color: var(--text-primary); font-size: 0.92rem;">${exp.concept}</strong>
+          </td>
+          <td>
+            <span class="gasto-subchip ${catClass}">
+              ${catEmoji} ${cat}
+            </span>
+          </td>
+          <td>
+            <span style="font-size: 0.8rem; color: var(--text-secondary);">${exp.registeredBy || 'Admin'}</span>
+          </td>
+          <td class="text-right">
+            <span style="font-family: var(--font-mono); font-weight: 800; color: #ef4444; font-size: 1rem;">
+              $${Number(exp.amount).toFixed(2)}
+            </span>
+          </td>
+          <td class="text-center">
+            <button type="button" class="btn-icon-danger" onclick="deleteGasto('${exp.id}')" title="Eliminar este gasto">
+              🗑️
+            </button>
+          </td>
+        `;
+
+        gastosTableBody.appendChild(row);
+      });
+    }
+  }
+
+  // =========================================================================
+  // SECCIÓN 3: BALANCE DEL DÍA (GANANCIA NETA)
+  // =========================================================================
+  const summaryBalancePill = document.getElementById('cajaSummaryBalancePill');
+  const balanceVentasEl = document.getElementById('balanceTotalVentas');
+  const balanceVentasSub = document.getElementById('balanceVentasSub');
+  const balanceGastosEl = document.getElementById('balanceTotalGastos');
+  const balanceGastosSub = document.getElementById('balanceGastosSub');
+  const balanceNetoEl = document.getElementById('balanceGananciaNeta');
+  const balanceNetoSub = document.getElementById('balanceNetoSub');
+  const balanceMargenPct = document.getElementById('balanceMargenPct');
+  const balanceCashInHand = document.getElementById('balanceCashInHand');
+  const balanceBankInHand = document.getElementById('balanceBankInHand');
+  const balanceHealthBadge = document.getElementById('balanceHealthBadge');
+
+  if (summaryBalancePill) {
+    summaryBalancePill.textContent = `Ganancia: $${gananciaNeta.toFixed(2)}`;
+  }
+  if (balanceVentasEl) balanceVentasEl.textContent = `$${totalVendido.toFixed(2)}`;
+  if (balanceVentasSub) balanceVentasSub.textContent = `${sales.length} ticket${sales.length !== 1 ? 's' : ''} cobrado${sales.length !== 1 ? 's' : ''} hoy`;
+  if (balanceGastosEl) balanceGastosEl.textContent = `$${totalGastos.toFixed(2)}`;
+  if (balanceGastosSub) balanceGastosSub.textContent = `${expenses.length} compra${expenses.length !== 1 ? 's' : ''} operativa${expenses.length !== 1 ? 's' : ''}`;
+
+  if (balanceNetoEl) {
+    balanceNetoEl.textContent = `$${gananciaNeta.toFixed(2)}`;
+    if (gananciaNeta >= 0) {
+      balanceNetoEl.className = 'balance-large-metric text-emerald';
+      if (balanceNetoSub) balanceNetoSub.textContent = 'Utilidad operativa neta positiva';
+      if (balanceHealthBadge) {
+        balanceHealthBadge.textContent = 'Superávit Activo';
+        balanceHealthBadge.className = 'badge-status status-optimal';
+      }
+    } else {
+      balanceNetoEl.className = 'balance-large-metric text-rose';
+      if (balanceNetoSub) balanceNetoSub.textContent = 'Déficit / Salidas superan ingresos';
+      if (balanceHealthBadge) {
+        balanceHealthBadge.textContent = 'Déficit Temporal';
+        balanceHealthBadge.className = 'badge-status status-danger';
+      }
+    }
+  }
+
+  if (balanceMargenPct) balanceMargenPct.textContent = `${margenPct.toFixed(1)}%`;
+  if (balanceCashInHand) balanceCashInHand.textContent = `$${totalEfectivo.toFixed(2)}`;
+  if (balanceBankInHand) balanceBankInHand.textContent = `$${(totalTarjeta + totalTransferencia).toFixed(2)}`;
+
+  // =========================================================================
+  // REGISTRO HISTÓRICO OCULTO DE MESES
+  // =========================================================================
+  const closuresTableBody = document.getElementById('closuresHistoryTableBody');
+  const closuresCountBadge = document.getElementById('closuresHistoryCountBadge');
+
+  if (closuresCountBadge) {
+    closuresCountBadge.textContent = `${closures.length} cierre${closures.length !== 1 ? 's' : ''} archivado${closures.length !== 1 ? 's' : ''}`;
+  }
+
+  if (closuresTableBody) {
+    closuresTableBody.innerHTML = '';
+    if (closures.length === 0) {
+      closuresTableBody.innerHTML = `
+        <tr>
+          <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+            No hay cierres archivados en el registro histórico todavía. Al realizar un "Cierre de Caja / Turno", se guardarán aquí.
+          </td>
+        </tr>
+      `;
+    } else {
+      closures.forEach(cl => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>
+            <span class="sale-folio-tag">${cl.folio || cl.id}</span>
+          </td>
+          <td>
+            <strong style="color: var(--text-primary); font-size: 0.85rem;">${cl.closedAt || cl.date}</strong>
+          </td>
+          <td>
+            <span style="font-size: 0.8rem; color: var(--text-secondary);">${cl.closedBy || 'Admin'}</span>
+          </td>
+          <td class="text-right" style="color: #34d399; font-family: var(--font-mono); font-weight: 700;">
+            $${Number(cl.totalSales || 0).toFixed(2)}
+          </td>
+          <td class="text-right" style="color: #f87171; font-family: var(--font-mono); font-weight: 700;">
+            $${Number(cl.totalExpenses || 0).toFixed(2)}
+          </td>
+          <td class="text-right" style="color: #fbbf24; font-family: var(--font-mono); font-weight: 800;">
+            $${Number(cl.netProfit || 0).toFixed(2)}
+          </td>
+          <td class="text-center">
+            <span class="badge-type type-mesa">
+              ${cl.ticketsCount || 0} tickets • ${cl.expensesCount || 0} gastos
+            </span>
+          </td>
+        `;
+        closuresTableBody.appendChild(row);
+      });
+    }
   }
 }
 
-function closeCajaDayHandler() {
+function closeCajaTurnoHandler() {
   const sales = appState.salesHistory || [];
-  if (sales.length === 0) {
-    showToast('No hay transacciones registradas para realizar el corte de caja', 'warning');
+  const expenses = appState.dailyExpenses || [];
+
+  if (sales.length === 0 && expenses.length === 0) {
+    showToast('No hay transacciones o gastos registrados hoy para realizar el cierre de caja', 'warning');
     return;
   }
 
@@ -2512,18 +3284,74 @@ function closeCajaDayHandler() {
     .filter(s => (s.paymentMethod || '').toLowerCase() === 'transferencia')
     .reduce((sum, s) => sum + (Number(s.total) || 0), 0);
 
-  const confirmMsg = `🔒 CORTE DE CAJA DEL DÍA\n\n` +
-    `• Total Ventas: $${totalVendido.toFixed(2)} (${sales.length} órdenes cobradas)\n` +
-    `• Total Efectivo: $${totalEfectivo.toFixed(2)}\n` +
-    `• Total Tarjeta: $${totalTarjeta.toFixed(2)}\n` +
-    `• Total Transferencia: $${totalTransferencia.toFixed(2)}\n\n` +
-    `¿Deseas imprimir el comprobante oficial del corte de caja del día?`;
+  const totalGastos = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+  const gananciaNeta = totalVendido - totalGastos;
+
+  const confirmMsg =
+    `🔒 CIERRE OFICIAL DE CAJA / TURNO\n` +
+    `--------------------------------------------------\n` +
+    `• Total Ventas (Ingresos): $${totalVendido.toFixed(2)} (${sales.length} tickets)\n` +
+    `  - Efectivo: $${totalEfectivo.toFixed(2)}\n` +
+    `  - Tarjeta: $${totalTarjeta.toFixed(2)}\n` +
+    `  - Transferencia: $${totalTransferencia.toFixed(2)}\n\n` +
+    `• Total Gastos (Egresos): $${totalGastos.toFixed(2)} (${expenses.length} compras)\n` +
+    `--------------------------------------------------\n` +
+    `= GANANCIA NETA DEL DÍA: $${gananciaNeta.toFixed(2)}\n` +
+    `--------------------------------------------------\n\n` +
+    `¿Deseas confirmar el Cierre de Caja / Turno?\n\n` +
+    `⚠️ Esta acción archivará el balance del día en el registro histórico oculto de meses y limpiará las ventas y gastos de hoy para comenzar en ceros ($0.00) el próximo turno.`;
 
   if (confirm(confirmMsg)) {
-    playSound('ready');
-    window.print();
-    showToast('Corte de caja generado exitosamente', 'success');
+    const now = new Date();
+    const dateFormatted = now.toLocaleDateString('es-MX', { year: 'numeric', month: '2-digit', day: '2-digit' });
+    const timeFormatted = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+
+    const closureRecord = {
+      id: 'CIERRE-' + Date.now(),
+      folio: `#CIERRE-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${Math.floor(100 + Math.random() * 900)}`,
+      date: now.toISOString().split('T')[0],
+      monthKey: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`,
+      closedAt: `${dateFormatted} ${timeFormatted}`,
+      timestamp: Date.now(),
+      closedBy: appState.currentUser ? appState.currentUser.name : 'Administrador',
+      totalSales: totalVendido,
+      totalExpenses: totalGastos,
+      netProfit: gananciaNeta,
+      totalCash: totalEfectivo,
+      totalCard: totalTarjeta,
+      totalTransfer: totalTransferencia,
+      ticketsCount: sales.length,
+      expensesCount: expenses.length,
+      salesSnapshot: JSON.parse(JSON.stringify(sales)),
+      expensesSnapshot: JSON.parse(JSON.stringify(expenses))
+    };
+
+    if (!Array.isArray(appState.monthlyClosuresHistory)) {
+      appState.monthlyClosuresHistory = [];
+    }
+    appState.monthlyClosuresHistory.unshift(closureRecord);
+
+    // Guardar en almacenamiento oculto de meses
+    try {
+      localStorage.setItem('terraza_control_monthly_closures', JSON.stringify(appState.monthlyClosuresHistory));
+    } catch (e) {
+      console.warn('Error al guardar registro oculto de meses:', e);
+    }
+
+    // Limpiar registros del día actual para empezar desde cero
+    appState.salesHistory = [];
+    appState.dailyExpenses = [];
+
+    saveToLocalStorage();
+    renderAll();
+
+    playSound('bell');
+    showToast('✅ ¡Cierre de turno completado! Registros guardados en el archivo histórico y caja reiniciada en ceros.', 'success');
   }
+}
+
+function closeCajaDayHandler() {
+  closeCajaTurnoHandler();
 }
 
 // =============================================================================
@@ -2591,10 +3419,23 @@ window.switchTab = function (tabId) {
     }
   });
 
-  // Si se navega al Dashboard, refrescar sus métricas
+  // Ejecutar repintado específico para la pestaña activada
   if (tabId === 'tab-dashboard') {
     renderDashboard();
     renderNotifications();
+  } else if (tabId === 'tab-mesas') {
+    renderMesas();
+  } else if (tabId === 'tab-cocina') {
+    renderCocina();
+  } else if (tabId === 'tab-delivery') {
+    renderDomicilios();
+  } else if (tabId === 'tab-inventario') {
+    renderCategorySelectors();
+    renderInventory();
+  } else if (tabId === 'tab-caja') {
+    renderCajaReportes();
+  } else if (tabId === 'tab-configuracion') {
+    renderAdminConfig();
   }
 
   playSound('click');
@@ -2627,6 +3468,12 @@ function setupModals() {
   document.getElementById('btnCloseSupplyModal')?.addEventListener('click', () => closeModal('modalSupply'));
   document.getElementById('btnCancelSupplyModal')?.addEventListener('click', () => closeModal('modalSupply'));
   document.getElementById('formSupply')?.addEventListener('submit', saveSupplyHandler);
+
+  // Modal Gestión Dinámica de Categorías
+  document.getElementById('btnManageCategories')?.addEventListener('click', openManageCategoriesModal);
+  document.getElementById('btnCloseManageCategoriesModal')?.addEventListener('click', () => closeModal('modalManageCategories'));
+  document.getElementById('btnDoneManageCategories')?.addEventListener('click', () => closeModal('modalManageCategories'));
+  document.getElementById('formAddCategory')?.addEventListener('submit', addCategoryHandler);
 
   // Modal Reporte de Inventario
   document.getElementById('btnOpenInventoryReportModal')?.addEventListener('click', openInventoryReportModal);
@@ -2695,12 +3542,13 @@ function setupModals() {
     window.print();
   });
 
-  // Módulo de Caja / Reportes
+  // Módulo de Caja / Reportes y Balance
   document.getElementById('btnPrintCajaReport')?.addEventListener('click', () => {
     playSound('click');
     window.print();
   });
-  document.getElementById('btnCloseCajaDay')?.addEventListener('click', closeCajaDayHandler);
+  document.getElementById('btnCloseCajaDay')?.addEventListener('click', closeCajaTurnoHandler);
+  document.getElementById('btnCloseCajaTurno')?.addEventListener('click', closeCajaTurnoHandler);
 
   // Cerrar al hacer clic en el backdrop
   document.querySelectorAll('dialog.app-modal').forEach(dialog => {
@@ -2782,15 +3630,30 @@ function setupFiltersAndEvents() {
     renderCajaReportes();
   });
 
-  const cajaPills = document.querySelectorAll('.caja-pill');
+  const cajaPills = document.querySelectorAll('#cajaFilterGroup button, .caja-pill');
   cajaPills.forEach(pill => {
     pill.addEventListener('click', () => {
       cajaPills.forEach(p => p.classList.remove('active'));
       pill.classList.add('active');
-      appState.cajaFilterMethod = pill.getAttribute('data-caja-method');
+      const method = pill.getAttribute('data-caja-method') || pill.getAttribute('data-caja-filter') || 'all';
+      appState.cajaFilterMethod = method;
       renderCajaReportes();
       playSound('click');
     });
+  });
+
+  // Registro de Gastos Diarios
+  document.getElementById('formRegistrarGasto')?.addEventListener('submit', handleRegistrarGasto);
+
+  // Toggle de Registro Oculto de Cierres de Meses
+  document.getElementById('btnToggleHistoricalClosures')?.addEventListener('click', () => {
+    const container = document.getElementById('historicalClosuresContainer');
+    const icon = document.getElementById('toggleClosuresIcon');
+    if (!container) return;
+    const isHidden = container.style.display === 'none';
+    container.style.display = isHidden ? 'block' : 'none';
+    if (icon) icon.textContent = isHidden ? '▲' : '▼';
+    playSound('click');
   });
 
   // Toggle de Sonido
@@ -2980,22 +3843,22 @@ function setupGlobalSearch() {
     }
 
     // Filtrar en Insumos
-    const foundSupplies = (appState.inventory || []).filter(i => 
+    const foundSupplies = (appState.inventory || []).filter(i =>
       i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q) || i.id.toLowerCase().includes(q)
     ).slice(0, 3);
 
     // Filtrar en Platos del Menú
-    const foundDishes = MENU_CATALOG.filter(d => 
+    const foundDishes = MENU_CATALOG.filter(d =>
       d.name.toLowerCase().includes(q) || d.category.toLowerCase().includes(q)
     ).slice(0, 3);
 
     // Filtrar en Mesas
-    const foundTables = (appState.tables || []).filter(t => 
+    const foundTables = (appState.tables || []).filter(t =>
       t.name.toLowerCase().includes(q) || t.zone.toLowerCase().includes(q)
     ).slice(0, 2);
 
     // Filtrar en Domicilios
-    const foundDeliveries = (appState.deliveries || []).filter(d => 
+    const foundDeliveries = (appState.deliveries || []).filter(d =>
       d.client.toLowerCase().includes(q) || d.id.toLowerCase().includes(q) || d.address.toLowerCase().includes(q)
     ).slice(0, 2);
 
@@ -3082,7 +3945,7 @@ function setupGlobalSearch() {
   });
 }
 
-window.selectSearchResult = function(tabId, targetId) {
+window.selectSearchResult = function (tabId, targetId) {
   const dropdown = document.getElementById('globalSearchResults');
   const input = document.getElementById('globalSearchInput');
   if (dropdown) dropdown.style.display = 'none';
@@ -3134,8 +3997,8 @@ function renderDashboard() {
   const todaySales = (appState.salesHistory || []).filter(s => {
     const d = new Date(s.timestamp);
     return d.getDate() === today.getDate() &&
-           d.getMonth() === today.getMonth() &&
-           d.getFullYear() === today.getFullYear();
+      d.getMonth() === today.getMonth() &&
+      d.getFullYear() === today.getFullYear();
   });
   const totalSalesVal = todaySales.reduce((acc, s) => acc + (Number(s.total) || 0), 0);
   const salesCount = todaySales.length;
@@ -3460,6 +4323,7 @@ function startLiveTimers() {
 // =============================================================================
 
 function renderAll() {
+  renderCategorySelectors();
   renderInventory();
   renderTables();
   renderKitchenKDS();

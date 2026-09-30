@@ -234,7 +234,82 @@
       </div>
     </header>
 
+    <!-- BARRA DE NAVEGACIÓN POR PESTAÑAS (FILTRADA SEGÚN EL ROL) -->
+    <nav class="tabs-nav" aria-label="Navegación de módulos autorizados" id="mainTabsNav">
+      <!-- Pestaña 0: Dashboard (Todos los roles) -->
+      <button class="tab-button active" data-tab="tab-dashboard" id="tabBtnDashboard" data-allowed-roles="admin">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        <span>Dashboard</span>
+      </button>
 
+      <!-- Pestaña 1: Inventario (Admin) -->
+      <button class="tab-button" data-tab="tab-inventario" id="tabBtnInventario" data-allowed-roles="admin">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+        </svg>
+        <span>1. Inventario</span>
+        <span class="tab-badge badge-warning" id="tabBadgeInventario" style="display: none;">0</span>
+      </button>
+
+      <!-- Pestaña 2: Mesas y Pedidos (Admin, Mesero) -->
+      <button class="tab-button" data-tab="tab-mesas" id="tabBtnMesas" data-allowed-roles="admin,mesero">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 19v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"></path>
+          <rect x="2" y="5" width="20" height="6" rx="2"></rect>
+          <path d="M12 11v8"></path>
+        </svg>
+        <span>2. Mesas</span>
+        <span class="tab-badge badge-info" id="tabBadgeMesas">0</span>
+      </button>
+
+      <!-- Pestaña 3: Cocina KDS (Admin, Cocina) -->
+      <button class="tab-button" data-tab="tab-cocina" id="tabBtnCocina" data-allowed-roles="admin,cocina">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+        </svg>
+        <span>3. Cocina (KDS)</span>
+        <span class="tab-badge badge-danger pulse" id="tabBadgeCocina">0</span>
+      </button>
+
+      <!-- Pestaña 4: Domicilios (Admin, Repartidor) -->
+      <button class="tab-button" data-tab="tab-delivery" id="tabBtnDelivery" data-allowed-roles="admin,repartidor">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="18.5" cy="17.5" r="3.5"></circle>
+          <circle cx="5.5" cy="17.5" r="3.5"></circle>
+          <circle cx="15" cy="5" r="1"></circle>
+          <path d="M12 17.5V14l-3-3 4-3 2 3h2"></path>
+        </svg>
+        <span>4. Domicilios</span>
+        <span class="tab-badge badge-blue" id="tabBadgeDelivery">0</span>
+      </button>
+
+      <!-- Pestaña 5: Caja / Reportes (Solo Admin) -->
+      <button class="tab-button" data-tab="tab-caja" id="tabBtnCaja" data-allowed-roles="admin">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+          <line x1="2" y1="10" x2="22" y2="10"></line>
+          <path d="M6 14h2"></path>
+          <path d="M12 14h6"></path>
+        </svg>
+        <span>5. Caja</span>
+        <span class="tab-badge badge-success" id="tabBadgeCaja" style="display: none;">0</span>
+      </button>
+
+      <!-- Pestaña 6: Configuración (Solo Admin) -->
+      <button class="tab-button" data-tab="tab-configuracion" id="tabBtnConfiguracion" data-allowed-roles="admin">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>6. Configuración</span>
+      </button>
+    </nav>
 
     <!-- ÁREA DE CONTENIDO DE LAS PESTAÑAS -->
     <main class="main-content">
@@ -671,7 +746,13 @@
               <option value="Bebidas">Bebidas</option>
               <option value="Salsas">Salsas</option>
               <option value="Abarrotes">Abarrotes</option>
+              <option value="Desechables">Desechables</option>
             </select>
+
+            <button type="button" class="btn-secondary btn-sm" id="btnManageCategories" title="Gestionar Categorías de Inventario" style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.55rem 0.75rem; font-weight: 700; white-space: nowrap;">
+              <span>⚙️</span>
+              <span>Categorías</span>
+            </button>
 
             <select id="inventoryStatusFilter" aria-label="Filtrar por estado de stock">
               <option value="all">Todos los Estados</option>
@@ -760,6 +841,7 @@
           <div class="table-legend">
             <span class="legend-item"><span class="badge-status-dot dot-free"></span> <strong>Libre</strong> (Verde)</span>
             <span class="legend-item"><span class="badge-status-dot dot-busy"></span> <strong>Ocupada</strong> (Rojo)</span>
+            <span id="tabBadgeMesas" class="badge-count" style="display: none;">0</span>
           </div>
 
           <button class="btn-secondary" id="btnOpenNewTableModal">
@@ -772,7 +854,7 @@
         </div>
 
         <!-- Cuadrícula Interactiva de Mesas -->
-        <div class="tables-grid" id="tablesContainer">
+        <div id="mesas-container" class="mesas-grid tables-grid" data-alias="mesas-grid">
           <!-- Renderizado dinámico de tarjetas de mesa -->
         </div>
       </section>
@@ -822,17 +904,57 @@
           </div>
         </div>
 
-        <!-- Tablero de Comandas en Vivo -->
-        <div class="kds-board" id="kdsTicketsGrid">
-          <!-- Tarjetas de órdenes en cocina -->
+        <!-- Tablero de Comandas en Vivo: Flujo Kanban de 3 Estados -->
+        <div class="kds-kanban-board" id="kdsTicketsGrid">
+          <!-- Columna 1: Pendiente -->
+          <div class="kds-kanban-col col-pendiente" id="kdsColPendiente">
+            <div class="kds-col-header header-pendiente">
+              <div class="kds-col-title">
+                <span class="status-indicator-dot dot-pending"></span>
+                <h3>🟡 Pendientes</h3>
+              </div>
+              <span class="kds-col-count" id="kdsCountColPendiente">0</span>
+            </div>
+            <div class="kds-col-cards" id="cocina-pendientes" data-alias="kdsCardsPendiente">
+              <!-- Comandas pendientes inyectadas por JS -->
+            </div>
+          </div>
+
+          <!-- Columna 2: Preparando -->
+          <div class="kds-kanban-col col-preparando" id="kdsColPreparando">
+            <div class="kds-col-header header-preparando">
+              <div class="kds-col-title">
+                <span class="status-indicator-dot dot-cooking"></span>
+                <h3>🔥 En Preparación</h3>
+              </div>
+              <span class="kds-col-count" id="kdsCountColPreparando">0</span>
+            </div>
+            <div class="kds-col-cards" id="cocina-preparando" data-alias="kdsCardsPreparando">
+              <!-- Comandas en preparación inyectadas por JS -->
+            </div>
+          </div>
+
+          <!-- Columna 3: Listo -->
+          <div class="kds-kanban-col col-listo" id="kdsColListo">
+            <div class="kds-col-header header-listo">
+              <div class="kds-col-title">
+                <span class="status-indicator-dot dot-ready"></span>
+                <h3>✅ Listos / Por Recoger</h3>
+              </div>
+              <span class="kds-col-count" id="kdsCountColListo">0</span>
+            </div>
+            <div class="kds-col-cards" id="cocina-listos" data-alias="kdsCardsListo">
+              <!-- Comandas listas inyectadas por JS -->
+            </div>
+          </div>
         </div>
 
         <div id="kdsEmptyState" class="empty-state" style="display: none;">
           <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5">
             <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
           </svg>
-          <h3>¡Cocina al día! Sin comandas pendientes</h3>
-          <p>Los nuevos pedidos tomados en las mesas o a domicilio aparecerán aquí automáticamente en tiempo real.</p>
+          <h3>¡Cocina al día! Sin comandas activas</h3>
+          <p>Los nuevos pedidos tomados en las mesas o a domicilio aparecerán organizados en las 3 columnas automáticamente en tiempo real.</p>
         </div>
       </section>
 
@@ -928,7 +1050,7 @@
         </div>
 
         <!-- Cuadrícula de Pedidos a Domicilio -->
-        <div class="delivery-grid" id="deliveryOrdersGrid">
+        <div class="delivery-grid" id="domicilios-lista" data-alias="deliveryOrdersGrid">
           <!-- Tarjetas de delivery renderizadas por JS -->
         </div>
 
@@ -957,138 +1079,451 @@
           <div class="breadcrumb-trail">
             <span>Inicio</span>
             <span class="breadcrumb-sep">/</span>
-            <strong>Historial de Ventas y Caja</strong>
+            <strong>Caja, Gastos y Balance Financiero</strong>
           </div>
         </div>
 
-        <div class="section-header">
-          <div>
-            <h2>Historial de Ventas y Cierre de Caja</h2>
-            <p class="section-subtitle">Registro consolidado de cobros por mesas y pedidos de delivery entregados.</p>
+        <!-- Encabezado del Módulo de Caja y Finanzas -->
+        <div class="config-header-banner caja-header-banner">
+          <div class="config-header-text">
+            <h2>Módulo de Reportes, Caja y Contabilidad Diaria</h2>
+            <p>Control financiero integral: ingresos por mesas y delivery, registro diario de egresos y balance operativo de ganancia neta.</p>
           </div>
-          <div class="section-header-actions">
-            <button class="btn-secondary" id="btnPrintCajaReport">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                <rect x="6" y="14" width="12" height="8"></rect>
-              </svg>
-              <span>Imprimir Corte</span>
-            </button>
-            <button class="btn-primary" id="btnCloseCajaDay">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-              </svg>
-              <span>Hacer Cierre de Caja</span>
-            </button>
-          </div>
+          <span class="config-admin-pill">
+            <span>🛡️</span>
+            <span>Exclusivo Administrador</span>
+          </span>
         </div>
 
-        <!-- Tarjetas KPI Superiores (Suman automáticamente) -->
-        <div class="kpi-grid caja-kpis-grid">
-          <!-- Total Vendido -->
-          <div class="kpi-card kpi-highlight-green">
-            <div class="kpi-icon icon-success">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="12" y1="1" x2="12" y2="23"></line>
-                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-              </svg>
-            </div>
-            <div class="kpi-data">
-              <span class="kpi-label">Total Vendido</span>
-              <h3 class="kpi-value color-success" id="kpiCajaTotalVendido">$0.00</h3>
-            </div>
-          </div>
+        <!-- ACORDEÓN DE PANELES COLAPSABLES DE CAJA Y CONTABILIDAD -->
+        <div class="config-accordion-container caja-accordion-container">
 
-          <!-- Total en Efectivo -->
-          <div class="kpi-card">
-            <div class="kpi-icon icon-amber">
-              <span style="font-size: 1.3rem;">💵</span>
-            </div>
-            <div class="kpi-data">
-              <span class="kpi-label">Total en Efectivo</span>
-              <h3 class="kpi-value" id="kpiCajaEfectivo">$0.00</h3>
-            </div>
-          </div>
+          <!-- ================================================================== -->
+          <!-- SECCIÓN 1: HISTORIAL DE VENTAS (INGRESOS DEL DÍA)                  -->
+          <!-- ================================================================== -->
+          <details class="config-accordion-item" open id="accordionCajaVentas">
+            <summary class="config-accordion-summary">
+              <div class="summary-left">
+                <div class="accordion-icon-box box-ventas">
+                  <span class="caja-icon-emoji">📈</span>
+                </div>
+                <div>
+                  <h3 class="accordion-title">Sección 1: Historial de Ventas (Ingresos)</h3>
+                  <p class="accordion-desc">Registro detallado de cobros por mesas y delivery junto con el desglose por forma de pago.</p>
+                </div>
+              </div>
+              <div class="summary-right">
+                <span class="theme-status-pill badge-ventas-pill" id="cajaSummaryVentasPill">Ingresos: $0.00</span>
+                <span class="accordion-chevron">▼</span>
+              </div>
+            </summary>
 
-          <!-- Total en Tarjeta -->
-          <div class="kpi-card">
-            <div class="kpi-icon icon-blue">
-              <span style="font-size: 1.3rem;">💳</span>
-            </div>
-            <div class="kpi-data">
-              <span class="kpi-label">Total en Tarjeta</span>
-              <h3 class="kpi-value" id="kpiCajaTarjeta">$0.00</h3>
-            </div>
-          </div>
+            <div class="config-accordion-content">
+              <!-- Tarjetas KPI de Totales de Ventas -->
+              <div class="kpi-grid caja-kpis-grid">
+                <!-- Total Vendido -->
+                <div class="kpi-card kpi-highlight-green">
+                  <div class="kpi-icon icon-success">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="12" y1="1" x2="12" y2="23"></line>
+                      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                  </div>
+                  <div class="kpi-data">
+                    <span class="kpi-label">Total Vendido (Ingresos)</span>
+                    <h3 class="kpi-value color-success" id="kpiCajaTotalVendido">$0.00</h3>
+                  </div>
+                </div>
 
-          <!-- Total en Transferencia -->
-          <div class="kpi-card">
-            <div class="kpi-icon icon-purple">
-              <span style="font-size: 1.3rem;">📱</span>
+                <!-- Total en Efectivo -->
+                <div class="kpi-card">
+                  <div class="kpi-icon icon-amber">
+                    <span style="font-size: 1.3rem;">💵</span>
+                  </div>
+                  <div class="kpi-data">
+                    <span class="kpi-label">Total en Efectivo</span>
+                    <h3 class="kpi-value" id="kpiCajaEfectivo">$0.00</h3>
+                  </div>
+                </div>
+
+                <!-- Total en Tarjeta -->
+                <div class="kpi-card">
+                  <div class="kpi-icon icon-blue">
+                    <span style="font-size: 1.3rem;">💳</span>
+                  </div>
+                  <div class="kpi-data">
+                    <span class="kpi-label">Total en Tarjeta</span>
+                    <h3 class="kpi-value" id="kpiCajaTarjeta">$0.00</h3>
+                  </div>
+                </div>
+
+                <!-- Total en Transferencia -->
+                <div class="kpi-card">
+                  <div class="kpi-icon icon-purple">
+                    <span style="font-size: 1.3rem;">📱</span>
+                  </div>
+                  <div class="kpi-data">
+                    <span class="kpi-label">Total en Transferencia</span>
+                    <h3 class="kpi-value" id="kpiCajaTransferencia">$0.00</h3>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Barra de Herramientas y Filtros de Búsqueda -->
+              <div class="toolbar">
+                <div class="toolbar-left">
+                  <div class="search-box">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="cajaSearchInput" placeholder="Buscar por folio, mesa o cliente...">
+                  </div>
+
+                  <div class="delivery-status-filters" id="cajaFilterGroup">
+                    <button type="button" class="delivery-pill caja-pill active" data-caja-method="all" data-caja-filter="all">Todos los Métodos</button>
+                    <button type="button" class="delivery-pill caja-pill" data-caja-method="Efectivo" data-caja-filter="Efectivo">💵 Efectivo</button>
+                    <button type="button" class="delivery-pill caja-pill" data-caja-method="Tarjeta" data-caja-filter="Tarjeta">💳 Tarjeta</button>
+                    <button type="button" class="delivery-pill caja-pill" data-caja-method="Transferencia" data-caja-filter="Transferencia">📱 Transferencia</button>
+                  </div>
+                </div>
+
+                <div class="toolbar-actions">
+                  <span class="table-legend-text">
+                    Tickets registrados: <strong id="kpiCajaTicketsCount">0</strong>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Tabla de Ventas Cobradas del Día -->
+              <div class="caja-table-wrap">
+                <table class="data-table" id="cajaSalesTable">
+                  <thead>
+                    <tr>
+                      <th>Folio</th>
+                      <th>Origen / Cuenta</th>
+                      <th>Hora</th>
+                      <th>Detalle de Productos</th>
+                      <th>Método de Pago</th>
+                      <th class="text-right">Total Cobrado</th>
+                      <th>Cajero / Usuario</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cajaSalesTableBody">
+                    <!-- Filas de ventas inyectadas dinámicamente -->
+                  </tbody>
+                </table>
+              </div>
+
+              <div id="cajaEmptyState" class="empty-state" style="display: none;">
+                <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path>
+                  <line x1="12" y1="6" x2="12" y2="8"></line>
+                  <line x1="12" y1="16" x2="12" y2="18"></line>
+                </svg>
+                <h3>No hay ventas registradas con estos filtros</h3>
+                <p>Cuando cobres y liberes una mesa o entregues un domicilio, aparecerá reflejado aquí de forma automática.</p>
+              </div>
             </div>
-            <div class="kpi-data">
-              <span class="kpi-label">Total en Transferencia</span>
-              <h3 class="kpi-value" id="kpiCajaTransferencia">$0.00</h3>
+          </details>
+
+          <!-- ================================================================== -->
+          <!-- SECCIÓN 2: REGISTRO DE GASTOS DIARIOS (EGRESOS)                    -->
+          <!-- ================================================================== -->
+          <details class="config-accordion-item" open id="accordionCajaGastos">
+            <summary class="config-accordion-summary">
+              <div class="summary-left">
+                <div class="accordion-icon-box box-gastos">
+                  <span class="caja-icon-emoji">🛒</span>
+                </div>
+                <div>
+                  <h3 class="accordion-title">Sección 2: Registro de Gastos Diarios (Egresos)</h3>
+                  <p class="accordion-desc">Registro y categorización de compras operativas del día (carnes, verduras, abarrotes y otros insumos).</p>
+                </div>
+              </div>
+              <div class="summary-right">
+                <span class="theme-status-pill badge-gastos-pill" id="cajaSummaryGastosPill">Gastos: $0.00</span>
+                <span class="accordion-chevron">▼</span>
+              </div>
+            </summary>
+
+            <div class="config-accordion-content">
+              <!-- Cuadrícula: Formulario de Gastos + Tarjeta Total de Gastos -->
+              <div class="gastos-layout-grid">
+                
+                <!-- Formulario para Registrar Compras -->
+                <div class="gasto-form-card">
+                  <div class="gasto-form-header">
+                    <div class="gasto-form-title">
+                      <span class="icon-bubble-sm bubble-rose">🧾</span>
+                      <strong>Registrar Nueva Compra / Gasto del Día</strong>
+                    </div>
+                    <small class="field-hint">Ingresa los insumos o desembolsos realizados en este turno</small>
+                  </div>
+
+                  <form id="formRegistrarGasto" class="gasto-form">
+                    <div class="form-row">
+                      <div class="form-field flex-2">
+                        <label for="gastoConcepto">Concepto / Descripción *</label>
+                        <input type="text" id="gastoConcepto" required placeholder="Ej: Compra de jitomate, cebolla y cilantro" autocomplete="off">
+                      </div>
+
+                      <div class="form-field flex-1">
+                        <label for="gastoCategoria">Categoría *</label>
+                        <select id="gastoCategoria" required>
+                          <option value="Carnes">🥩 Carnes</option>
+                          <option value="Verduras">🥬 Verduras</option>
+                          <option value="Abarrotes">🥫 Abarrotes</option>
+                          <option value="Otros">📦 Otros</option>
+                        </select>
+                      </div>
+
+                      <div class="form-field flex-1">
+                        <label for="gastoMonto">Monto Pagado ($) *</label>
+                        <input type="number" id="gastoMonto" step="0.01" min="0.01" required placeholder="0.00">
+                      </div>
+                    </div>
+
+                    <div class="gasto-form-actions">
+                      <button type="submit" class="btn-primary" id="btnRegistrarGasto">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+                          <line x1="12" y1="5" x2="12" y2="19"></line>
+                          <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>Registrar Gasto</span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+
+                <!-- Tarjeta Resumen Total de Gastos -->
+                <div class="kpi-card gasto-total-card">
+                  <div class="kpi-top-row">
+                    <div class="kpi-icon-bubble bubble-rose">
+                      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                      </svg>
+                    </div>
+                    <span class="kpi-tag tag-rose" id="kpiGastosCountBadge">0 compras</span>
+                  </div>
+                  <div class="kpi-data-block">
+                    <span class="kpi-title-label">Total de Gastos del Día</span>
+                    <h3 class="kpi-large-number text-rose" id="kpiCajaTotalGastos">$0.00</h3>
+                    
+                    <!-- Desglose compacto por categorías -->
+                    <div class="gasto-breakdown-tags" id="gastosCategoryChips">
+                      <span class="gasto-subchip cat-carnes" id="chipGastoCarnes">🥩 Carnes: $0.00</span>
+                      <span class="gasto-subchip cat-verduras" id="chipGastoVerduras">🥬 Verduras: $0.00</span>
+                      <span class="gasto-subchip cat-abarrotes" id="chipGastoAbarrotes">🥫 Abarrotes: $0.00</span>
+                      <span class="gasto-subchip cat-otros" id="chipGastoOtros">📦 Otros: $0.00</span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Lista de Gastos Registrados en el Día -->
+              <div class="caja-subhead-row">
+                <div class="subhead-left">
+                  <h4>Lista de Gastos y Compras del Día Actual</h4>
+                  <p class="section-subtitle">Movimientos de salida de caja registrados durante la jornada de hoy.</p>
+                </div>
+                <span class="table-legend-text" id="cajaGastosListLegend">3 registros</span>
+              </div>
+
+              <div class="caja-table-wrap">
+                <table class="data-table" id="cajaGastosTable">
+                  <thead>
+                    <tr>
+                      <th>Hora / Fecha</th>
+                      <th>Concepto / Descripción</th>
+                      <th>Categoría</th>
+                      <th>Registrado Por</th>
+                      <th class="text-right">Monto Pagado</th>
+                      <th class="text-center" style="width: 90px;">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cajaGastosTableBody">
+                    <!-- Filas inyectadas dinámicamente -->
+                  </tbody>
+                </table>
+              </div>
+
+              <div id="cajaGastosEmptyState" class="empty-state" style="display: none;">
+                <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+                <h3>No hay gastos registrados hoy</h3>
+                <p>Las compras de insumos que registres mediante el formulario aparecerán listadas aquí.</p>
+              </div>
+
             </div>
-          </div>
-        </div>
+          </details>
 
-        <!-- Barra de Herramientas y Filtros -->
-        <div class="toolbar">
-          <div class="toolbar-left">
-            <div class="search-box">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              <input type="text" id="cajaSearchInput" placeholder="Buscar por folio, mesa o cliente...">
+          <!-- ================================================================== -->
+          <!-- SECCIÓN 3: BALANCE DEL DÍA (GANANCIA NETA)                          -->
+          <!-- ================================================================== -->
+          <details class="config-accordion-item" open id="accordionCajaBalance">
+            <summary class="config-accordion-summary">
+              <div class="summary-left">
+                <div class="accordion-icon-box box-balance">
+                  <span class="caja-icon-emoji">⚖️</span>
+                </div>
+                <div>
+                  <h3 class="accordion-title">Sección 3: Balance del Día (Ganancia Neta)</h3>
+                  <p class="accordion-desc">Resumen financiero consolidado: (Total Vendido en el día) − (Total de Gastos del día) = Ganancia Neta.</p>
+                </div>
+              </div>
+              <div class="summary-right">
+                <span class="theme-status-pill badge-balance-pill" id="cajaSummaryBalancePill">Ganancia: $0.00</span>
+                <span class="accordion-chevron">▼</span>
+              </div>
+            </summary>
+
+            <div class="config-accordion-content">
+              
+              <!-- Ecuación y Tarjetas Principales con Números Grandes y Claros -->
+              <div class="balance-equation-container">
+                
+                <!-- Tarjeta 1: Total Vendido (+) -->
+                <div class="balance-math-card card-ingreso">
+                  <div class="math-card-header">
+                    <span class="math-sign sign-plus">+</span>
+                    <span class="math-card-title">Total Vendido en el Día</span>
+                  </div>
+                  <div class="balance-large-metric text-emerald" id="balanceTotalVentas">$0.00</div>
+                  <span class="math-card-hint" id="balanceVentasSub">0 tickets cobrados hoy</span>
+                </div>
+
+                <!-- Operador Menos -->
+                <div class="balance-math-operator" aria-hidden="true">−</div>
+
+                <!-- Tarjeta 2: Total de Gastos (-) -->
+                <div class="balance-math-card card-egreso">
+                  <div class="math-card-header">
+                    <span class="math-sign sign-minus">−</span>
+                    <span class="math-card-title">Total de Gastos del Día</span>
+                  </div>
+                  <div class="balance-large-metric text-rose" id="balanceTotalGastos">$0.00</div>
+                  <span class="math-card-hint" id="balanceGastosSub">0 compras operativas</span>
+                </div>
+
+                <!-- Operador Igual -->
+                <div class="balance-math-operator" aria-hidden="true">=</div>
+
+                <!-- Tarjeta 3: Ganancia Neta (=) -->
+                <div class="balance-math-card card-neto" id="balanceCardNeto">
+                  <div class="math-card-header">
+                    <span class="math-sign sign-equal">=</span>
+                    <span class="math-card-title">Ganancia Neta (Utilidad)</span>
+                  </div>
+                  <div class="balance-large-metric text-emerald" id="balanceGananciaNeta">$0.00</div>
+                  <span class="math-card-hint" id="balanceNetoSub">Utilidad operativa del día</span>
+                </div>
+
+              </div>
+
+              <!-- Indicadores Auxiliares de Rentabilidad y Caja -->
+              <div class="balance-kpi-subgrid">
+                <div class="balance-mini-metric">
+                  <span class="mini-label">Margen de Ganancia Neta</span>
+                  <strong class="mini-val text-emerald" id="balanceMargenPct">0.0%</strong>
+                </div>
+
+                <div class="balance-mini-metric">
+                  <span class="mini-label">Efectivo Físico en Caja</span>
+                  <strong class="mini-val" id="balanceCashInHand">$0.00</strong>
+                </div>
+
+                <div class="balance-mini-metric">
+                  <span class="mini-label">Cuentas Digitales (Tarj / QR)</span>
+                  <strong class="mini-val" id="balanceBankInHand">$0.00</strong>
+                </div>
+
+                <div class="balance-mini-metric">
+                  <span class="mini-label">Estado Financiero</span>
+                  <span class="badge-status status-optimal" id="balanceHealthBadge">Superávit Activo</span>
+                </div>
+              </div>
+
+              <!-- Banner Destacado para Cerrar Caja / Turno -->
+              <div class="caja-turn-close-banner">
+                <div class="close-banner-info">
+                  <div class="close-banner-icon">
+                    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <h4>Cierre Oficial de Caja / Turno</h4>
+                    <p>
+                      Al pulsar <strong>"Cerrar Caja / Turno"</strong> se reiniciarán las ventas y gastos del día actual a ceros ($0.00) para comenzar desde cero al día siguiente, guardando el balance consolidado en el <strong>registro histórico oculto de meses</strong>.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="close-banner-actions">
+                  <button type="button" class="btn-secondary" id="btnPrintCajaReport">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                      <rect x="6" y="14" width="12" height="8"></rect>
+                    </svg>
+                    <span>Imprimir Corte</span>
+                  </button>
+
+                  <button type="button" class="btn-primary btn-close-turn-prominent" id="btnCloseCajaTurno">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <span>Cerrar Caja / Turno</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Registro Oculto de Meses (Historial Permanente) -->
+              <div class="historical-closures-drawer">
+                <button type="button" class="btn-text btn-toggle-closures" id="btnToggleHistoricalClosures">
+                  <span class="drawer-toggle-title">📁 Ver Registro Oculto de Cierres de Meses (Histórico LocalStorage)</span>
+                  <span class="toggle-icon-closures" id="toggleClosuresIcon">▼</span>
+                </button>
+
+                <div id="historicalClosuresContainer" class="historical-closures-content" style="display: none;">
+                  <div class="historical-closures-header">
+                    <div>
+                      <strong>Registro Histórico de Cierres Guardados</strong>
+                      <p>Datos archivados automáticamente al realizar cada "Cierre de Caja / Turno".</p>
+                    </div>
+                    <span class="badge-status status-optimal" id="closuresHistoryCountBadge">0 cierres archivados</span>
+                  </div>
+
+                  <div class="caja-table-wrap">
+                    <table class="data-table" id="closuresHistoryTable">
+                      <thead>
+                        <tr>
+                          <th>Folio de Cierre</th>
+                          <th>Fecha y Hora</th>
+                          <th>Cerrado Por</th>
+                          <th class="text-right">Ventas Totales</th>
+                          <th class="text-right">Gastos Totales</th>
+                          <th class="text-right">Ganancia Neta</th>
+                          <th class="text-center">Resumen Turno</th>
+                        </tr>
+                      </thead>
+                      <tbody id="closuresHistoryTableBody">
+                        <!-- Cierres archivados inyectados dinámicamente -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
             </div>
+          </details>
 
-            <div class="delivery-status-filters" id="cajaFilterGroup">
-              <button class="delivery-pill active" data-caja-filter="all">Todos los Métodos</button>
-              <button class="delivery-pill" data-caja-filter="Efectivo">💵 Efectivo</button>
-              <button class="delivery-pill" data-caja-filter="Tarjeta">💳 Tarjeta</button>
-              <button class="delivery-pill" data-caja-filter="Transferencia">📱 Transferencia</button>
-            </div>
-          </div>
-
-          <div class="toolbar-actions">
-            <span class="table-legend-text">
-              Tickets registrados: <strong id="kpiCajaTicketsCount">0</strong>
-            </span>
-          </div>
-        </div>
-
-        <!-- Tabla de Ventas Cobradas del Día -->
-        <div class="caja-table-wrap">
-          <table class="data-table" id="cajaSalesTable">
-            <thead>
-              <tr>
-                <th>Folio</th>
-                <th>Origen / Cuenta</th>
-                <th>Hora</th>
-                <th>Detalle de Productos</th>
-                <th>Método de Pago</th>
-                <th class="text-right">Total Cobrado</th>
-              </tr>
-            </thead>
-            <tbody id="cajaSalesTableBody">
-              <!-- Filas de ventas inyectadas dinámicamente -->
-            </tbody>
-          </table>
-        </div>
-
-        <div id="cajaEmptyState" class="empty-state" style="display: none;">
-          <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5">
-            <circle cx="12" cy="12" r="10"></circle>
-            <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path>
-            <line x1="12" y1="6" x2="12" y2="8"></line>
-            <line x1="12" y1="16" x2="12" y2="18"></line>
-          </svg>
-          <h3>No hay ventas registradas con estos filtros</h3>
-          <p>Cuando cobres y liberes una mesa o entregues un domicilio, aparecerá reflejado aquí de forma automática.</p>
         </div>
       </section>
 
@@ -1386,6 +1821,48 @@
           <button type="submit" class="btn-primary" id="btnSaveSupply">Guardar Insumo</button>
         </div>
       </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL: GESTIÓN DINÁMICA DE CATEGORÍAS DE INVENTARIO -->
+  <dialog id="modalManageCategories" class="app-modal">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3>⚙️ Gestión Dinámica de Categorías</h3>
+        <button type="button" class="btn-close-modal" id="btnCloseManageCategoriesModal" aria-label="Cerrar modal">&times;</button>
+      </div>
+
+      <div class="modal-body" style="padding: 1.25rem;">
+        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1.15rem; line-height: 1.45;">
+          Administra la lista de categorías del restaurante. Al crear nuevas categorías (ej. <strong>Desechables</strong>) estarán disponibles de inmediato para registrar insumos y filtrar.
+        </p>
+
+        <!-- Formulario para Agregar Nueva Categoría -->
+        <form id="formAddCategory" style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem;">
+          <input 
+            type="text" 
+            id="newCategoryInput" 
+            placeholder="Nueva categoría (ej. Desechables)..." 
+            required 
+            style="flex: 1; padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary); font-size: 0.9rem;"
+          >
+          <button type="submit" class="btn-primary" style="white-space: nowrap; padding: 0.65rem 1.1rem; font-weight: 700;">
+            <span>+ Agregar</span>
+          </button>
+        </form>
+
+        <!-- Lista de Categorías Existentes -->
+        <div style="font-size: 0.8rem; font-weight: 800; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 0.6rem; letter-spacing: 0.04em;">
+          Categorías Registradas:
+        </div>
+        <div id="categoriesListContainer" class="categories-manage-list" style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 260px; overflow-y: auto;">
+          <!-- Filas de categorías inyectadas por JS -->
+        </div>
+      </div>
+
+      <div class="modal-footer" style="padding: 1rem 1.25rem; display: flex; justify-content: flex-end;">
+        <button type="button" class="btn-secondary" id="btnDoneManageCategories">Listo / Cerrar</button>
+      </div>
     </div>
   </dialog>
 
