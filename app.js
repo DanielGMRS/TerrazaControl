@@ -436,6 +436,7 @@ let appState = {
   readyTablesToServe: [], // IDs de mesas cuyos platos están listos en cocina (esperando al mesero)
   dailyMenu: [] // Platos especiales del Menú del Día con control de porciones en tiempo real
 };
+window.appState = appState;
 
 function escapeHtml(str) {
   if (str === null || str === undefined) return '';
@@ -756,6 +757,7 @@ window.loginAsRole = function (roleKey) {
   appState.currentUser = roleData;
   localStorage.setItem('terraza_session_active', roleKey);
   saveToLocalStorage();
+  updateDashboardPrivacy(roleData.role);
   applyUserSession();
   window.switchTab('tab-dashboard');
   playSound('ready');
@@ -793,6 +795,39 @@ function handleFormLogin(e) {
 
     if (passInput) passInput.value = '';
 
+    // =========================================================================
+    // LÓGICA DE PRIVACIDAD Y RESTRICCIÓN VISUAL EN EL DASHBOARD:
+    // Si el rol NO es 'Administrador', oculta por completo (display: none)
+    // las tarjetas de Ventas y Caja, y los paneles de Alertas de Stock y Productos Más Vendidos.
+    // =========================================================================
+    const userRole = roleData.role;
+    const cardSales = document.getElementById('dashKpiCardSales');
+    const cardCaja = document.getElementById('dashKpiCardCaja');
+    const panelStock = document.getElementById('dashPanelStockAlerts');
+    const panelTopProducts = document.getElementById('dashPanelTopProducts');
+    const cardOrders = document.getElementById('dashKpiCardOrders');
+    const cardTables = document.getElementById('dashKpiCardTables');
+    const panelActivity = document.getElementById('dashPanelActivity');
+
+    if (userRole !== 'admin' && userRole !== 'Administrador') {
+      if (cardSales) cardSales.style.display = 'none';
+      if (cardCaja) cardCaja.style.display = 'none';
+      if (panelStock) panelStock.style.display = 'none';
+      if (panelTopProducts) panelTopProducts.style.display = 'none';
+    } else {
+      // Restaurar Vista Administrativa: todos los paneles financieros y de inventario visibles
+      if (cardSales) cardSales.style.display = 'flex';
+      if (cardCaja) cardCaja.style.display = 'flex';
+      if (panelStock) panelStock.style.display = 'block';
+      if (panelTopProducts) panelTopProducts.style.display = 'block';
+    }
+
+    // Visibilidad Permitida para roles operativos (Mesero, Cocina, Repartidor)
+    if (cardOrders) cardOrders.style.display = 'flex';
+    if (cardTables) cardTables.style.display = 'flex';
+    if (panelActivity) panelActivity.style.display = 'block';
+
+    updateDashboardPrivacy(userRole);
     applyUserSession();
     window.switchTab('tab-dashboard');
     playSound('ready');
@@ -821,6 +856,9 @@ function logout() {
   if (passInput) passInput.value = '';
   const errorBox = document.getElementById('loginErrorMessage');
   if (errorBox) errorBox.style.display = 'none';
+
+  // Restaurar vista administrativa por defecto para que al reingresar como Administrador todo esté visible
+  updateDashboardPrivacy('admin');
 
   applyUserSession();
   playSound('click');
@@ -979,6 +1017,72 @@ function enforceRoleUIConstraints(role) {
     if (chipDelivery) chipDelivery.style.display = 'flex';
     if (chipAlertas) chipAlertas.style.display = 'flex';
   }
+
+  // Reforzar la privacidad y permisos visuales en el Dashboard
+  updateDashboardPrivacy(role);
+}
+
+/**
+ * Refuerza la privacidad y los permisos visuales en el Dashboard para proteger información financiera e inventario.
+ * - Si el rol NO es 'Administrador', oculta por completo (display: none):
+ *     1. Tarjeta KPI de Ventas del día (dashKpiCardSales / kpiCardVentas)
+ *     2. Tarjeta KPI de Caja actual (dashKpiCardCaja / kpiCardCaja)
+ *     3. Panel de Alertas de Stock (dashPanelStockAlerts)
+ *     4. Panel de Productos más vendidos hoy (dashPanelTopProducts)
+ *     5. Botón 'Ver Caja' del banner hero
+ * - Garantiza visibilidad permitida para Mesero, Cocina y Repartidor:
+ *     1. Tarjeta KPI de Pedidos activos (dashKpiCardOrders)
+ *     2. Tarjeta KPI de Mesas ocupadas (dashKpiCardTables)
+ *     3. Panel lateral de Actividad reciente (dashPanelActivity)
+ * - Restaurar vista administrativa:
+ *     Al reingresar el Administrador, todos los paneles financieros y de inventario vuelven a hacerse visibles automáticamente.
+ */
+function updateDashboardPrivacy(role) {
+  const isAdministrator = (role === 'admin' || role === 'Administrador');
+
+  // Tarjetas KPI Financieras (Ventas del día y Caja actual)
+  const cardSales = document.getElementById('dashKpiCardSales') || document.getElementById('kpiCardVentas') || document.querySelector('.kpi-card-ventas');
+  const cardCaja = document.getElementById('dashKpiCardCaja') || document.getElementById('kpiCardCaja') || document.querySelector('.kpi-card-caja');
+
+  // Paneles de Inventario y Ventas (Alertas de Stock y Productos Más Vendidos)
+  const panelStock = document.getElementById('dashPanelStockAlerts') || document.getElementById('panelAlertasStock') || document.querySelector('.sidebar-alerts-card');
+  const panelTopProducts = document.getElementById('dashPanelTopProducts') || document.getElementById('panelTopProductos') || document.querySelector('.top-products-card');
+
+  // Botón rápido financiero en el banner de bienvenida
+  const heroBtnCaja = document.getElementById('heroBtnVerCaja');
+
+  // Tarjetas y paneles operativos con visibilidad permitida para Mesero, Cocina y Repartidor
+  const cardOrders = document.getElementById('dashKpiCardOrders') || document.getElementById('kpiCardOrders') || document.querySelector('.kpi-card-orders');
+  const cardTables = document.getElementById('dashKpiCardTables') || document.getElementById('kpiCardTables') || document.querySelector('.kpi-card-tables');
+  const panelActivity = document.getElementById('dashPanelActivity') || document.querySelector('.sidebar-activity-card');
+
+  // Contenedor Grid para ajustar dinámicamente las columnas de los KPIs
+  const kpiGrid = document.getElementById('dashKpiGrid') || document.querySelector('.dashboard-kpi-grid');
+
+  if (!isAdministrator) {
+    // Si el rol NO es 'Administrador', oculta por completo (display: none)
+    if (cardSales) cardSales.style.display = 'none';
+    if (cardCaja) cardCaja.style.display = 'none';
+    if (panelStock) panelStock.style.display = 'none';
+    if (panelTopProducts) panelTopProducts.style.display = 'none';
+    if (heroBtnCaja) heroBtnCaja.style.display = 'none';
+
+    if (kpiGrid) kpiGrid.classList.add('dashboard-kpi-restricted');
+  } else {
+    // Restaurar Vista Administrativa: todos los paneles financieros y de inventario visibles
+    if (cardSales) cardSales.style.display = 'flex';
+    if (cardCaja) cardCaja.style.display = 'flex';
+    if (panelStock) panelStock.style.display = 'block';
+    if (panelTopProducts) panelTopProducts.style.display = 'block';
+    if (heroBtnCaja) heroBtnCaja.style.display = 'inline-flex';
+
+    if (kpiGrid) kpiGrid.classList.remove('dashboard-kpi-restricted');
+  }
+
+  // Visibilidad Permitida garantizada para los roles operativos (Mesero, Cocina, Repartidor)
+  if (cardOrders) cardOrders.style.display = 'flex';
+  if (cardTables) cardTables.style.display = 'flex';
+  if (panelActivity) panelActivity.style.display = 'block';
 }
 
 // =============================================================================
@@ -1431,6 +1535,65 @@ function openInventoryReportModal() {
 }
 
 window.openInventoryReportModal = openInventoryReportModal;
+
+function imprimirReporteInventario() {
+  const printZone = document.getElementById('zona-impresion');
+  if (!printZone) return;
+  const items = appState.inventory || [];
+  const now = new Date();
+  const dateFormatted = now.toLocaleDateString('es-MX', { year: 'numeric', month: '2-digit', day: '2-digit' });
+  const timeFormatted = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+
+  let alertCount = 0;
+  const rows = items.map(item => {
+    const isCritical = item.stock <= (item.minStock * 0.5);
+    const isLow = item.stock <= item.minStock && !isCritical;
+    let tag = '';
+    if (isCritical) {
+      tag = ' [CRÍTICO]';
+      alertCount++;
+    } else if (isLow) {
+      tag = ' [BAJO]';
+      alertCount++;
+    }
+    return `
+      <div class="r-item-line">
+        <span>${item.name} (${item.category})${tag}</span>
+        <strong>${item.stock} ${item.unit}</strong>
+      </div>
+    `;
+  }).join('');
+
+  printZone.innerHTML = `
+    <div class="receipt-paper">
+      <div class="receipt-header">
+        <h2>TERRAZA CONTROL</h2>
+        <p>Restaurante & Terraza Bar</p>
+        <p>RFC: TCO-920412-HA8</p>
+        <div class="receipt-divider">================================</div>
+        <h3>REPORTE DE INVENTARIO Y STOCK</h3>
+        <div class="receipt-divider">--------------------------------</div>
+        <p>Fecha: ${dateFormatted} ${timeFormatted}</p>
+        <p>Total ítems: ${items.length} | Alertas: ${alertCount}</p>
+        <div class="receipt-divider">--------------------------------</div>
+      </div>
+      <div class="receipt-body">
+        <div class="r-item-line" style="font-weight: 800; border-bottom: 1px dashed #000; padding-bottom: 2px;">
+          <span>INSUMO / CATEGORÍA</span>
+          <span>STOCK</span>
+        </div>
+        ${rows}
+      </div>
+      <div class="receipt-divider">================================</div>
+      <div class="receipt-footer">
+        <p>Copia de Control Interno / TerrazaControl</p>
+      </div>
+    </div>
+  `;
+  window.print();
+  printZone.innerHTML = '';
+}
+window.imprimirReporteInventario = imprimirReporteInventario;
 
 window.editSupply = function (id) {
   const item = appState.inventory.find(i => i.id === id);
@@ -2378,6 +2541,8 @@ function showReceiptModal(tableId) {
     return;
   }
 
+  appState.activeReceiptTableId = tableId;
+
   const now = new Date();
   document.getElementById('receiptDate').textContent = `Fecha: ${now.toLocaleDateString()} ${now.toLocaleTimeString()}`;
   document.getElementById('receiptTable').textContent = `Mesa: ${table.name} (${table.zone})`;
@@ -2421,6 +2586,129 @@ function showReceiptModal(tableId) {
   const modal = document.getElementById('modalReceipt');
   if (modal.showModal) modal.showModal();
 }
+
+/**
+ * Genera el HTML puro del recibo de mesa (Logo, mesa, productos, subtotales, total),
+ * lo inserta dentro del contenedor exclusivo #zona-impresion, ejecuta window.print(),
+ * y luego limpia el div para evitar fugas visuales en el DOM.
+ */
+function imprimirCuenta(targetTableId) {
+  const printZone = document.getElementById('zona-impresion');
+  if (!printZone) {
+    console.error('No se encontró el contenedor #zona-impresion');
+    return;
+  }
+
+  // Identificar la mesa a imprimir
+  let table = null;
+  if (targetTableId) {
+    table = appState.tables.find(t => t.id === targetTableId);
+  }
+  if (!table && appState.activeReceiptTableId) {
+    table = appState.tables.find(t => t.id === appState.activeReceiptTableId);
+  }
+  if (!table && appState.currentTableIdForOrder) {
+    table = appState.tables.find(t => t.id === appState.currentTableIdForOrder);
+  }
+  if (!table) {
+    table = (appState.tables || []).find(t => t.currentOrder && t.currentOrder.length > 0) || (appState.tables && appState.tables[0]);
+  }
+
+  if (!table || !table.currentOrder || table.currentOrder.length === 0) {
+    showToast('No hay consumos en esta mesa para imprimir ticket', 'warning');
+    return;
+  }
+
+  const now = new Date();
+  const dateFormatted = now.toLocaleDateString('es-MX', { year: 'numeric', month: '2-digit', day: '2-digit' });
+  const timeFormatted = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+  const folio = `TC-${Math.floor(1000 + Math.random() * 9000)}`;
+  const attendant = appState.currentUser ? `${appState.currentUser.name}` : 'Daniel Medina';
+  const paymentMethod = table.paymentMethod || 'Efectivo';
+
+  let subtotal = 0;
+  const itemsHtml = table.currentOrder.map(item => {
+    const qty = Number(item.qty) || 1;
+    const price = Number(item.price) || 0;
+    const itemTotal = qty * price;
+    subtotal += itemTotal;
+    const notesStr = item.notes ? `<div style="font-size: 9px; padding-left: 8px;">* ${item.notes}</div>` : '';
+    return `
+      <div class="r-item-line">
+        <span style="flex: 1; padding-right: 6px;">${qty}x ${item.name}${notesStr}</span>
+        <strong>$${itemTotal.toFixed(2)}</strong>
+      </div>
+    `;
+  }).join('');
+
+  const isCard = paymentMethod.toLowerCase() === 'tarjeta';
+  const tax = isCard ? subtotal * 0.16 : 0;
+  const grandTotal = subtotal + tax;
+
+  const receiptHtml = `
+    <div class="receipt-paper">
+      <div class="receipt-header">
+        <h2>TERRAZA CONTROL</h2>
+        <p>Restaurante & Terraza Bar</p>
+        <p>RFC: TCO-920412-HA8</p>
+        <p>Av. Gastronomía 104, Centro • Tel: (55) 1234-5678</p>
+        <div class="receipt-divider">================================</div>
+        <p>Fecha: ${dateFormatted} ${timeFormatted}</p>
+        <p style="font-weight: 800; font-size: 12px;">Mesa: ${table.name} (${table.zone})</p>
+        <p>Ticket: #${folio}</p>
+        <p>Atendido por: ${attendant}</p>
+        <div class="receipt-divider">--------------------------------</div>
+      </div>
+
+      <div class="receipt-body">
+        <div class="r-item-line" style="font-weight: 800; border-bottom: 1px dashed #000; padding-bottom: 2px;">
+          <span>CANT. DESCRIPCIÓN</span>
+          <span>IMPORTE</span>
+        </div>
+        ${itemsHtml}
+      </div>
+
+      <div class="receipt-divider">--------------------------------</div>
+
+      <div class="receipt-totals">
+        <div class="r-row">
+          <span>Subtotal:</span>
+          <strong>$${subtotal.toFixed(2)}</strong>
+        </div>
+        <div class="r-row">
+          <span>IVA (16%):</span>
+          <span>${isCard ? '$' + tax.toFixed(2) : '$0.00 (No aplica)'}</span>
+        </div>
+        <div class="r-row r-grand-total">
+          <span>TOTAL A PAGAR:</span>
+          <strong>$${grandTotal.toFixed(2)}</strong>
+        </div>
+        <div class="r-row" style="margin-top: 3px; font-size: 10px;">
+          <span>Método de Pago:</span>
+          <strong>${paymentMethod}</strong>
+        </div>
+      </div>
+
+      <div class="receipt-divider">================================</div>
+
+      <div class="receipt-footer">
+        <p>¡Muchas gracias por su visita!</p>
+        <p>Propina sugerida no incluida (10% - 15%)</p>
+        <p>www.terrazacontrol.local</p>
+      </div>
+    </div>
+  `;
+
+  // 1. Insertar HTML puro dentro de #zona-impresion
+  printZone.innerHTML = receiptHtml;
+
+  // 2. Ejecutar window.print()
+  window.print();
+
+  // 3. Limpiar el div inmediatamente
+  printZone.innerHTML = '';
+}
+window.imprimirCuenta = imprimirCuenta;
 
 // =============================================================================
 // 11.1. MODAL DE PAGO CON CÓDIGO QR / TRANSFERENCIA BANCARIA
@@ -3936,6 +4224,122 @@ function openCajaReceiptModal() {
   if (modal && modal.showModal) modal.showModal();
 }
 
+/**
+ * Genera el HTML puro del comprobante de corte de caja / turno,
+ * lo inserta dentro del contenedor exclusivo #zona-impresion, ejecuta window.print(),
+ * y luego limpia el div para evitar interferencias visuales.
+ */
+function imprimirCierreCaja() {
+  const printZone = document.getElementById('zona-impresion');
+  if (!printZone) {
+    console.error('No se encontró el contenedor #zona-impresion');
+    return;
+  }
+
+  const sales = appState.salesHistory || [];
+  const expenses = appState.dailyExpenses || [];
+
+  const totalVendido = sales.reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+  const totalEfectivo = sales
+    .filter(s => (s.paymentMethod || '').toLowerCase() === 'efectivo')
+    .reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+  const totalTarjeta = sales
+    .filter(s => (s.paymentMethod || '').toLowerCase() === 'tarjeta')
+    .reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+  const totalTransferencia = sales
+    .filter(s => (s.paymentMethod || '').toLowerCase() === 'transferencia')
+    .reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+
+  const totalGastos = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+  const gananciaNeta = totalVendido - totalGastos;
+  const initialFondo = 1500.0;
+  const efectivoEnCaja = initialFondo + totalEfectivo - totalGastos;
+
+  const now = new Date();
+  const dateFormatted = now.toLocaleDateString('es-MX', { year: 'numeric', month: '2-digit', day: '2-digit' });
+  const timeFormatted = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+  const folio = `CC-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${Math.floor(100 + Math.random() * 900)}`;
+  const signerName = appState.currentUser ? `${appState.currentUser.name} (${appState.currentUser.title})` : 'Daniel Medina (Administrador)';
+
+  const receiptHtml = `
+    <div class="receipt-paper">
+      <div class="receipt-header">
+        <h2>TERRAZA CONTROL</h2>
+        <p>Restaurante & Terraza Bar</p>
+        <p>RFC: TCO-920412-HA8</p>
+        <div class="receipt-divider">================================</div>
+        <h3>CORTE DE CAJA / TURNO</h3>
+        <div class="receipt-divider">--------------------------------</div>
+        <p>Fecha: ${dateFormatted} ${timeFormatted}</p>
+        <p>Folio Corte: #${folio}</p>
+        <p>Responsable: ${signerName}</p>
+        <div class="receipt-divider">--------------------------------</div>
+      </div>
+
+      <div class="receipt-body">
+        <div style="font-size: 10px; font-weight: 800; text-align: center; margin: 4px 0 2px 0;">--- DESGLOSE DE INGRESOS ---</div>
+        <div class="r-item-line">
+          <span>Ventas en Efectivo:</span>
+          <strong>$${totalEfectivo.toFixed(2)}</strong>
+        </div>
+        <div class="r-item-line">
+          <span>Ventas con Tarjeta:</span>
+          <strong>$${totalTarjeta.toFixed(2)}</strong>
+        </div>
+        <div class="r-item-line">
+          <span>Ventas con QR / Transf.:</span>
+          <strong>$${totalTransferencia.toFixed(2)}</strong>
+        </div>
+        <div class="r-item-line" style="margin-top: 4px; border-top: 1px dashed #000; padding-top: 3px; font-weight: 800;">
+          <span>Total Ventas (${sales.length} tickets):</span>
+          <strong>$${totalVendido.toFixed(2)}</strong>
+        </div>
+
+        <div class="receipt-divider">--------------------------------</div>
+        <div style="font-size: 10px; font-weight: 800; text-align: center; margin: 4px 0 2px 0;">--- EGRESOS Y SALIDAS ---</div>
+        <div class="r-item-line">
+          <span>Gastos del Día:</span>
+          <strong>$${totalGastos.toFixed(2)}</strong>
+        </div>
+
+        <div class="receipt-divider">--------------------------------</div>
+        <div style="font-size: 10px; font-weight: 800; text-align: center; margin: 4px 0 2px 0;">--- BALANCE CONSOLIDADO ---</div>
+        <div class="r-item-line">
+          <span>Fondo Inicial de Caja:</span>
+          <strong>$${initialFondo.toFixed(2)}</strong>
+        </div>
+        <div class="r-item-line r-grand-total">
+          <span>BALANCE NETO DEL TURNO:</span>
+          <strong>$${gananciaNeta.toFixed(2)}</strong>
+        </div>
+        <div class="r-item-line" style="margin-top: 4px;">
+          <span>Efectivo Total en Caja:</span>
+          <strong>$${Math.max(0, efectivoEnCaja).toFixed(2)}</strong>
+        </div>
+      </div>
+
+      <div class="receipt-divider">================================</div>
+
+      <div class="caja-receipt-signature">
+        <p>Firma del Responsable de Turno:</p>
+        <div style="margin: 18px 0 4px 0;">___________________________</div>
+        <p style="font-weight: bold;">${signerName}</p>
+        <p style="margin: 8px 0 2px 0; font-size: 9px;">Copia de Control / Archivo Fiscal</p>
+      </div>
+    </div>
+  `;
+
+  // 1. Insertar HTML puro dentro de #zona-impresion
+  printZone.innerHTML = receiptHtml;
+
+  // 2. Ejecutar window.print()
+  window.print();
+
+  // 3. Limpiar el div inmediatamente
+  printZone.innerHTML = '';
+}
+window.imprimirCierreCaja = imprimirCierreCaja;
+
 // =============================================================================
 // 14. MODAL NUEVA MESA
 // =============================================================================
@@ -4063,7 +4467,7 @@ function setupModals() {
   document.getElementById('btnCancelReportModal')?.addEventListener('click', () => closeModal('modalInventoryReport'));
   document.getElementById('btnPrintReport')?.addEventListener('click', () => {
     playSound('click');
-    window.print();
+    imprimirReporteInventario();
   });
 
   // Modal Pedido / POS
@@ -4121,13 +4525,13 @@ function setupModals() {
   // Modal Recibo Pre-cuenta Mesa
   document.getElementById('btnCloseReceipt')?.addEventListener('click', () => closeModal('modalReceipt'));
   document.getElementById('btnPrintReceipt')?.addEventListener('click', () => {
-    window.print();
+    imprimirCuenta();
   });
 
   // Modal Recibo Térmico Corte de Caja
   document.getElementById('btnCloseCajaReceipt')?.addEventListener('click', () => closeModal('modalCajaReceipt'));
   document.getElementById('btnPrintCajaThermalBtn')?.addEventListener('click', () => {
-    window.print();
+    imprimirCierreCaja();
   });
 
   // Módulo de Caja / Reportes y Balance
@@ -4674,10 +5078,14 @@ function renderDashboard() {
     cajaDescEl.textContent = `Efectivo en caja: $${cashVal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }
 
-  // Subtítulo descriptivo de bienvenida
+  // Subtítulo descriptivo de bienvenida (respetando privacidad de roles operativos)
   const subEl = document.getElementById('dashboardGreetingSubtitle');
   if (subEl) {
-    subEl.textContent = `Resumen operativo de TerrazaControl. Tienes ${totalActiveOrders} pedidos en curso, ${busyTables} mesas ocupadas y $${totalSalesVal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} en ventas del turno.`;
+    if (user && user.role !== 'admin' && user.role !== 'Administrador') {
+      subEl.textContent = `Resumen operativo de TerrazaControl. Tienes ${totalActiveOrders} pedidos en curso y ${busyTables} mesas ocupadas en el turno.`;
+    } else {
+      subEl.textContent = `Resumen operativo de TerrazaControl. Tienes ${totalActiveOrders} pedidos en curso, ${busyTables} mesas ocupadas y $${totalSalesVal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} en ventas del turno.`;
+    }
   }
 
   // 3. Badges en las 6 Tarjetas de Módulos (Grid)
@@ -4721,6 +5129,9 @@ function renderDashboard() {
 
   // 6. Renderizar Productos Más Vendidos (Sección inferior)
   renderTopProducts();
+
+  // 7. Reforzar permisos visuales y de privacidad del Dashboard según el rol
+  updateDashboardPrivacy(user ? user.role : 'admin');
 }
 
 function renderDashboardAlerts(alertItems) {

@@ -1157,6 +1157,10 @@ body.dark-theme .tab-button.active svg {
   margin-bottom: 1.75rem;
 }
 
+.dashboard-kpi-grid.dashboard-kpi-restricted {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .dash-kpi-card {
   background: #ffffff;
   border: 1px solid var(--border-color);
@@ -4410,31 +4414,37 @@ body.dark-theme .category-manage-item:hover {
 }
 
 /* ==========================================================================
-   FORMATO PARA IMPRESORA TÉRMICA DE 80MM Y LIMPIEZA DE IMPRESIÓN
+   SISTEMA DE IMPRESIÓN AISLADO (#zona-impresion) Y FORMATO TÉRMICO DE 80MM
    ========================================================================== */
+#zona-impresion {
+  display: none;
+}
+
 @page {
-  margin: 0;
   size: 80mm auto;
+  margin: 0;
 }
 
 @media print {
-  /* Reseteo general para papel térmico */
-  *,
-  *::before,
-  *::after {
-    box-shadow: none !important;
-    text-shadow: none !important;
+  /* Oculta toda la aplicación */
+  body > *:not(#zona-impresion) {
+    display: none !important;
   }
 
-  html,
-  body {
+  /* Muestra la zona de impresión */
+  #zona-impresion {
+    display: block !important;
     width: 80mm !important;
     max-width: 80mm !important;
     min-width: 80mm !important;
     margin: 0 auto !important;
-    padding: 0 !important;
+    padding: 3mm 4mm !important;
+    box-sizing: border-box !important;
     background: #ffffff !important;
-    color: #000000 !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
     font-family: 'JetBrains Mono', 'Courier New', Courier, monospace !important;
     font-size: 11px !important;
     line-height: 1.35 !important;
@@ -4443,208 +4453,75 @@ body.dark-theme .category-manage-item:hover {
     overflow: visible !important;
   }
 
-  /* Ocultar explícitamente toda la interfaz, botones, menús y fondos */
-  .app-background,
-  .app-header,
-  .tabs-nav,
-  .module-breadcrumb-bar,
-  .app-footer,
-  .toast-container,
-  .login-screen,
-  .dashboard-hero-banner,
-  .dashboard-kpi-grid,
-  .dashboard-modules-grid,
-  .dashboard-layout-body,
-  .table-food-ready-banner,
-  .topbar-actions-right,
-  .topbar-search-container,
-  .caja-header-actions,
-  .caja-search-box,
-  .caja-filters-bar,
-  .caja-kpis-grid,
-  .caja-table-wrap,
-  .caja-subhead-row,
-  .caja-balance-banner,
-  .historical-closures-drawer,
-  .inventory-filters-bar,
-  .inventory-toolbar,
-  .table-responsive-container,
-  .daily-menu-management-card,
-  .daily-menu-live-widget,
-  .mesas-filter-bar,
-  .tables-grid,
-  .kds-kanban-board,
-  .delivery-grid,
-  .modal-footer,
-  .btn-close-modal,
-  .receipt-actions,
-  .close-banner-actions,
-  .btn,
-  button,
-  .btn-primary,
-  .btn-secondary,
-  .btn-danger,
-  .btn-success {
-    display: none !important;
-  }
-
-  /* Si el modal de recibo de mesa o de corte de caja está abierto */
-  dialog.app-modal {
-    position: static !important;
-    display: block !important;
-    width: 80mm !important;
-    max-width: 80mm !important;
-    margin: 0 auto !important;
-    padding: 0 !important;
-    border: none !important;
+  /* Limpia estilos: negro puro, fondo blanco, sin sombras ni redondez, tipografía monoespaciada */
+  #zona-impresion,
+  #zona-impresion * {
+    color: #000 !important;
     background: #ffffff !important;
+    background-color: #ffffff !important;
     box-shadow: none !important;
-  }
-
-  dialog.app-modal::backdrop {
-    display: none !important;
-    background: transparent !important;
-  }
-
-  .modal-card,
-  .receipt-card {
-    background: #ffffff !important;
-    border: none !important;
-    padding: 0 !important;
-    box-shadow: none !important;
-    width: 80mm !important;
-    max-width: 80mm !important;
-    margin: 0 !important;
-  }
-
-  .receipt-paper {
-    background: #ffffff !important;
-    color: #000000 !important;
-    padding: 3mm 4mm !important;
-    margin: 0 !important;
-    width: 80mm !important;
-    max-width: 80mm !important;
-    box-sizing: border-box !important;
+    text-shadow: none !important;
     border-radius: 0 !important;
-    box-shadow: none !important;
     font-family: 'JetBrains Mono', 'Courier New', Courier, monospace !important;
-    font-size: 11px !important;
   }
 
-  /* Encabezado del Recibo Térmico Formal */
-  .receipt-header {
+  /* Alineaciones y estructura en papel térmico */
+  #zona-impresion .receipt-header,
+  #zona-impresion .receipt-footer,
+  #zona-impresion .caja-receipt-signature {
     text-align: center !important;
-    margin-bottom: 6px !important;
   }
 
-  .receipt-header h2 {
+  #zona-impresion h2 {
     font-size: 16px !important;
     font-weight: 900 !important;
-    color: #000000 !important;
     margin: 0 0 2px 0 !important;
-    letter-spacing: 0.05em !important;
     text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: #000 !important;
   }
 
-  .receipt-header h3 {
+  #zona-impresion h3 {
     font-size: 13px !important;
     font-weight: 800 !important;
-    color: #000000 !important;
     margin: 3px 0 !important;
     text-transform: uppercase !important;
+    color: #000 !important;
   }
 
-  .receipt-header p,
-  .receipt-footer p {
+  #zona-impresion p {
     font-size: 10px !important;
-    color: #000000 !important;
     margin: 1px 0 !important;
+    color: #000 !important;
   }
 
-  /* Divisores térmicos (líneas punteadas/guiones de ticket) */
-  .receipt-divider {
-    color: #000000 !important;
+  #zona-impresion .receipt-divider {
+    font-size: 10px !important;
     font-weight: bold !important;
     text-align: center !important;
     margin: 3px 0 !important;
-    font-size: 10px !important;
-    overflow: hidden !important;
     letter-spacing: 1px !important;
+    color: #000 !important;
   }
 
-  /* Cuerpo del Recibo */
-  .receipt-body {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 3px !important;
-    margin: 4px 0 !important;
-    color: #000000 !important;
-  }
-
-  .r-item-line {
+  #zona-impresion .r-item-line,
+  #zona-impresion .r-row {
     display: flex !important;
     justify-content: space-between !important;
     align-items: flex-start !important;
     font-size: 11px !important;
-    color: #000000 !important;
+    margin: 2px 0 !important;
+    color: #000 !important;
   }
 
-  .r-item-line strong {
-    color: #000000 !important;
-    font-weight: 800 !important;
-  }
-
-  .receipt-totals {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 2px !important;
-    margin: 4px 0 !important;
-  }
-
-  .r-row {
-    display: flex !important;
-    justify-content: space-between !important;
-    font-size: 11px !important;
-    color: #000000 !important;
-  }
-
-  .r-grand-total {
+  #zona-impresion .r-grand-total {
     font-size: 13px !important;
     font-weight: 900 !important;
-    border-top: 1px dashed #000000 !important;
-    border-bottom: 1px dashed #000000 !important;
+    border-top: 1px dashed #000 !important;
+    border-bottom: 1px dashed #000 !important;
     padding: 3px 0 !important;
     margin-top: 3px !important;
-    color: #000000 !important;
-  }
-
-  .r-section-title {
-    font-size: 10px !important;
-    font-weight: 800 !important;
-    text-align: center !important;
-    margin: 4px 0 2px 0 !important;
-    color: #000000 !important;
-    text-transform: uppercase !important;
-  }
-
-  /* Pie del Recibo */
-  .receipt-footer {
-    text-align: center !important;
-    margin-top: 6px !important;
-    font-size: 10px !important;
-    color: #000000 !important;
-  }
-
-  .caja-receipt-signature {
-    margin-top: 12px !important;
-    text-align: center !important;
-    font-size: 10px !important;
-    color: #000000 !important;
-  }
-
-  .caja-receipt-signature .signature-line {
-    margin: 18px 0 3px 0 !important;
-    letter-spacing: -1px !important;
+    color: #000 !important;
   }
 }
 
