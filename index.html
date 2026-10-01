@@ -18,7 +18,7 @@
   <div class="app-background"></div>
 
   <!-- ========================================================================== -->
-  <!-- PANTALLA DE INICIO DE SESIÓN (LOGIN)                                        -->
+  <!-- PANTALLA DE INICIO DE SESIÓN (LOGIN BASADO EN ROLES Y PINES)                -->
   <!-- ========================================================================== -->
   <div id="loginScreen" class="login-screen">
     <div class="login-card">
@@ -31,77 +31,122 @@
           </svg>
         </div>
         <h2>TerrazaControl</h2>
-        <p class="login-tagline">Selecciona tu perfil de acceso o ingresa con tus credenciales</p>
+        <span class="login-badge-system">GASTRO OS • ACCESO SEGURO</span>
+        <p class="login-tagline">Selecciona tu rol de trabajo e ingresa tu PIN de acceso</p>
       </div>
 
-      <!-- ACCESO RÁPIDO POR PERFIL (1-CLIC) -->
+      <!-- ACCESO RÁPIDO Y VISUALIZADOR DE ROLES -->
       <div class="quick-roles-section">
-        <span class="quick-roles-title">⚡ Acceso Rápido por Rol (Demostración)</span>
-        <div class="roles-grid">
-          
-          <button type="button" class="role-card role-admin" onclick="loginAsRole('admin')">
+        <span class="quick-roles-title">⚡ Selecciona tu Rol:</span>
+        <div class="roles-grid" id="loginRolesCardsGrid">
+          <button type="button" class="role-card role-admin active" data-role="admin" onclick="selectRoleQuick('admin')">
             <div class="role-icon">👑</div>
             <div class="role-info">
               <strong>Administrador</strong>
-              <span>Acceso Total (Inventario, Mesas, Cocina, Delivery)</span>
+              <span>Acceso Total al Sistema</span>
             </div>
-            <span class="role-arrow">→</span>
+            <span class="role-pin-hint">PIN: 1234</span>
           </button>
 
-          <button type="button" class="role-card role-cocina" onclick="loginAsRole('cocina')">
-            <div class="role-icon">👨‍🍳</div>
-            <div class="role-info">
-              <strong>Cocina / Chef</strong>
-              <span>Comandero KDS (Tickets, Preparando, Listo)</span>
-            </div>
-            <span class="role-arrow">→</span>
-          </button>
-
-          <button type="button" class="role-card role-mesero" onclick="loginAsRole('mesero')">
+          <button type="button" class="role-card role-mesero" data-role="mesero" onclick="selectRoleQuick('mesero')">
             <div class="role-icon">🤵</div>
             <div class="role-info">
               <strong>Mesero / Mesera</strong>
-              <span>Plano de Mesas, Pedidos, Comandas y Cuentas</span>
+              <span>Plano de Mesas y Pedidos</span>
             </div>
-            <span class="role-arrow">→</span>
+            <span class="role-pin-hint">PIN: 1111</span>
           </button>
 
-          <button type="button" class="role-card role-repartidor" onclick="loginAsRole('repartidor')">
+          <button type="button" class="role-card role-cocina" data-role="cocina" onclick="selectRoleQuick('cocina')">
+            <div class="role-icon">👨‍🍳</div>
+            <div class="role-info">
+              <strong>Cocina / Chef</strong>
+              <span>Comandero KDS en Vivo</span>
+            </div>
+            <span class="role-pin-hint">PIN: 2222</span>
+          </button>
+
+          <button type="button" class="role-card role-repartidor" data-role="repartidor" onclick="selectRoleQuick('repartidor')">
             <div class="role-icon">🛵</div>
             <div class="role-info">
-              <strong>Repartidor (Delivery)</strong>
-              <span>Entregas a Domicilio, Rutas y Cobros</span>
+              <strong>Repartidor</strong>
+              <span>Rutas y Despacho Delivery</span>
             </div>
-            <span class="role-arrow">→</span>
+            <span class="role-pin-hint">PIN: 3333</span>
           </button>
         </div>
       </div>
 
       <div class="login-divider">
-        <span>o ingresa con usuario y contraseña</span>
+        <span>autenticación de acceso</span>
       </div>
 
-      <!-- FORMULARIO TRADICIONAL DE AUTENTICACIÓN -->
+      <!-- FORMULARIO DE INICIO DE SESIÓN CON SELECTOR DE ROL Y PIN NUMÉRICO -->
       <form id="formLogin" class="login-form">
+        <!-- Selector de Rol -->
         <div class="form-field">
-          <label for="loginUsername">Usuario</label>
-          <input type="text" id="loginUsername" placeholder="Ej: admin, cocina, mesero, repartidor" required autocomplete="username">
+          <label for="loginRoleSelect">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>Rol</span>
+          </label>
+          <select id="loginRoleSelect" class="login-select" required>
+            <option value="admin">👑 Administrador (Acceso Total)</option>
+            <option value="mesero">🤵 Mesero (Mesas y Comandas)</option>
+            <option value="cocina">👨‍🍳 Cocina (Monitor KDS)</option>
+            <option value="repartidor">🛵 Repartidor (Delivery)</option>
+          </select>
         </div>
 
+        <!-- Campo de Contraseña (PIN Numérico) -->
         <div class="form-field">
-          <label for="loginPassword">Contraseña</label>
-          <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password">
+          <label for="loginPassword">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>PIN de Seguridad</span>
+          </label>
+          <div class="pin-input-group">
+            <input 
+              type="password" 
+              id="loginPassword" 
+              class="login-pin-input"
+              placeholder="••••" 
+              inputmode="numeric" 
+              pattern="[0-9]*" 
+              maxlength="8" 
+              required 
+              autocomplete="current-password"
+            >
+            <button type="button" id="btnTogglePinVisibility" class="btn-pin-eye" title="Mostrar/Ocultar PIN" aria-label="Mostrar u ocultar PIN">
+              👁️
+            </button>
+          </div>
         </div>
 
-        <button type="submit" class="btn-primary btn-block btn-lg">
-          <span>Iniciar Sesión en el Sistema</span>
+        <!-- Alerta de error si el PIN es incorrecto -->
+        <div id="loginErrorMessage" class="login-error-alert" style="display: none;">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span id="loginErrorText">PIN incorrecto para este rol.</span>
+        </div>
+
+        <!-- Botón de Ingresar -->
+        <button type="submit" id="btnLoginSubmit" class="btn-primary btn-block btn-lg btn-login-submit">
+          <span>Ingresar</span>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="9 18 15 12 9 6"></polyline>
           </svg>
         </button>
 
         <div class="credentials-hint">
-          <small>Claves predefinidas: <code>admin123</code>, <code>cocina123</code>, <code>mesero123</code>, <code>delivery123</code></small>
+          <small>PINs predeterminados: <strong>Admin: 1234</strong> | <strong>Mesero: 1111</strong> | <strong>Cocina: 2222</strong> | <strong>Repartidor: 3333</strong></small>
         </div>
       </form>
     </div>
@@ -451,7 +496,7 @@
             <div class="dashboard-modules-grid">
               
               <!-- Módulo 1: Inventario -->
-              <div class="module-action-card card-mod-inventario" onclick="switchTab('tab-inventario')">
+              <div class="module-action-card card-mod-inventario" data-module-tab="tab-inventario" onclick="switchTab('tab-inventario')">
                 <div class="mod-card-header">
                   <div class="mod-icon-box box-amber">
                     <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
@@ -473,7 +518,7 @@
               </div>
 
               <!-- Módulo 2: Mesas y Pedidos -->
-              <div class="module-action-card card-mod-mesas" onclick="switchTab('tab-mesas')">
+              <div class="module-action-card card-mod-mesas" data-module-tab="tab-mesas" onclick="switchTab('tab-mesas')">
                 <div class="mod-card-header">
                   <div class="mod-icon-box box-purple">
                     <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
@@ -495,7 +540,7 @@
               </div>
 
               <!-- Módulo 3: Cocina (KDS) -->
-              <div class="module-action-card card-mod-cocina" onclick="switchTab('tab-cocina')">
+              <div class="module-action-card card-mod-cocina" data-module-tab="tab-cocina" onclick="switchTab('tab-cocina')">
                 <div class="mod-card-header">
                   <div class="mod-icon-box box-red">
                     <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
@@ -515,7 +560,7 @@
               </div>
 
               <!-- Módulo 4: Domicilios (Delivery) -->
-              <div class="module-action-card card-mod-delivery" onclick="switchTab('tab-delivery')">
+              <div class="module-action-card card-mod-delivery" data-module-tab="tab-delivery" onclick="switchTab('tab-delivery')">
                 <div class="mod-card-header">
                   <div class="mod-icon-box box-blue">
                     <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
@@ -538,7 +583,7 @@
               </div>
 
               <!-- Módulo 5: Reportes y Caja -->
-              <div class="module-action-card card-mod-caja" onclick="switchTab('tab-caja')">
+              <div class="module-action-card card-mod-caja" data-module-tab="tab-caja" onclick="switchTab('tab-caja')">
                 <div class="mod-card-header">
                   <div class="mod-icon-box box-green">
                     <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
@@ -561,7 +606,7 @@
               </div>
 
               <!-- Módulo 6: Configuración -->
-              <div class="module-action-card card-mod-configuracion" onclick="switchTab('tab-configuracion')">
+              <div class="module-action-card card-mod-configuracion" data-module-tab="tab-configuracion" onclick="switchTab('tab-configuracion')">
                 <div class="mod-card-header">
                   <div class="mod-icon-box box-slate">
                     <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
@@ -773,6 +818,15 @@
               <span>Ver Reporte</span>
             </button>
 
+            <!-- Botón Destacado: Gestión de Menú del Día -->
+            <button class="btn-warning-glow" id="btnToggleDailyMenuPanel" type="button" title="Gestión de platos especiales del Menú del Día">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              <span>Menú del Día</span>
+              <span class="badge-count" id="badgeDailyMenuCount">0</span>
+            </button>
+
             <button class="btn-primary" id="btnOpenNewSupplyModal">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -780,6 +834,83 @@
               </svg>
               <span>Nuevo Insumo</span>
             </button>
+          </div>
+        </div>
+
+        <!-- PANEL COLAPSABLE: GESTIÓN DE MENÚ DEL DÍA -->
+        <div class="daily-menu-management-card" id="dailyMenuManagementPanel">
+          <div class="daily-menu-card-header" id="dailyMenuHeaderToggle" role="button" tabindex="0" title="Haz clic para colapsar o expandir la gestión de Menú del Día">
+            <div class="daily-menu-header-left">
+              <div class="daily-menu-icon-wrap">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+              </div>
+              <div class="daily-menu-titles">
+                <div class="daily-menu-title-row">
+                  <h3 class="daily-menu-title">Gestión de Menú del Día</h3>
+                  <span class="daily-menu-active-pill" id="dailyMenuActivePill">0 Platos Activos</span>
+                </div>
+                <p class="daily-menu-subtitle">Configura platos especiales con control de porciones y descuento automático en comandas de mesas</p>
+              </div>
+            </div>
+            <div class="daily-menu-header-right">
+              <button type="button" class="btn-collapse-toggle" id="btnCollapseDailyMenu" aria-label="Expandir o colapsar gestión de menú del día">
+                <svg class="chevron-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="daily-menu-card-content" id="dailyMenuPanelContent">
+            <!-- Formulario para agregar platos especiales -->
+            <form id="formAddDailyDish" class="daily-dish-form">
+              <div class="daily-form-grid">
+                <div class="form-field">
+                  <label for="dailyDishName">Nombre del Plato <span class="required-star">*</span></label>
+                  <input type="text" id="dailyDishName" placeholder="Ej: Salmón al Eneldo con Puré Rústico" required autocomplete="off">
+                </div>
+                <div class="form-field">
+                  <label for="dailyDishPrice">Precio de Venta ($) <span class="required-star">*</span></label>
+                  <input type="number" id="dailyDishPrice" min="0.01" step="0.5" placeholder="Ej: 235.00" required>
+                </div>
+                <div class="form-field">
+                  <label for="dailyDishPortions">Porciones Disponibles <span class="required-star">*</span></label>
+                  <input type="number" id="dailyDishPortions" min="0" step="1" placeholder="Ej: 10" required>
+                </div>
+                <div class="form-field daily-form-action">
+                  <button type="submit" class="btn-primary btn-add-daily" id="btnAddDailyDish">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="12" y1="5" x2="12" y2="19"></line>
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>Agregar Plato del Día</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <!-- Tabla de platos del día activos -->
+            <div class="daily-table-wrap">
+              <table class="data-table daily-table" id="dailyDishesTable">
+                <thead>
+                  <tr>
+                    <th>Nombre del Plato</th>
+                    <th>Precio de Venta</th>
+                    <th>Porciones Disponibles</th>
+                    <th>Estado de Stock</th>
+                    <th class="text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="dailyDishesTableBody">
+                  <!-- Renderizado dinámico con JS -->
+                </tbody>
+              </table>
+              <div id="dailyDishesEmpty" class="daily-dishes-empty" style="display: none;">
+                <p>No hay platos especiales registrados en el Menú del Día. Ingresa uno arriba para comenzar.</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -851,6 +982,33 @@
             </svg>
             <span>Nueva Mesa</span>
           </button>
+        </div>
+
+        <!-- CUADRO DESTACADO: MENÚ DEL DÍA (STOCK EN VIVO) -->
+        <div class="daily-menu-live-widget" id="dailyMenuLiveWidget">
+          <div class="live-widget-header">
+            <div class="live-widget-title-wrap">
+              <div class="live-indicator-pill">
+                <span class="live-indicator-dot"></span>
+                <span>STOCK EN VIVO</span>
+              </div>
+              <h3 class="live-widget-title">⭐ Menú del Día (Stock en vivo)</h3>
+              <span class="live-widget-sub">Disponibilidad de platos especiales sincronizada en tiempo real con comandas</span>
+            </div>
+            <div class="live-widget-actions">
+              <button type="button" class="btn-widget-quick-manage" onclick="switchTab('tab-inventario')" title="Configurar y editar platos en Inventario">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+                <span>Gestionar en Inventario</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="live-widget-dishes-grid" id="dailyMenuLiveGrid">
+            <!-- Renderizado dinámico con JS -->
+          </div>
         </div>
 
         <!-- Cuadrícula Interactiva de Mesas -->
@@ -1952,6 +2110,7 @@
             <h4>Carta / Menú del Restaurante</h4>
             <div class="catalog-category-tabs" id="catalogCategories">
               <button class="cat-pill active" data-cat="all">Todos</button>
+              <button class="cat-pill cat-pill-daily" data-cat="Menú del Día">⭐ Menú del Día</button>
               <button class="cat-pill" data-cat="Hamburguesas">Hamburguesas</button>
               <button class="cat-pill" data-cat="Tacos">Tacos & Snacks</button>
               <button class="cat-pill" data-cat="Bebidas">Bebidas</button>
@@ -2238,7 +2397,7 @@
     </div>
   </dialog>
 
-  <!-- MODAL 5: RECIBO / PRE-CUENTA IMPRIMIBLE -->
+  <!-- MODAL 5: RECIBO / PRE-CUENTA IMPRIMIBLE (80MM TÉRMICO) -->
   <dialog id="modalReceipt" class="app-modal modal-receipt-dialog">
     <div class="modal-card receipt-card">
       <div class="receipt-paper" id="printableReceipt">
@@ -2246,26 +2405,29 @@
           <h2>TERRAZA CONTROL</h2>
           <p>Restaurante & Terraza Bar</p>
           <p>RFC: TCO-920412-HA8</p>
-          <div class="receipt-divider">--------------------------------</div>
+          <p>Av. Gastronomía 104, Centro • Tel: (55) 1234-5678</p>
+          <div class="receipt-divider">================================</div>
           <p id="receiptDate">Fecha: 26/09/2026 12:00</p>
           <p id="receiptTable">Mesa: Terraza 01</p>
           <p id="receiptFolio">Ticket: #TC-0042</p>
+          <p id="receiptWaiter">Atendido por: Sofía Gómez</p>
           <div class="receipt-divider">--------------------------------</div>
         </div>
 
         <div class="receipt-body" id="receiptItemsList">
-          <!-- Ítems del ticket -->
+          <!-- Ítems del ticket inyectados dinámicamente -->
         </div>
 
         <div class="receipt-divider">--------------------------------</div>
         <div class="receipt-totals" id="receiptTotalsList">
           <div class="r-row"><span>Subtotal:</span><strong id="rSubtotal">$0.00</strong></div>
           <div class="r-row"><span>IVA (16%):</span><span id="rTax">$0.00</span></div>
-          <div class="r-row r-grand-total"><span>TOTAL:</span><strong id="rTotal">$0.00</strong></div>
+          <div class="r-row r-grand-total"><span>TOTAL A PAGAR:</span><strong id="rTotal">$0.00</strong></div>
+          <div class="r-row" style="margin-top: 4px;"><span>Método de Pago:</span><strong id="receiptPayment">Efectivo</strong></div>
         </div>
-        <div class="receipt-divider">--------------------------------</div>
+        <div class="receipt-divider">================================</div>
         <div class="receipt-footer">
-          <p>¡Gracias por su visita!</p>
+          <p>¡Muchas gracias por su visita!</p>
           <p>Propina sugerida no incluida (10% - 15%)</p>
           <p>www.terrazacontrol.local</p>
         </div>
@@ -2279,7 +2441,69 @@
             <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
             <rect x="6" y="14" width="12" height="8"></rect>
           </svg>
-          <span>Imprimir Ticket</span>
+          <span>Imprimir Ticket Térmico 80mm</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL 6: CORTE / CIERRE DE CAJA IMPRIMIBLE (80MM TÉRMICO) -->
+  <dialog id="modalCajaReceipt" class="app-modal modal-receipt-dialog">
+    <div class="modal-card receipt-card">
+      <div class="receipt-paper" id="printableCajaReceipt">
+        <div class="receipt-header">
+          <h2>TERRAZA CONTROL</h2>
+          <p>Restaurante & Terraza Bar</p>
+          <p>RFC: TCO-920412-HA8</p>
+          <div class="receipt-divider">================================</div>
+          <h3>CORTE DE CAJA / TURNO</h3>
+          <div class="receipt-divider">--------------------------------</div>
+          <p id="cajaReceiptDate">Fecha: 30/09/2026 23:00</p>
+          <p id="cajaReceiptFolio">Folio Corte: #CC-20260930-101</p>
+          <p id="cajaReceiptUser">Responsable: Daniel Medina (Admin)</p>
+          <div class="receipt-divider">--------------------------------</div>
+        </div>
+
+        <div class="receipt-body">
+          <div class="r-section-title">--- DESGLOSE DE INGRESOS ---</div>
+          <div class="r-item-line"><span>Ventas en Efectivo:</span><strong id="cajaReceiptEfectivo">$0.00</strong></div>
+          <div class="r-item-line"><span>Ventas con Tarjeta:</span><strong id="cajaReceiptTarjeta">$0.00</strong></div>
+          <div class="r-item-line"><span>Ventas con QR / Transf.:</span><strong id="cajaReceiptQr">$0.00</strong></div>
+          <div class="r-item-line" style="font-weight: 800; border-top: 1px dashed #cbd5e1; padding-top: 3px; margin-top: 3px;">
+            <span>Total Ventas (<span id="cajaReceiptTicketsCount">0</span> tickets):</span>
+            <strong id="cajaReceiptTotalVentas">$0.00</strong>
+          </div>
+          <div class="receipt-divider">--------------------------------</div>
+          <div class="r-section-title">--- EGRESOS Y SALIDAS ---</div>
+          <div class="r-item-line"><span>Gastos y Compras del Día:</span><strong id="cajaReceiptTotalGastos">$0.00</strong></div>
+          <div class="receipt-divider">--------------------------------</div>
+          <div class="r-section-title">--- BALANCE CONSOLIDADO ---</div>
+          <div class="r-item-line"><span>Fondo Inicial de Caja:</span><strong id="cajaReceiptFondo">$0.00</strong></div>
+          <div class="r-item-line r-grand-total"><span>BALANCE NETO DEL TURNO:</span><strong id="cajaReceiptBalanceNeto">$0.00</strong></div>
+          <div class="r-item-line" style="margin-top: 4px;"><span>Efectivo Total en Caja:</span><strong id="cajaReceiptEfectivoEnCaja">$0.00</strong></div>
+          <div class="receipt-divider">================================</div>
+          <div class="caja-receipt-signature">
+            <p>Firma del Responsable de Turno:</p>
+            <div class="signature-line">___________________________</div>
+            <p id="cajaReceiptSigner">Daniel Medina - Administrador</p>
+          </div>
+        </div>
+
+        <div class="receipt-footer">
+          <p>Copia de Control / Archivo Fiscal</p>
+          <p>www.terrazacontrol.local</p>
+        </div>
+      </div>
+
+      <div class="modal-footer receipt-actions">
+        <button type="button" class="btn-secondary" id="btnCloseCajaReceipt">Cerrar</button>
+        <button type="button" class="btn-primary" id="btnPrintCajaThermalBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>Imprimir Ticket Térmico 80mm</span>
         </button>
       </div>
     </div>

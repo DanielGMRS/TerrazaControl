@@ -12,6 +12,7 @@ const SYSTEM_ROLES = {
   admin: {
     username: 'admin',
     password: 'admin123',
+    pin: '1234',
     name: 'Daniel Medina',
     role: 'admin',
     title: 'Administrador General',
@@ -20,36 +21,39 @@ const SYSTEM_ROLES = {
     badgeClass: 'role-badge-admin',
     systemSubtitle: 'Control Total de Operaciones Gastronómicas'
   },
-  cocina: {
-    username: 'cocina',
-    password: 'cocina123',
-    name: 'Chef Mateo',
-    role: 'cocina',
-    title: 'Jefe de Cocina',
-    avatar: '👨‍🍳',
-    allowedTabs: ['tab-cocina'],
-    badgeClass: 'role-badge-cocina',
-    systemSubtitle: 'Monitor de Producción & Comandero KDS'
-  },
   mesero: {
     username: 'mesero',
     password: 'mesero123',
+    pin: '1111',
     name: 'Sofía Gómez',
     role: 'mesero',
     title: 'Mesera de Piso',
     avatar: '🤵',
-    allowedTabs: ['tab-mesas'],
+    allowedTabs: ['tab-dashboard', 'tab-mesas'],
     badgeClass: 'role-badge-mesero',
     systemSubtitle: 'Servicio de Sala, Mesas y Toma de Pedidos'
+  },
+  cocina: {
+    username: 'cocina',
+    password: 'cocina123',
+    pin: '2222',
+    name: 'Chef Mateo',
+    role: 'cocina',
+    title: 'Jefe de Cocina',
+    avatar: '👨‍🍳',
+    allowedTabs: ['tab-dashboard', 'tab-cocina'],
+    badgeClass: 'role-badge-cocina',
+    systemSubtitle: 'Monitor de Producción & Comandero KDS'
   },
   repartidor: {
     username: 'repartidor',
     password: 'delivery123',
+    pin: '3333',
     name: 'Carlos Ruiz',
     role: 'repartidor',
     title: 'Repartidor Delivery',
     avatar: '🛵',
-    allowedTabs: ['tab-delivery'],
+    allowedTabs: ['tab-dashboard', 'tab-delivery'],
     badgeClass: 'role-badge-repartidor',
     systemSubtitle: 'Despacho de Pedidos y Rutas a Domicilio'
   }
@@ -85,6 +89,27 @@ const INITIAL_INVENTORY = [
   { id: 'ins_14', name: 'Salsa BBQ Ahumada Artesanal', category: 'Salsas', stock: 2.5, minStock: 5.0, unit: 'lts', cost: 55.0 },
   { id: 'ins_15', name: 'Caja Térmica para Alimentos', category: 'Desechables', stock: 120, minStock: 30, unit: 'pzas', cost: 3.5 },
   { id: 'ins_16', name: 'Bolsa Kraft para Delivery', category: 'Desechables', stock: 95, minStock: 25, unit: 'pzas', cost: 2.0 }
+];
+
+const INITIAL_DAILY_MENU = [
+  {
+    id: 'daily_1',
+    name: 'Filete de Salmón al Eneldo con Puré Rústico',
+    category: 'Menú del Día',
+    price: 235.0,
+    portions: 8,
+    initialPortions: 10,
+    createdAt: Date.now() - 3600000
+  },
+  {
+    id: 'daily_2',
+    name: 'Crema Poblana y Medallón de Res con Verduras',
+    category: 'Menú del Día',
+    price: 215.0,
+    portions: 5,
+    initialPortions: 8,
+    createdAt: Date.now() - 7200000
+  }
 ];
 
 const MENU_CATALOG = [
@@ -408,8 +433,19 @@ let appState = {
   cajaSearchTerm: '',
   newDeliveryTempItems: [],
   inventoryCategories: [...DEFAULT_INVENTORY_CATEGORIES],
-  readyTablesToServe: [] // IDs de mesas cuyos platos están listos en cocina (esperando al mesero)
+  readyTablesToServe: [], // IDs de mesas cuyos platos están listos en cocina (esperando al mesero)
+  dailyMenu: [] // Platos especiales del Menú del Día con control de porciones en tiempo real
 };
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
 
 // =============================================================================
 // 4. SINTETIZADOR DE AUDIO NATIVO (WEB AUDIO API)
@@ -523,9 +559,17 @@ function saveToLocalStorage() {
       soundEnabled: appState.soundEnabled,
       settings: appState.settings,
       inventoryCategories: appState.inventoryCategories,
-      readyTablesToServe: appState.readyTablesToServe
+      readyTablesToServe: appState.readyTablesToServe,
+      dailyMenu: appState.dailyMenu
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+
+    // Respaldo redundante para el Menú del Día
+    try {
+      localStorage.setItem('terraza_control_daily_menu', JSON.stringify(appState.dailyMenu || []));
+    } catch (errDm) {
+      console.warn('Error al guardar Menú del Día en LocalStorage:', errDm);
+    }
 
     // Registro oculto permanente de cierres mensuales
     try {
@@ -543,10 +587,12 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed.currentUser && parsed.currentUser.role && SYSTEM_ROLES[parsed.currentUser.role]) {
-        appState.currentUser = SYSTEM_ROLES[parsed.currentUser.role];
+      // Recuperar sesión activa desde LocalStorage ('terraza_session_active')
+      const activeSessionRole = localStorage.getItem('terraza_session_active');
+      if (activeSessionRole && SYSTEM_ROLES[activeSessionRole]) {
+        appState.currentUser = SYSTEM_ROLES[activeSessionRole];
       } else {
-        appState.currentUser = parsed.currentUser || null;
+        appState.currentUser = null;
       }
       appState.inventory = parsed.inventory || INITIAL_INVENTORY;
       appState.tables = parsed.tables || INITIAL_TABLES;
@@ -554,6 +600,22 @@ function loadState() {
       appState.deliveries = parsed.deliveries || INITIAL_DELIVERIES;
       appState.salesHistory = parsed.salesHistory || INITIAL_SALES_HISTORY;
       appState.dailyExpenses = Array.isArray(parsed.dailyExpenses) ? parsed.dailyExpenses : JSON.parse(JSON.stringify(INITIAL_EXPENSES));
+
+      // Cargar Menú del Día con respaldo de LocalStorage o iniciales
+      if (Array.isArray(parsed.dailyMenu)) {
+        appState.dailyMenu = parsed.dailyMenu;
+      } else {
+        const standaloneDaily = localStorage.getItem('terraza_control_daily_menu');
+        if (standaloneDaily) {
+          try {
+            appState.dailyMenu = JSON.parse(standaloneDaily);
+          } catch (errDaily) {
+            appState.dailyMenu = JSON.parse(JSON.stringify(INITIAL_DAILY_MENU));
+          }
+        } else {
+          appState.dailyMenu = JSON.parse(JSON.stringify(INITIAL_DAILY_MENU));
+        }
+      }
 
       // Cargar categorías dinámicas y mesas listas para servir
       appState.inventoryCategories = Array.isArray(parsed.inventoryCategories) && parsed.inventoryCategories.length > 0
@@ -644,6 +706,7 @@ function resetToDefaultDemo(notify = true) {
   appState.deliveries = JSON.parse(JSON.stringify(INITIAL_DELIVERIES));
   appState.salesHistory = JSON.parse(JSON.stringify(INITIAL_SALES_HISTORY));
   appState.dailyExpenses = JSON.parse(JSON.stringify(INITIAL_EXPENSES));
+  appState.dailyMenu = JSON.parse(JSON.stringify(INITIAL_DAILY_MENU));
   appState.inventoryCategories = [...DEFAULT_INVENTORY_CATEGORIES];
   appState.readyTablesToServe = [];
   appState.settings = Object.assign({}, DEFAULT_SETTINGS);
@@ -660,45 +723,108 @@ function resetToDefaultDemo(notify = true) {
 // 6. SISTEMA DE AUTENTICACIÓN Y CONTROL DE ACCESO POR ROLES (RBAC)
 // =============================================================================
 
+window.selectRoleQuick = function (roleKey) {
+  const roleSelect = document.getElementById('loginRoleSelect');
+  if (roleSelect) {
+    roleSelect.value = roleKey;
+  }
+
+  // Sincronizar tarjetas de rol en el modal de inicio
+  const cards = document.querySelectorAll('#loginRolesCardsGrid .role-card');
+  cards.forEach(card => {
+    if (card.getAttribute('data-role') === roleKey) {
+      card.classList.add('active');
+    } else {
+      card.classList.remove('active');
+    }
+  });
+
+  const errorBox = document.getElementById('loginErrorMessage');
+  if (errorBox) errorBox.style.display = 'none';
+
+  const passInput = document.getElementById('loginPassword');
+  if (passInput) {
+    passInput.value = '';
+    passInput.focus();
+  }
+};
+
 window.loginAsRole = function (roleKey) {
   const roleData = SYSTEM_ROLES[roleKey];
   if (!roleData) return;
 
   appState.currentUser = roleData;
+  localStorage.setItem('terraza_session_active', roleKey);
   saveToLocalStorage();
   applyUserSession();
+  window.switchTab('tab-dashboard');
   playSound('ready');
   showToast(`Sesión iniciada: ${roleData.name} (${roleData.title})`, 'success');
 };
 
 function handleFormLogin(e) {
-  e.preventDefault();
+  if (e) e.preventDefault();
 
-  const userField = document.getElementById('loginUsername').value.trim().toLowerCase();
-  const passField = document.getElementById('loginPassword').value.trim();
+  const roleSelect = document.getElementById('loginRoleSelect');
+  const passInput = document.getElementById('loginPassword');
+  const errorBox = document.getElementById('loginErrorMessage');
+  const errorText = document.getElementById('loginErrorText');
 
-  const matchedRole = Object.values(SYSTEM_ROLES).find(
-    r => r.username.toLowerCase() === userField && r.password === passField
-  );
+  const selectedRoleKey = roleSelect ? roleSelect.value : 'admin';
+  const enteredPin = passInput ? passInput.value.trim() : '';
 
-  if (matchedRole) {
-    appState.currentUser = matchedRole;
+  const roleData = SYSTEM_ROLES[selectedRoleKey];
+
+  if (!roleData) {
+    if (errorBox) {
+      if (errorText) errorText.textContent = 'Selecciona un rol válido del sistema.';
+      errorBox.style.display = 'flex';
+    }
+    showToast('Selecciona un rol válido', 'warning');
+    return;
+  }
+
+  // Validar PIN numérico predeterminado (Admin: 1234, Mesero: 1111, Cocina: 2222, Repartidor: 3333)
+  if (roleData.pin && enteredPin === roleData.pin) {
+    if (errorBox) errorBox.style.display = 'none';
+    appState.currentUser = roleData;
+    localStorage.setItem('terraza_session_active', selectedRoleKey);
     saveToLocalStorage();
-    document.getElementById('formLogin').reset();
+
+    if (passInput) passInput.value = '';
+
     applyUserSession();
+    window.switchTab('tab-dashboard');
     playSound('ready');
-    showToast(`Bienvenido ${matchedRole.name} (${matchedRole.title})`, 'success');
+    showToast(`¡Bienvenido/a ${roleData.name} (${roleData.title})!`, 'success');
   } else {
-    showToast('Credenciales incorrectas. Revisa el usuario y contraseña', 'danger');
+    const errorMsg = `PIN incorrecto para ${roleData.title}. Ingresa el PIN correcto.`;
+    if (errorBox) {
+      if (errorText) errorText.textContent = errorMsg;
+      errorBox.style.display = 'flex';
+    }
+    if (passInput) {
+      passInput.focus();
+      passInput.select();
+    }
+    showToast(`PIN incorrecto para ${roleData.title}`, 'danger');
   }
 }
 
 function logout() {
   appState.currentUser = null;
+  localStorage.removeItem('terraza_session_active');
   saveToLocalStorage();
+
+  // Limpiar campos de login y alertas
+  const passInput = document.getElementById('loginPassword');
+  if (passInput) passInput.value = '';
+  const errorBox = document.getElementById('loginErrorMessage');
+  if (errorBox) errorBox.style.display = 'none';
+
   applyUserSession();
   playSound('click');
-  showToast('Has cerrado sesión correctamente', 'info');
+  showToast('Has cerrado sesión correctamente. Vuelve a ingresar tu PIN.', 'info');
 }
 
 function applyUserSession() {
@@ -706,36 +832,43 @@ function applyUserSession() {
   const appShell = document.getElementById('appShell');
 
   if (!appState.currentUser) {
-    // Modo Login
-    loginScreen.style.display = 'flex';
-    appShell.style.display = 'none';
+    // Modo Login: Ocultar Dashboard por defecto y mostrar pantalla completa de Login
+    if (loginScreen) loginScreen.style.display = 'flex';
+    if (appShell) appShell.style.display = 'none';
     return;
   }
 
-  // Modo Usuario Autenticado
-  loginScreen.style.display = 'none';
-  appShell.style.display = 'flex';
+  // Modo Usuario Autenticado: Ocultar Login y mostrar Dashboard/App
+  if (loginScreen) loginScreen.style.display = 'none';
+  if (appShell) appShell.style.display = 'flex';
 
   const user = appState.currentUser;
 
   // Actualizar Header
-  document.getElementById('headerUserAvatar').textContent = user.avatar;
-  document.getElementById('headerUserName').textContent = user.name;
+  const avatarEl = document.getElementById('headerUserAvatar');
+  if (avatarEl) avatarEl.textContent = user.avatar;
+  const nameEl = document.getElementById('headerUserName');
+  if (nameEl) nameEl.textContent = user.name;
 
   const roleBadge = document.getElementById('headerUserRoleBadge');
-  roleBadge.textContent = user.title;
-  roleBadge.className = `user-role-badge ${user.badgeClass}`;
+  if (roleBadge) {
+    roleBadge.textContent = user.title;
+    roleBadge.className = `user-role-badge ${user.badgeClass}`;
+  }
 
-  document.getElementById('headerSystemSubtitle').textContent = user.systemSubtitle;
+  const subtitleEl = document.getElementById('headerSystemSubtitle');
+  if (subtitleEl) subtitleEl.textContent = user.systemSubtitle;
+
   const footerLabel = document.getElementById('footerUserRoleLabel');
   if (footerLabel) footerLabel.textContent = `${user.name} • ${user.title}`;
 
-  // Determinar pestaña inicial según el rol del usuario
+  // Determinar pestaña inicial según el rol (por defecto Dashboard si está permitido)
   let initialTab = 'tab-dashboard';
-  if (user.role === 'cocina') initialTab = 'tab-cocina';
-  else if (user.role === 'mesero') initialTab = 'tab-mesas';
-  else if (user.role === 'repartidor') initialTab = 'tab-delivery';
-  else if (user.role === 'admin') initialTab = 'tab-dashboard';
+  if (!user.allowedTabs || !user.allowedTabs.includes('tab-dashboard')) {
+    if (user.role === 'cocina') initialTab = 'tab-cocina';
+    else if (user.role === 'mesero') initialTab = 'tab-mesas';
+    else if (user.role === 'repartidor') initialTab = 'tab-delivery';
+  }
 
   // Filtrar Pestañas según permisos de rol y allowedTabs
   const tabButtons = document.querySelectorAll('.tab-button');
@@ -755,6 +888,18 @@ function applyUserSession() {
     } else {
       btn.style.display = 'none';
       btn.classList.remove('active');
+    }
+  });
+
+  // Filtrar Tarjetas de Módulos en el Dashboard (.dashboard-modules-grid .module-action-card)
+  // Ej: Un Mesero no debe ver 'Configuración', 'Reportes y Caja', 'Inventario', etc.
+  const moduleCards = document.querySelectorAll('.dashboard-modules-grid .module-action-card');
+  moduleCards.forEach(card => {
+    const modTab = card.getAttribute('data-module-tab');
+    if (!modTab || (user.allowedTabs && user.allowedTabs.includes(modTab))) {
+      card.style.display = 'flex';
+    } else {
+      card.style.display = 'none';
     }
   });
 
@@ -1116,6 +1261,7 @@ function renderInventory() {
   }
 
   updateInventoryKpisAndBanner();
+  renderDailyMenuInventory();
 }
 
 function updateInventoryKpisAndBanner() {
@@ -1359,6 +1505,267 @@ function saveSupplyHandler(e) {
 }
 
 // =============================================================================
+// 8.1 GESTIÓN Y RENDERIZADO DEL MENÚ DEL DÍA (INVENTARIO & MESAS EN VIVO)
+// =============================================================================
+
+function renderDailyMenuInventory() {
+  const tableBody = document.getElementById('dailyDishesTableBody');
+  const emptyState = document.getElementById('dailyDishesEmpty');
+  const countBadge = document.getElementById('badgeDailyMenuCount');
+  const activePill = document.getElementById('dailyMenuActivePill');
+
+  if (!tableBody) return;
+
+  const dishes = appState.dailyMenu || [];
+  if (countBadge) countBadge.textContent = dishes.length;
+  if (activePill) activePill.textContent = `${dishes.length} Plato${dishes.length === 1 ? '' : 's'} Activo${dishes.length === 1 ? '' : 's'}`;
+
+  if (dishes.length === 0) {
+    tableBody.innerHTML = '';
+    if (emptyState) emptyState.style.display = 'block';
+    return;
+  }
+
+  if (emptyState) emptyState.style.display = 'none';
+
+  tableBody.innerHTML = dishes.map(dish => {
+    const isAgotado = dish.portions <= 0;
+    return `
+      <tr>
+        <td>
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span style="font-size: 1.2rem;">🍲</span>
+            <div>
+              <strong style="color: var(--text-primary); font-size: 0.95rem;">${escapeHtml(dish.name)}</strong>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Especial del Chef • Menú del Día</div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <strong style="color: var(--primary-dark); font-size: 0.95rem;">$${dish.price.toFixed(2)}</strong>
+        </td>
+        <td>
+          <div class="daily-portions-cell">
+            <button type="button" class="btn-qty-mini" onclick="adjustDailyDishPortions('${dish.id}', -1)" title="Restar 1 porción" ${isAgotado ? 'disabled' : ''}>-</button>
+            <span class="daily-portions-number ${isAgotado ? 'text-agotado' : ''}">${dish.portions}</span>
+            <button type="button" class="btn-qty-mini" onclick="adjustDailyDishPortions('${dish.id}', 1)" title="Sumar 1 porción">+</button>
+            <span style="font-size: 0.75rem; color: var(--text-muted); margin-left: 0.25rem;">disp.</span>
+          </div>
+        </td>
+        <td>
+          ${isAgotado 
+            ? '<span class="badge-status status-danger" style="font-weight: 800; color: #ef4444; background: #fee2e2; border-color: #fca5a5;">🔴 AGOTADO</span>'
+            : `<span class="badge-status status-optimal">🟢 Disponible (${dish.portions})</span>`
+          }
+        </td>
+        <td class="text-right">
+          <div style="display: inline-flex; gap: 0.4rem; justify-content: flex-end;">
+            <button type="button" class="btn-secondary btn-sm" onclick="editDailyDishPortions('${dish.id}')" title="Modificar cantidad de porciones">
+              <span>✏️ Editar Porciones</span>
+            </button>
+            <button type="button" class="btn-danger-outline btn-sm" onclick="deleteDailyDish('${dish.id}')" title="Eliminar plato del menú del día">
+              <span>🗑️ Eliminar</span>
+            </button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderDailyMenuLiveWidget() {
+  const grid = document.getElementById('dailyMenuLiveGrid');
+  if (!grid) return;
+
+  const dishes = appState.dailyMenu || [];
+  if (dishes.length === 0) {
+    grid.innerHTML = `
+      <div class="daily-live-empty">
+        <span style="font-size: 1.6rem;">👨‍🍳</span>
+        <div>
+          <strong>No hay platos especiales asignados al Menú del Día</strong>
+          <p>Configura los platos especiales de hoy desde el módulo de Inventario para visualizarlos aquí en tiempo real con su stock de porciones.</p>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = dishes.map(dish => {
+    const isAgotado = dish.portions <= 0;
+    return `
+      <div class="daily-live-card ${isAgotado ? 'card-agotado' : 'card-disponible'}">
+        <div class="daily-live-card-header">
+          <span class="daily-chip-badge">⭐ Plato del Día</span>
+          ${isAgotado 
+            ? '<span class="daily-stock-pill pill-agotado">🔴 AGOTADO</span>'
+            : `<span class="daily-stock-pill pill-disponible"><strong class="stock-digit">${dish.portions}</strong> porciones restantes</span>`
+          }
+        </div>
+        <div class="daily-live-card-body">
+          <h4 class="daily-live-dish-title">${escapeHtml(dish.name)}</h4>
+          <div class="daily-live-dish-meta">
+            <span class="daily-live-dish-price">$${dish.price.toFixed(2)}</span>
+            ${isAgotado 
+              ? '<span class="daily-live-status-text text-danger-bold">🔴 AGOTADO en cocina</span>' 
+              : '<span class="daily-live-status-text text-success-bold">🟢 Disponible para salón</span>'
+            }
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.editDailyDishPortions = function (id) {
+  const dish = (appState.dailyMenu || []).find(d => d.id === id);
+  if (!dish) return;
+
+  const current = dish.portions;
+  const response = prompt(`Modificar porciones disponibles para:\n"${dish.name}"\n\nPorciones actuales: ${current}\nIngresa la nueva cantidad:`, current);
+  if (response === null) return;
+
+  const newQty = parseInt(response.trim(), 10);
+  if (isNaN(newQty) || newQty < 0) {
+    showToast('Ingresa un número entero válido mayor o igual a 0', 'warning');
+    return;
+  }
+
+  dish.portions = newQty;
+  saveToLocalStorage();
+  renderDailyMenuInventory();
+  renderDailyMenuLiveWidget();
+  renderPosCatalog();
+  showToast(`Porciones de "${dish.name}" actualizadas a ${newQty}`, 'success');
+};
+
+window.adjustDailyDishPortions = function (id, delta) {
+  const dish = (appState.dailyMenu || []).find(d => d.id === id);
+  if (!dish) return;
+
+  dish.portions = Math.max(0, dish.portions + delta);
+  saveToLocalStorage();
+  renderDailyMenuInventory();
+  renderDailyMenuLiveWidget();
+  renderPosCatalog();
+  showToast(`Porciones de "${dish.name}": ${dish.portions}`, 'info');
+};
+
+window.deleteDailyDish = function (id) {
+  const dish = (appState.dailyMenu || []).find(d => d.id === id);
+  if (!dish) return;
+
+  if (!confirm(`¿Eliminar el plato "${dish.name}" del Menú del Día?`)) {
+    return;
+  }
+
+  appState.dailyMenu = appState.dailyMenu.filter(d => d.id !== id);
+  saveToLocalStorage();
+  renderDailyMenuInventory();
+  renderDailyMenuLiveWidget();
+  renderPosCatalog();
+  showToast(`Plato "${dish.name}" eliminado del Menú del Día`, 'info');
+};
+
+function setupDailyMenuEvents() {
+  // Formulario de agregar plato del día
+  const formAdd = document.getElementById('formAddDailyDish');
+  if (formAdd && !formAdd.dataset.bound) {
+    formAdd.dataset.bound = 'true';
+    formAdd.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('dailyDishName');
+      const priceInput = document.getElementById('dailyDishPrice');
+      const portionsInput = document.getElementById('dailyDishPortions');
+
+      const name = nameInput.value.trim();
+      const price = parseFloat(priceInput.value);
+      const portions = parseInt(portionsInput.value, 10);
+
+      if (!name) {
+        showToast('El nombre del plato es obligatorio', 'warning');
+        return;
+      }
+      if (isNaN(price) || price <= 0) {
+        showToast('Ingresa un precio de venta válido', 'warning');
+        return;
+      }
+      if (isNaN(portions) || portions < 0) {
+        showToast('Ingresa una cantidad de porciones válida (0 o más)', 'warning');
+        return;
+      }
+
+      const newDish = {
+        id: 'daily_' + Date.now(),
+        name: name,
+        category: 'Menú del Día',
+        price: price,
+        portions: portions,
+        initialPortions: portions,
+        createdAt: Date.now()
+      };
+
+      if (!Array.isArray(appState.dailyMenu)) {
+        appState.dailyMenu = [];
+      }
+      appState.dailyMenu.push(newDish);
+
+      nameInput.value = '';
+      priceInput.value = '';
+      portionsInput.value = '';
+
+      saveToLocalStorage();
+      renderDailyMenuInventory();
+      renderDailyMenuLiveWidget();
+      renderPosCatalog();
+      playSound('click');
+      showToast(`Plato "${name}" agregado al Menú del Día con ${portions} porciones`, 'success');
+    });
+  }
+
+  // Botón en toolbar de inventario para abrir / scroll al panel de Menú del Día
+  const btnTogglePanel = document.getElementById('btnToggleDailyMenuPanel');
+  const panel = document.getElementById('dailyMenuManagementPanel');
+
+  if (btnTogglePanel && panel && !btnTogglePanel.dataset.bound) {
+    btnTogglePanel.dataset.bound = 'true';
+    btnTogglePanel.addEventListener('click', () => {
+      if (panel.classList.contains('collapsed')) {
+        panel.classList.remove('collapsed');
+      }
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('dailyDishName')?.focus();
+    });
+  }
+
+  // Toggle de colapso en cabecera del panel
+  const headerToggle = document.getElementById('dailyMenuHeaderToggle');
+  const btnCollapse = document.getElementById('btnCollapseDailyMenu');
+
+  const togglePanelCollapse = (e) => {
+    if (panel) {
+      panel.classList.toggle('collapsed');
+    }
+  };
+
+  if (headerToggle && !headerToggle.dataset.bound) {
+    headerToggle.dataset.bound = 'true';
+    headerToggle.addEventListener('click', (e) => {
+      if (e.target.closest('#btnCollapseDailyMenu')) return;
+      togglePanelCollapse(e);
+    });
+  }
+
+  if (btnCollapse && !btnCollapse.dataset.bound) {
+    btnCollapse.dataset.bound = 'true';
+    btnCollapse.addEventListener('click', togglePanelCollapse);
+  }
+}
+
+window.renderDailyMenuInventory = renderDailyMenuInventory;
+window.renderDailyMenuLiveWidget = renderDailyMenuLiveWidget;
+
+// =============================================================================
 // 9. GESTIÓN Y RENDERIZADO DE MESAS Y PEDIDOS (SECCIÓN 2)
 // =============================================================================
 
@@ -1498,6 +1905,8 @@ function renderTables() {
 
     container.appendChild(card);
   });
+
+  renderDailyMenuLiveWidget();
 }
 
 window.renderTables = renderTables;
@@ -1567,16 +1976,46 @@ function renderPosCatalog() {
   const grid = document.getElementById('catalogItemsGrid');
   if (!grid) return;
 
-  const filtered = MENU_CATALOG.filter(dish => {
-    return activeCatalogCategory === 'all' || dish.category === activeCatalogCategory;
-  });
+  const dailyDishes = (appState.dailyMenu || []).map(d => ({
+    id: d.id,
+    name: d.name,
+    category: 'Menú del Día',
+    price: d.price,
+    portions: d.portions,
+    isDailyMenu: true
+  }));
+
+  let filtered = [];
+  if (activeCatalogCategory === 'all') {
+    // Especiales del día arriba, seguidos de la carta habitual
+    filtered = [...dailyDishes, ...MENU_CATALOG];
+  } else if (activeCatalogCategory === 'Menú del Día') {
+    filtered = dailyDishes;
+  } else {
+    filtered = MENU_CATALOG.filter(dish => dish.category === activeCatalogCategory);
+  }
 
   grid.innerHTML = '';
+  if (filtered.length === 0) {
+    grid.innerHTML = `
+      <div style="grid-column: 1 / -1; padding: 2.5rem 1rem; text-align: center; color: var(--text-muted);">
+        <p style="font-weight: 700; font-size: 0.95rem; margin-bottom: 0.25rem;">No hay platos en esta categoría</p>
+        <small>${activeCatalogCategory === 'Menú del Día' ? 'Agrega platos especiales del día desde el módulo de Inventario.' : 'No se encontraron productos disponibles.'}</small>
+      </div>
+    `;
+    return;
+  }
+
   filtered.forEach(dish => {
     let canCook = true;
     let missingItem = null;
 
-    if (dish.ingredients && dish.ingredients.length > 0) {
+    if (dish.isDailyMenu) {
+      if (dish.portions <= 0) {
+        canCook = false;
+        missingItem = 'AGOTADO';
+      }
+    } else if (dish.ingredients && dish.ingredients.length > 0) {
       for (const ing of dish.ingredients) {
         const supply = appState.inventory.find(i => i.id === ing.supplyId);
         if (!supply || supply.stock < ing.qty) {
@@ -1588,24 +2027,42 @@ function renderPosCatalog() {
     }
 
     const card = document.createElement('div');
-    card.className = `catalog-item-card ${!canCook ? 'out-of-stock' : ''}`;
+    card.className = `catalog-item-card ${!canCook ? 'out-of-stock' : ''} ${dish.isDailyMenu ? 'card-is-daily-special' : ''}`;
     card.onclick = () => {
       if (canCook) {
         addItemToTableOrder(dish);
       } else {
-        showToast(`Stock insuficiente en inventario: ${missingItem}`, 'danger');
+        if (dish.isDailyMenu) {
+          showToast(`El plato del Menú del Día "${dish.name}" está AGOTADO`, 'danger');
+        } else {
+          showToast(`Stock insuficiente en inventario: ${missingItem}`, 'danger');
+        }
       }
     };
 
+    let statusHtml = '';
+    if (dish.isDailyMenu) {
+      if (dish.portions <= 0) {
+        statusHtml = `<span class="badge-daily-agotado">🔴 AGOTADO</span>`;
+      } else {
+        statusHtml = `<span class="badge-daily-stock">⭐ ${dish.portions} porc. disp.</span>`;
+      }
+    } else if (!canCook) {
+      statusHtml = `<span style="font-size: 0.7rem; color: #f87171; font-weight: 700; margin-top: 0.2rem;">Sin stock: ${missingItem}</span>`;
+    }
+
     card.innerHTML = `
       <div class="item-top">
-        <span class="catalog-item-name">${dish.name}</span>
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.25rem;">
+          <span class="catalog-item-name">${escapeHtml(dish.name)}</span>
+          ${dish.isDailyMenu ? '<span class="pill-daily-indicator">Especial</span>' : ''}
+        </div>
         <span class="catalog-item-cat">${dish.category}</span>
-        ${!canCook ? `<span style="font-size: 0.7rem; color: #f87171; font-weight: 700; margin-top: 0.2rem;">Sin stock: ${missingItem}</span>` : ''}
+        ${statusHtml}
       </div>
       <div class="item-bottom">
         <span class="catalog-item-price">$${dish.price.toFixed(2)}</span>
-        <span class="catalog-add-btn">+</span>
+        <span class="catalog-add-btn ${!canCook ? 'btn-add-disabled' : ''}">${canCook ? '+' : '✕'}</span>
       </div>
     `;
 
@@ -1701,6 +2158,24 @@ function addItemToTableOrder(dish) {
   const table = appState.tables.find(t => t.id === appState.currentTableIdForOrder);
   if (!table) return;
 
+  // Verificación estricta de porciones si es plato del Menú del Día
+  if (dish.isDailyMenu) {
+    const dailyDish = (appState.dailyMenu || []).find(d => d.id === dish.id || d.name === dish.name);
+    const available = dailyDish ? dailyDish.portions : (dish.portions || 0);
+    const existing = table.currentOrder.find(item => item.dishId === dish.id || item.name === dish.name);
+    const currentInCart = existing ? existing.qty : 0;
+
+    if (available <= 0) {
+      showToast(`El plato del Menú del Día "${dish.name}" está AGOTADO`, 'danger');
+      return;
+    }
+
+    if (currentInCart + 1 > available) {
+      showToast(`Solo quedan ${available} porciones disponibles de "${dish.name}"`, 'warning');
+      return;
+    }
+  }
+
   const existing = table.currentOrder.find(item => item.dishId === dish.id);
   if (existing) {
     existing.qty += 1;
@@ -1711,7 +2186,9 @@ function addItemToTableOrder(dish) {
       price: dish.price,
       qty: 1,
       status: 'Por enviar',
-      notes: ''
+      notes: '',
+      isDailyMenu: !!dish.isDailyMenu,
+      discounted: false
     });
   }
 
@@ -1725,6 +2202,15 @@ window.changeOrderQty = function (index, delta) {
 
   const item = table.currentOrder[index];
   if (!item) return;
+
+  if (delta > 0) {
+    // Si es plato del Menú del Día, verificar no rebasar stock de porciones
+    const dailyDish = (appState.dailyMenu || []).find(d => d.id === item.dishId || d.name === item.name);
+    if (dailyDish && (item.qty + delta > dailyDish.portions)) {
+      showToast(`Solo quedan ${dailyDish.portions} porciones disponibles de "${dailyDish.name}"`, 'warning');
+      return;
+    }
+  }
 
   item.qty += delta;
   if (item.qty <= 0) {
@@ -1755,20 +2241,33 @@ function sendOrderToKitchen() {
   table.specialNotes = document.getElementById('ticketSpecialNotes').value.trim();
   table.status = 'ocupada';
 
+  let dailyMenuDiscountedCount = 0;
+
   // Cambiar el estado de los productos seleccionados a 'Pendiente de preparación'
   table.currentOrder.forEach(orderItem => {
+    const isNew = orderItem.status === 'Por enviar' || !orderItem.discounted;
     orderItem.status = 'Pendiente de preparación';
 
-    // Descontar insumos automáticamente del inventario
-    const dish = MENU_CATALOG.find(d => d.id === orderItem.dishId);
-    if (dish && dish.ingredients) {
-      dish.ingredients.forEach(ing => {
-        const supply = appState.inventory.find(s => s.id === ing.supplyId);
-        if (supply) {
-          const needed = ing.qty * orderItem.qty;
-          supply.stock = Math.max(0, parseFloat((supply.stock - needed).toFixed(2)));
-        }
-      });
+    // Descontar automáticamente del Menú del Día en LocalStorage
+    const dailyDish = (appState.dailyMenu || []).find(d => d.id === orderItem.dishId || d.name === orderItem.name);
+    if (dailyDish && isNew) {
+      dailyDish.portions = Math.max(0, dailyDish.portions - orderItem.qty);
+      orderItem.discounted = true;
+      dailyMenuDiscountedCount += orderItem.qty;
+    }
+
+    // Descontar insumos automáticamente del inventario (si tiene ingredientes)
+    if (isNew) {
+      const dish = MENU_CATALOG.find(d => d.id === orderItem.dishId);
+      if (dish && dish.ingredients) {
+        dish.ingredients.forEach(ing => {
+          const supply = appState.inventory.find(s => s.id === ing.supplyId);
+          if (supply) {
+            const needed = ing.qty * orderItem.qty;
+            supply.stock = Math.max(0, parseFloat((supply.stock - needed).toFixed(2)));
+          }
+        });
+      }
     }
   });
 
@@ -1794,10 +2293,16 @@ function sendOrderToKitchen() {
   appState.kitchenTickets.unshift(newTicket);
 
   playSound('bell');
-  showToast(`¡Comanda enviada a Cocina! Productos en "Pendiente de preparación" y ${table.name} en estado Ocupada (Rojo).`, 'success');
+  if (dailyMenuDiscountedCount > 0) {
+    showToast(`¡Comanda enviada a Cocina! Se descontaron ${dailyMenuDiscountedCount} porción(es) del Menú del Día en vivo.`, 'success');
+  } else {
+    showToast(`¡Comanda enviada a Cocina! Productos en "Pendiente de preparación" y ${table.name} en estado Ocupada (Rojo).`, 'success');
+  }
 
   saveToLocalStorage();
   closeModal('modalTableOrder');
+  renderDailyMenuLiveWidget();
+  renderDailyMenuInventory();
   renderAll();
 }
 
@@ -1902,6 +2407,16 @@ function showReceiptModal(tableId) {
   document.getElementById('rSubtotal').textContent = `$${subtotal.toFixed(2)}`;
   document.getElementById('rTax').textContent = isCard ? `$${tax.toFixed(2)}` : '$0.00 (No aplica)';
   document.getElementById('rTotal').textContent = `$${grandTotal.toFixed(2)}`;
+
+  const waiterEl = document.getElementById('receiptWaiter');
+  if (waiterEl) {
+    waiterEl.textContent = `Atendido por: ${appState.currentUser ? appState.currentUser.name : 'Daniel Medina'}`;
+  }
+
+  const paymentEl = document.getElementById('receiptPayment');
+  if (paymentEl) {
+    paymentEl.textContent = table.paymentMethod || 'Efectivo';
+  }
 
   const modal = document.getElementById('modalReceipt');
   if (modal.showModal) modal.showModal();
@@ -3354,6 +3869,73 @@ function closeCajaDayHandler() {
   closeCajaTurnoHandler();
 }
 
+function openCajaReceiptModal() {
+  const sales = appState.salesHistory || [];
+  const expenses = appState.dailyExpenses || [];
+
+  const totalVendido = sales.reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+  const totalEfectivo = sales
+    .filter(s => (s.paymentMethod || '').toLowerCase() === 'efectivo')
+    .reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+  const totalTarjeta = sales
+    .filter(s => (s.paymentMethod || '').toLowerCase() === 'tarjeta')
+    .reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+  const totalTransferencia = sales
+    .filter(s => (s.paymentMethod || '').toLowerCase() === 'transferencia')
+    .reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+
+  const totalGastos = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+  const gananciaNeta = totalVendido - totalGastos;
+  const initialFondo = 1500.0;
+  const efectivoEnCaja = initialFondo + totalEfectivo - totalGastos;
+
+  const now = new Date();
+  const dateFormatted = now.toLocaleDateString('es-MX', { year: 'numeric', month: '2-digit', day: '2-digit' });
+  const timeFormatted = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+
+  const dateEl = document.getElementById('cajaReceiptDate');
+  if (dateEl) dateEl.textContent = `Fecha: ${dateFormatted} ${timeFormatted}`;
+
+  const folioEl = document.getElementById('cajaReceiptFolio');
+  if (folioEl) folioEl.textContent = `Folio Corte: #CC-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${Math.floor(100 + Math.random() * 900)}`;
+
+  const userEl = document.getElementById('cajaReceiptUser');
+  const signerEl = document.getElementById('cajaReceiptSigner');
+  const currentUserName = appState.currentUser ? `${appState.currentUser.name} (${appState.currentUser.title})` : 'Daniel Medina (Administrador)';
+  if (userEl) userEl.textContent = `Responsable: ${currentUserName}`;
+  if (signerEl) signerEl.textContent = currentUserName;
+
+  const efEl = document.getElementById('cajaReceiptEfectivo');
+  if (efEl) efEl.textContent = `$${totalEfectivo.toFixed(2)}`;
+
+  const tjEl = document.getElementById('cajaReceiptTarjeta');
+  if (tjEl) tjEl.textContent = `$${totalTarjeta.toFixed(2)}`;
+
+  const qrEl = document.getElementById('cajaReceiptQr');
+  if (qrEl) qrEl.textContent = `$${totalTransferencia.toFixed(2)}`;
+
+  const countEl = document.getElementById('cajaReceiptTicketsCount');
+  if (countEl) countEl.textContent = sales.length;
+
+  const tvEl = document.getElementById('cajaReceiptTotalVentas');
+  if (tvEl) tvEl.textContent = `$${totalVendido.toFixed(2)}`;
+
+  const tgEl = document.getElementById('cajaReceiptTotalGastos');
+  if (tgEl) tgEl.textContent = `$${totalGastos.toFixed(2)}`;
+
+  const fondoEl = document.getElementById('cajaReceiptFondo');
+  if (fondoEl) fondoEl.textContent = `$${initialFondo.toFixed(2)}`;
+
+  const netoEl = document.getElementById('cajaReceiptBalanceNeto');
+  if (netoEl) netoEl.textContent = `$${gananciaNeta.toFixed(2)}`;
+
+  const drawerEl = document.getElementById('cajaReceiptEfectivoEnCaja');
+  if (drawerEl) drawerEl.textContent = `$${Math.max(0, efectivoEnCaja).toFixed(2)}`;
+
+  const modal = document.getElementById('modalCajaReceipt');
+  if (modal && modal.showModal) modal.showModal();
+}
+
 // =============================================================================
 // 14. MODAL NUEVA MESA
 // =============================================================================
@@ -3536,16 +4118,22 @@ function setupModals() {
   document.getElementById('btnAddDishToDelivery')?.addEventListener('click', addDishToDeliveryHandler);
   document.getElementById('formNewDelivery')?.addEventListener('submit', saveNewDeliveryHandler);
 
-  // Modal Recibo
+  // Modal Recibo Pre-cuenta Mesa
   document.getElementById('btnCloseReceipt')?.addEventListener('click', () => closeModal('modalReceipt'));
   document.getElementById('btnPrintReceipt')?.addEventListener('click', () => {
+    window.print();
+  });
+
+  // Modal Recibo Térmico Corte de Caja
+  document.getElementById('btnCloseCajaReceipt')?.addEventListener('click', () => closeModal('modalCajaReceipt'));
+  document.getElementById('btnPrintCajaThermalBtn')?.addEventListener('click', () => {
     window.print();
   });
 
   // Módulo de Caja / Reportes y Balance
   document.getElementById('btnPrintCajaReport')?.addEventListener('click', () => {
     playSound('click');
-    window.print();
+    openCajaReceiptModal();
   });
   document.getElementById('btnCloseCajaDay')?.addEventListener('click', closeCajaTurnoHandler);
   document.getElementById('btnCloseCajaTurno')?.addEventListener('click', closeCajaTurnoHandler);
@@ -3570,9 +4158,38 @@ function closeModal(modalId) {
 // =============================================================================
 
 function setupFiltersAndEvents() {
-  // Autenticación
+  // Eventos de Menú del Día
+  setupDailyMenuEvents();
+
+  // Autenticación por Roles y PIN
   document.getElementById('formLogin')?.addEventListener('submit', handleFormLogin);
   document.getElementById('btnLogout')?.addEventListener('click', logout);
+
+  // Sincronizar selector de roles en la pantalla de inicio
+  const roleSelect = document.getElementById('loginRoleSelect');
+  if (roleSelect) {
+    roleSelect.addEventListener('change', (e) => {
+      selectRoleQuick(e.target.value);
+    });
+  }
+
+  // Toggle para ver/ocultar PIN numérico
+  const btnPinEye = document.getElementById('btnTogglePinVisibility');
+  if (btnPinEye) {
+    btnPinEye.addEventListener('click', () => {
+      const passInput = document.getElementById('loginPassword');
+      if (!passInput) return;
+      if (passInput.type === 'password') {
+        passInput.type = 'text';
+        btnPinEye.textContent = '🙈';
+        btnPinEye.title = 'Ocultar PIN';
+      } else {
+        passInput.type = 'password';
+        btnPinEye.textContent = '👁️';
+        btnPinEye.title = 'Mostrar PIN';
+      }
+    });
+  }
 
   // Filtros de Inventario
   document.getElementById('inventorySearchInput')?.addEventListener('input', renderInventory);
@@ -3847,9 +4464,10 @@ function setupGlobalSearch() {
       i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q) || i.id.toLowerCase().includes(q)
     ).slice(0, 3);
 
-    // Filtrar en Platos del Menú
-    const foundDishes = MENU_CATALOG.filter(d =>
-      d.name.toLowerCase().includes(q) || d.category.toLowerCase().includes(q)
+    // Filtrar en Platos del Menú (incluyendo Menú del Día)
+    const allDishes = [...(appState.dailyMenu || []), ...MENU_CATALOG];
+    const foundDishes = allDishes.filter(d =>
+      d.name.toLowerCase().includes(q) || (d.category && d.category.toLowerCase().includes(q))
     ).slice(0, 3);
 
     // Filtrar en Mesas
@@ -4325,7 +4943,9 @@ function startLiveTimers() {
 function renderAll() {
   renderCategorySelectors();
   renderInventory();
+  renderDailyMenuInventory();
   renderTables();
+  renderDailyMenuLiveWidget();
   renderKitchenKDS();
   renderDeliveries();
   renderCajaReportes();

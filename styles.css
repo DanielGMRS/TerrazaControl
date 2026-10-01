@@ -305,10 +305,150 @@ body {
   padding: 0 0.85rem;
 }
 
+.login-badge-system {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-full);
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border: 1px solid var(--primary-border);
+}
+
+.role-pin-hint {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.5rem;
+  background: rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-secondary);
+}
+
+.role-card.active {
+  border-color: var(--primary) !important;
+  background: var(--primary-soft) !important;
+  box-shadow: 0 0 0 2px var(--primary-glow) !important;
+}
+
+.role-card.active .role-pin-hint {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary-dark);
+}
+
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.1rem;
+}
+
+.login-select {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-family: var(--font-main);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+  outline: none;
+  transition: var(--transition);
+}
+
+.login-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.pin-input-group {
+  display: flex;
+  align-items: center;
+  position: relative;
+  width: 100%;
+}
+
+.login-pin-input {
+  width: 100%;
+  padding: 0.75rem 2.8rem 0.75rem 1rem;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--text-primary);
+  outline: none;
+  transition: var(--transition);
+}
+
+.login-pin-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.btn-pin-eye {
+  position: absolute;
+  right: 0.75rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.15rem;
+  padding: 0.3rem;
+  line-height: 1;
+  color: var(--text-muted);
+  transition: var(--transition);
+}
+
+.btn-pin-eye:hover {
+  transform: scale(1.1);
+  color: var(--text-primary);
+}
+
+.login-error-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  font-weight: 600;
+  animation: shakeAlert 0.3s ease-in-out;
+}
+
+@keyframes shakeAlert {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.btn-login-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  font-weight: 800;
+  font-size: 1.05rem;
+  min-height: 48px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  border: 1px solid var(--primary-dark);
+  box-shadow: 0 4px 14px var(--primary-glow);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-login-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px var(--primary-glow);
 }
 
 .btn-lg {
@@ -319,14 +459,16 @@ body {
 .credentials-hint {
   text-align: center;
   color: var(--text-muted);
+  font-size: 0.825rem;
+  padding: 0.5rem 0.75rem;
+  background: #f8fafc;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
 }
 
-.credentials-hint code {
-  background: #f1f5f9;
-  padding: 0.15rem 0.4rem;
-  border-radius: 4px;
+.credentials-hint strong {
+  color: var(--text-primary);
   font-family: var(--font-mono);
-  color: #475569;
 }
 
 /* ==========================================================================
@@ -4268,216 +4410,241 @@ body.dark-theme .category-manage-item:hover {
 }
 
 /* ==========================================================================
-   ESTILOS DE IMPRESIÓN (PRINT MEDIA)
+   FORMATO PARA IMPRESORA TÉRMICA DE 80MM Y LIMPIEZA DE IMPRESIÓN
    ========================================================================== */
+@page {
+  margin: 0;
+  size: 80mm auto;
+}
+
 @media print {
-  body * {
-    visibility: hidden;
-  }
-
-  #modalInventoryReport[open],
-  #modalInventoryReport[open] * {
-    visibility: visible;
-  }
-
-  #modalInventoryReport[open] {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
-    background: #ffffff !important;
-    color: #0f172a !important;
+  /* Reseteo general para papel térmico */
+  *,
+  *::before,
+  *::after {
     box-shadow: none !important;
-    border: none !important;
+    text-shadow: none !important;
   }
 
-  #modalInventoryReport[open] .modal-card {
+  html,
+  body {
+    width: 80mm !important;
+    max-width: 80mm !important;
+    min-width: 80mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
     background: #ffffff !important;
-    color: #0f172a !important;
-    box-shadow: none !important;
-    border: none !important;
-  }
-
-  #modalInventoryReport[open] .modal-header {
-    background: #f8fafc !important;
-    color: #0f172a !important;
-    border-bottom: 2px solid #cbd5e1 !important;
-    padding: 1rem 0;
-  }
-
-  #modalInventoryReport[open] .modal-subtitle {
-    color: #64748b !important;
-  }
-
-  #modalInventoryReport[open] .btn-close-modal,
-  #modalInventoryReport[open] .modal-footer {
-    display: none !important;
-  }
-
-  #modalInventoryReport[open] .report-content-body {
-    max-height: none !important;
+    color: #000000 !important;
+    font-family: 'JetBrains Mono', 'Courier New', Courier, monospace !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
     overflow: visible !important;
-    padding: 1rem 0 !important;
   }
 
-  #modalInventoryReport[open] .report-meta-bar {
-    background: #f1f5f9 !important;
-    border: 1px solid #cbd5e1 !important;
-    color: #0f172a !important;
+  /* Ocultar explícitamente toda la interfaz, botones, menús y fondos */
+  .app-background,
+  .app-header,
+  .tabs-nav,
+  .module-breadcrumb-bar,
+  .app-footer,
+  .toast-container,
+  .login-screen,
+  .dashboard-hero-banner,
+  .dashboard-kpi-grid,
+  .dashboard-modules-grid,
+  .dashboard-layout-body,
+  .table-food-ready-banner,
+  .topbar-actions-right,
+  .topbar-search-container,
+  .caja-header-actions,
+  .caja-search-box,
+  .caja-filters-bar,
+  .caja-kpis-grid,
+  .caja-table-wrap,
+  .caja-subhead-row,
+  .caja-balance-banner,
+  .historical-closures-drawer,
+  .inventory-filters-bar,
+  .inventory-toolbar,
+  .table-responsive-container,
+  .daily-menu-management-card,
+  .daily-menu-live-widget,
+  .mesas-filter-bar,
+  .tables-grid,
+  .kds-kanban-board,
+  .delivery-grid,
+  .modal-footer,
+  .btn-close-modal,
+  .receipt-actions,
+  .close-banner-actions,
+  .btn,
+  button,
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger,
+  .btn-success {
+    display: none !important;
   }
 
-  #modalInventoryReport[open] .report-meta-label {
-    color: #475569 !important;
-  }
-
-  #modalInventoryReport[open] .data-table {
-    border-collapse: collapse;
-    width: 100%;
-    color: #0f172a !important;
-  }
-
-  #modalInventoryReport[open] .data-table th {
-    background: #f1f5f9 !important;
-    color: #1e293b !important;
-    border-bottom: 2px solid #94a3b8 !important;
-  }
-
-  #modalInventoryReport[open] .data-table td {
-    border-bottom: 1px solid #e2e8f0 !important;
-    color: #0f172a !important;
-  }
-
-  #modalInventoryReport[open] .report-row-danger {
-    background: #fee2e2 !important;
-  }
-
-  #modalInventoryReport[open] .report-row-warning {
-    background: #fef3c7 !important;
-  }
-
-  #modalInventoryReport[open] .category-tag {
-    background: #f1f5f9 !important;
-    color: #334155 !important;
-    border: 1px solid #cbd5e1 !important;
-  }
-
-  #modalInventoryReport[open] .badge-status.status-danger {
-    background: #fee2e2 !important;
-    color: #b91c1c !important;
-    border: 1px solid #f87171 !important;
-  }
-
-  #modalInventoryReport[open] .badge-status.status-warning {
-    background: #fef3c7 !important;
-    color: #b45309 !important;
-    border: 1px solid #fcd34d !important;
-  }
-
-  #modalInventoryReport[open] .badge-status.status-optimal {
-    background: #d1fae5 !important;
-    color: #047857 !important;
-    border: 1px solid #6ee7b7 !important;
-  }
-
-  #modalReceipt[open],
-  #modalReceipt[open] * {
-    visibility: visible;
-  }
-
-  #modalReceipt[open] {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    background: transparent !important;
-    box-shadow: none !important;
+  /* Si el modal de recibo de mesa o de corte de caja está abierto */
+  dialog.app-modal {
+    position: static !important;
+    display: block !important;
+    width: 80mm !important;
+    max-width: 80mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
     border: none !important;
-  }
-
-  #modalReceipt[open] .receipt-actions,
-  #modalReceipt[open] .btn-close-modal {
-    display: none !important;
-  }
-
-  /* Impresión del Reporte / Corte de Caja */
-  #tab-caja.active,
-  #tab-caja.active * {
-    visibility: visible;
-  }
-
-  #tab-caja.active {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    margin: 0;
-    padding: 1rem 0;
     background: #ffffff !important;
-    color: #0f172a !important;
-  }
-
-  #tab-caja.active .caja-header-actions,
-  #tab-caja.active .caja-search-box,
-  #tab-caja.active .caja-filters-bar {
-    display: none !important;
-  }
-
-  #tab-caja.active .caja-kpis-grid {
-    grid-template-columns: repeat(4, 1fr) !important;
-    gap: 0.5rem !important;
-    margin-bottom: 1.5rem !important;
-  }
-
-  #tab-caja.active .caja-kpi-card {
-    background: #f8fafc !important;
-    border: 1px solid #cbd5e1 !important;
-    color: #0f172a !important;
     box-shadow: none !important;
-    padding: 0.75rem !important;
   }
 
-  #tab-caja.active .caja-kpi-value {
-    color: #0f172a !important;
+  dialog.app-modal::backdrop {
+    display: none !important;
+    background: transparent !important;
   }
 
-  #tab-caja.active .caja-kpi-card.kpi-highlight-green .caja-kpi-value {
-    color: #059669 !important;
-  }
-
-  #tab-caja.active .caja-table-wrap {
-    border: 1px solid #cbd5e1 !important;
+  .modal-card,
+  .receipt-card {
     background: #ffffff !important;
+    border: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    width: 80mm !important;
+    max-width: 80mm !important;
+    margin: 0 !important;
   }
 
-  #tab-caja.active .caja-sales-table {
-    color: #0f172a !important;
-    width: 100% !important;
+  .receipt-paper {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 3mm 4mm !important;
+    margin: 0 !important;
+    width: 80mm !important;
+    max-width: 80mm !important;
+    box-sizing: border-box !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-family: 'JetBrains Mono', 'Courier New', Courier, monospace !important;
+    font-size: 11px !important;
   }
 
-  #tab-caja.active .caja-sales-table th {
-    background: #f1f5f9 !important;
-    color: #1e293b !important;
-    border-bottom: 2px solid #94a3b8 !important;
+  /* Encabezado del Recibo Térmico Formal */
+  .receipt-header {
+    text-align: center !important;
+    margin-bottom: 6px !important;
   }
 
-  #tab-caja.active .caja-sales-table td {
-    color: #0f172a !important;
-    border-bottom: 1px solid #e2e8f0 !important;
+  .receipt-header h2 {
+    font-size: 16px !important;
+    font-weight: 900 !important;
+    color: #000000 !important;
+    margin: 0 0 2px 0 !important;
+    letter-spacing: 0.05em !important;
+    text-transform: uppercase !important;
   }
 
-  #tab-caja.active .sale-folio-tag {
-    background: #f1f5f9 !important;
-    color: #0284c7 !important;
-    border: 1px solid #cbd5e1 !important;
+  .receipt-header h3 {
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    color: #000000 !important;
+    margin: 3px 0 !important;
+    text-transform: uppercase !important;
   }
 
-  #tab-caja.active .badge-type {
-    border: 1px solid #cbd5e1 !important;
+  .receipt-header p,
+  .receipt-footer p {
+    font-size: 10px !important;
+    color: #000000 !important;
+    margin: 1px 0 !important;
+  }
+
+  /* Divisores térmicos (líneas punteadas/guiones de ticket) */
+  .receipt-divider {
+    color: #000000 !important;
+    font-weight: bold !important;
+    text-align: center !important;
+    margin: 3px 0 !important;
+    font-size: 10px !important;
+    overflow: hidden !important;
+    letter-spacing: 1px !important;
+  }
+
+  /* Cuerpo del Recibo */
+  .receipt-body {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    margin: 4px 0 !important;
+    color: #000000 !important;
+  }
+
+  .r-item-line {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    font-size: 11px !important;
+    color: #000000 !important;
+  }
+
+  .r-item-line strong {
+    color: #000000 !important;
+    font-weight: 800 !important;
+  }
+
+  .receipt-totals {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    margin: 4px 0 !important;
+  }
+
+  .r-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    font-size: 11px !important;
+    color: #000000 !important;
+  }
+
+  .r-grand-total {
+    font-size: 13px !important;
+    font-weight: 900 !important;
+    border-top: 1px dashed #000000 !important;
+    border-bottom: 1px dashed #000000 !important;
+    padding: 3px 0 !important;
+    margin-top: 3px !important;
+    color: #000000 !important;
+  }
+
+  .r-section-title {
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    text-align: center !important;
+    margin: 4px 0 2px 0 !important;
+    color: #000000 !important;
+    text-transform: uppercase !important;
+  }
+
+  /* Pie del Recibo */
+  .receipt-footer {
+    text-align: center !important;
+    margin-top: 6px !important;
+    font-size: 10px !important;
+    color: #000000 !important;
+  }
+
+  .caja-receipt-signature {
+    margin-top: 12px !important;
+    text-align: center !important;
+    font-size: 10px !important;
+    color: #000000 !important;
+  }
+
+  .caja-receipt-signature .signature-line {
+    margin: 18px 0 3px 0 !important;
+    letter-spacing: -1px !important;
   }
 }
 
@@ -7307,6 +7474,22 @@ body.dark-theme .role-card:hover {
   border-color: var(--primary) !important;
 }
 
+body.dark-theme .role-card.active {
+  background: rgba(245, 158, 11, 0.15) !important;
+  border-color: #f59e0b !important;
+}
+
+body.dark-theme .role-pin-hint {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+
+body.dark-theme .role-card.active .role-pin-hint {
+  background: #f59e0b !important;
+  color: #0b0f19 !important;
+}
+
 body.dark-theme .role-card .role-info strong {
   color: #f8fafc !important;
 }
@@ -7315,15 +7498,32 @@ body.dark-theme .role-card .role-info span {
   color: #94a3b8 !important;
 }
 
+body.dark-theme .login-select {
+  background: #0b0f19 !important;
+  border-color: #243247 !important;
+  color: #f8fafc !important;
+}
+
+body.dark-theme .login-pin-input {
+  background: #0b0f19 !important;
+  border-color: #243247 !important;
+  color: #f8fafc !important;
+}
+
 body.dark-theme .credentials-hint {
   background: #162032 !important;
   border-color: #243247 !important;
   color: #cbd5e1 !important;
 }
 
-body.dark-theme .credentials-hint code {
-  background: #0b0f19 !important;
+body.dark-theme .credentials-hint strong {
   color: #fbbf24 !important;
+}
+
+body.dark-theme .login-error-alert {
+  background: rgba(239, 68, 68, 0.15) !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+  color: #fca5a5 !important;
 }
 
 /* ==========================================================================
@@ -7474,4 +7674,1478 @@ body.dark-theme .btn-toggle-closures {
 body.dark-theme .btn-toggle-closures:hover {
   background: #162032 !important;
   color: #fbbf24 !important;
+}
+
+/* ==========================================================================
+   FUNCIONALIDAD: MENÚ DEL DÍA (INVENTARIO & MESAS EN VIVO)
+   ========================================================================== */
+
+/* Botón en Toolbar de Inventario */
+.btn-warning-glow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #ffffff;
+  border: 1px solid #b45309;
+  border-radius: var(--radius-md);
+  padding: 0.6rem 1rem;
+  font-weight: 700;
+  font-size: 0.875rem;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.btn-warning-glow:hover {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45);
+  transform: translateY(-1px);
+}
+
+.btn-warning-glow .badge-count {
+  background: rgba(0, 0, 0, 0.25);
+  color: #ffffff;
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+/* Panel Colapsable de Gestión de Menú del Día en Inventario */
+.daily-menu-management-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-lg);
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: var(--transition);
+}
+
+.daily-menu-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  background: linear-gradient(90deg, var(--primary-soft) 0%, var(--bg-card) 100%);
+  border-bottom: 1px solid var(--border-color);
+  cursor: pointer;
+  user-select: none;
+  transition: var(--transition);
+}
+
+.daily-menu-card-header:hover {
+  background: linear-gradient(90deg, #fef3c7 0%, var(--bg-card) 100%);
+}
+
+.daily-menu-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.daily-menu-icon-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+  flex-shrink: 0;
+}
+
+.daily-menu-titles {
+  display: flex;
+  flex-direction: column;
+}
+
+.daily-menu-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.daily-menu-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.daily-menu-active-pill {
+  display: inline-flex;
+  align-items: center;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border: 1px solid var(--primary-border);
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.daily-menu-subtitle {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-top: 0.15rem;
+}
+
+.daily-menu-header-right {
+  display: flex;
+  align-items: center;
+}
+
+.btn-collapse-toggle {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-collapse-toggle:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--text-primary);
+}
+
+.btn-collapse-toggle .chevron-icon {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Estado Colapsado */
+.daily-menu-management-card.collapsed .btn-collapse-toggle .chevron-icon {
+  transform: rotate(-90deg);
+}
+
+.daily-menu-management-card.collapsed .daily-menu-card-header {
+  border-bottom-color: transparent;
+}
+
+.daily-menu-management-card.collapsed .daily-menu-card-content {
+  display: none;
+}
+
+.daily-menu-card-content {
+  padding: 1.25rem;
+  background: var(--bg-card);
+}
+
+/* Formulario de Alta de Platos del Día */
+.daily-dish-form {
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.daily-form-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+@media (max-width: 900px) {
+  .daily-form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .daily-form-action {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 580px) {
+  .daily-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .daily-form-action {
+    grid-column: span 1;
+  }
+}
+
+.daily-dish-form label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.35rem;
+}
+
+.daily-dish-form input {
+  width: 100%;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-family: inherit;
+  transition: var(--transition);
+}
+
+.daily-dish-form input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.btn-add-daily {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 42px;
+  padding: 0 1.25rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Tabla de Platos del Día en Inventario */
+.daily-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.daily-table {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.daily-portions-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.btn-qty-mini {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 800;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-qty-mini:hover:not(:disabled) {
+  background: var(--primary);
+  color: #0b0f19;
+  border-color: var(--primary);
+}
+
+.btn-qty-mini:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.daily-portions-number {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.daily-portions-number.text-agotado {
+  color: #ef4444 !important;
+}
+
+.daily-dishes-empty {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+/* ==========================================================================
+   WIDGET EN MESAS: MENÚ DEL DÍA (STOCK EN VIVO)
+   ========================================================================== */
+.daily-menu-live-widget {
+  background: var(--bg-card);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.25rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 18px -2px rgba(245, 158, 11, 0.08), var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.daily-menu-live-widget::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #f59e0b, #fbbf24, #10b981);
+}
+
+.live-widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.live-widget-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.live-indicator-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(16, 185, 129, 0.12);
+  color: #065f46;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-full);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.live-indicator-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 6px #10b981;
+  animation: livePulse 1.8s infinite;
+}
+
+@keyframes livePulse {
+  0% { transform: scale(0.95); opacity: 0.7; }
+  50% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 10px #10b981; }
+  100% { transform: scale(0.95); opacity: 0.7; }
+}
+
+.live-widget-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.live-widget-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.btn-widget-quick-manage {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-md);
+  font-size: 0.775rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-widget-quick-manage:hover {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border-color: var(--primary-border);
+}
+
+/* Grilla de Tarjetas del Menú del Día en Vivo */
+.live-widget-dishes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.85rem;
+}
+
+.daily-live-card {
+  border-radius: var(--radius-md);
+  padding: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.65rem;
+  transition: var(--transition);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+}
+
+.daily-live-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.daily-live-card.card-disponible {
+  border-color: rgba(16, 185, 129, 0.35);
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.04) 0%, var(--bg-surface) 100%);
+}
+
+.daily-live-card.card-agotado {
+  border-color: #fecaca;
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.06) 0%, var(--bg-surface) 100%);
+}
+
+.daily-live-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.daily-chip-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-full);
+}
+
+.daily-stock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.daily-stock-pill.pill-disponible {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.daily-stock-pill.pill-disponible .stock-digit {
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+/* Cuando se agota: texto en ROJO */
+.daily-stock-pill.pill-agotado {
+  background: #fee2e2;
+  color: #ef4444;
+  border: 1px solid #fca5a5;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  animation: agotadoPulse 2.5s infinite ease-in-out;
+}
+
+@keyframes agotadoPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+.daily-live-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.daily-live-dish-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.3;
+  margin: 0;
+}
+
+.daily-live-dish-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+}
+
+.daily-live-dish-price {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  font-family: var(--font-mono);
+}
+
+.daily-live-status-text {
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.text-danger-bold {
+  color: #ef4444 !important;
+  font-weight: 800 !important;
+}
+
+.text-success-bold {
+  color: #10b981;
+}
+
+.daily-live-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-color);
+  color: var(--text-muted);
+}
+
+.daily-live-empty strong {
+  display: block;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  margin-bottom: 0.15rem;
+}
+
+.daily-live-empty p {
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+/* ==========================================================================
+   MODAL DE PEDIDOS: PESTAÑA DESTACADA 'MENÚ DEL DÍA'
+   ========================================================================== */
+.cat-pill.cat-pill-daily {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(251, 191, 36, 0.08));
+  border-color: rgba(245, 158, 11, 0.4);
+  color: var(--primary-dark);
+  font-weight: 800;
+}
+
+.cat-pill.cat-pill-daily:hover {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(251, 191, 36, 0.18));
+  border-color: var(--primary);
+  color: #b45309;
+}
+
+.cat-pill.cat-pill-daily.active {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #ffffff;
+  border-color: #b45309;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.4);
+}
+
+.catalog-item-card.card-is-daily-special {
+  border-color: rgba(245, 158, 11, 0.35);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.04) 0%, var(--bg-card) 100%);
+}
+
+.pill-daily-indicator {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  border-radius: var(--radius-full);
+  padding: 1px 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.badge-daily-stock {
+  font-size: 0.72rem;
+  color: #10b981;
+  font-weight: 700;
+  margin-top: 0.2rem;
+  display: inline-block;
+}
+
+.badge-daily-agotado {
+  font-size: 0.72rem;
+  color: #ef4444;
+  font-weight: 800;
+  margin-top: 0.2rem;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  padding: 1px 6px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.btn-add-disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   ADAPTACIONES PARA TEMA OSCURO (BODY.DARK-THEME)
+   ========================================================================== */
+body.dark-theme .daily-menu-management-card {
+  background: #111827 !important;
+  border-color: #243247 !important;
+  border-left-color: #f59e0b !important;
+}
+
+body.dark-theme .daily-menu-card-header {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.12) 0%, #111827 100%) !important;
+  border-bottom-color: #243247 !important;
+}
+
+body.dark-theme .daily-menu-card-header:hover {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.18) 0%, #162032 100%) !important;
+}
+
+body.dark-theme .daily-menu-title {
+  color: #f8fafc !important;
+}
+
+body.dark-theme .daily-menu-subtitle {
+  color: #94a3b8 !important;
+}
+
+body.dark-theme .daily-dish-form {
+  background: #0b0f19 !important;
+  border-color: #243247 !important;
+}
+
+body.dark-theme .daily-dish-form input {
+  background: #111827 !important;
+  border-color: #243247 !important;
+  color: #f8fafc !important;
+}
+
+body.dark-theme .daily-table-wrap {
+  border-color: #243247 !important;
+}
+
+body.dark-theme .btn-qty-mini {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+body.dark-theme .daily-menu-live-widget {
+  background: #111827 !important;
+  border-color: rgba(245, 158, 11, 0.3) !important;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4) !important;
+}
+
+body.dark-theme .live-widget-title {
+  color: #f8fafc !important;
+}
+
+body.dark-theme .daily-live-card {
+  background: #0b0f19 !important;
+  border-color: #243247 !important;
+}
+
+body.dark-theme .daily-live-card.card-disponible {
+  border-color: rgba(16, 185, 129, 0.3) !important;
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, #0b0f19 100%) !important;
+}
+
+body.dark-theme .daily-live-card.card-agotado {
+  border-color: rgba(239, 68, 68, 0.4) !important;
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.1) 0%, #0b0f19 100%) !important;
+}
+
+body.dark-theme .daily-live-dish-title {
+  color: #f8fafc !important;
+}
+
+body.dark-theme .btn-widget-quick-manage {
+  background: #162032 !important;
+  border-color: #243247 !important;
+  color: #cbd5e1 !important;
+}
+
+body.dark-theme .daily-live-empty {
+  background: #0b0f19 !important;
+  border-color: #243247 !important;
+}
+
+body.dark-theme .daily-live-empty strong {
+  color: #f8fafc !important;
+}
+
+body.dark-theme .cat-pill.cat-pill-daily {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(251, 191, 36, 0.08)) !important;
+  border-color: rgba(245, 158, 11, 0.45) !important;
+  color: #fbbf24 !important;
+}
+
+body.dark-theme .cat-pill.cat-pill-daily.active {
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+  color: #0b0f19 !important;
+}
+
+body.dark-theme .pill-daily-indicator {
+  background: rgba(245, 158, 11, 0.2) !important;
+  color: #fbbf24 !important;
+  border-color: rgba(245, 158, 11, 0.4) !important;
+}
+
+body.dark-theme .daily-stock-pill.pill-agotado {
+  background: rgba(239, 68, 68, 0.2) !important;
+  color: #f87171 !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+}
+
+body.dark-theme .badge-daily-agotado {
+  background: rgba(239, 68, 68, 0.2) !important;
+  color: #f87171 !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+}
+
+/* ==========================================================================
+   OPTIMIZACIÓN 100% RESPONSIVA (MOBILE-FRIENDLY) - BREAKPOINT <= 768px
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* ------------------------------------------------------------------------
+     1. HEADER / NAVEGACIÓN Y BARRA SUPERIOR
+     ------------------------------------------------------------------------ */
+  .app-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.85rem !important;
+    padding: 0.85rem 1rem !important;
+    position: static !important;
+    margin-bottom: 1rem !important;
+  }
+
+  .brand-container {
+    justify-content: center !important;
+    width: 100% !important;
+    text-align: center !important;
+  }
+
+  .brand-title-wrap {
+    justify-content: center !important;
+  }
+
+  .brand-subtitle {
+    text-align: center !important;
+    font-size: 0.75rem !important;
+  }
+
+  .topbar-actions-right {
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    gap: 0.5rem !important;
+    order: 2 !important;
+  }
+
+  .topbar-search-container {
+    max-width: 100% !important;
+    width: 100% !important;
+    order: 3 !important;
+  }
+
+  .topbar-search-box {
+    min-height: 44px !important;
+    padding: 0.5rem 0.85rem !important;
+  }
+
+  .topbar-search-box input {
+    font-size: 0.9rem !important;
+  }
+
+  .user-session-widget {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 0.4rem !important;
+  }
+
+  .btn-topbar-sound,
+  .btn-topbar-icon,
+  .btn-logout,
+  .topbar-date-pill {
+    min-height: 44px !important;
+    padding: 0.4rem 0.75rem !important;
+  }
+
+  /* Navegación por Pestañas (Scroll horizontal táctil fluido) */
+  .tabs-nav {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 0.4rem !important;
+    padding-bottom: 0.5rem !important;
+    justify-content: flex-start !important;
+    scrollbar-width: thin !important;
+  }
+
+  .tab-button {
+    min-height: 44px !important;
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    padding: 0.6rem 0.95rem !important;
+    font-size: 0.875rem !important;
+    touch-action: manipulation !important;
+  }
+
+  /* Barra de Navegación / Breadcrumb - Prioriza 'Volver al Dashboard' */
+  .module-breadcrumb-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.75rem !important;
+    padding: 0.85rem 1rem !important;
+    margin-bottom: 1rem !important;
+  }
+
+  .btn-breadcrumb-back {
+    width: 100% !important;
+    min-height: 44px !important;
+    justify-content: center !important;
+    font-size: 0.95rem !important;
+    font-weight: 800 !important;
+    padding: 0.75rem 1.15rem !important;
+    order: 1 !important;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid var(--primary-dark) !important;
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35) !important;
+    border-radius: var(--radius-md) !important;
+    touch-action: manipulation !important;
+  }
+
+  .btn-breadcrumb-back:hover,
+  .btn-breadcrumb-back:active {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, #b45309 100%) !important;
+    color: #ffffff !important;
+    transform: none !important;
+  }
+
+  .breadcrumb-trail {
+    justify-content: center !important;
+    order: 2 !important;
+    font-size: 0.825rem !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     2. GRILLAS Y CONTENEDORES (DASHBOARD, KPIS, MESAS: 1 O 2 COLUMNAS)
+     ------------------------------------------------------------------------ */
+  /* Dashboard layout principal */
+  .dashboard-layout-body {
+    grid-template-columns: 1fr !important;
+    gap: 1.25rem !important;
+  }
+
+  .dashboard-hero-banner {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 1.1rem !important;
+    text-align: center !important;
+    padding: 1.25rem 1rem !important;
+  }
+
+  .hero-live-pill {
+    align-self: center !important;
+  }
+
+  .hero-actions {
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 0.65rem !important;
+  }
+
+  .hero-actions button {
+    width: 100% !important;
+    min-height: 44px !important;
+    justify-content: center !important;
+    font-size: 0.95rem !important;
+  }
+
+  /* Tarjetas de KPI del Dashboard: 2 columnas */
+  .dashboard-kpi-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.85rem !important;
+    margin-bottom: 1.25rem !important;
+  }
+
+  .dash-kpi-card {
+    padding: 1rem !important;
+  }
+
+  .kpi-top-row {
+    margin-bottom: 0.65rem !important;
+  }
+
+  .kpi-icon-bubble {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .kpi-detail-val {
+    font-size: 1.35rem !important;
+  }
+
+  /* Cuadrícula de módulos del Dashboard: 2 columnas */
+  .dashboard-modules-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.85rem !important;
+  }
+
+  .module-action-card {
+    padding: 1.1rem 1rem !important;
+    min-height: 170px !important;
+  }
+
+  .mod-icon-box {
+    width: 42px !important;
+    height: 42px !important;
+  }
+
+  /* Tarjetas de KPIs generales e Inventario / Caja: 2 columnas */
+  .kpi-grid,
+  .caja-kpis-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.85rem !important;
+    margin-bottom: 1.15rem !important;
+  }
+
+  .kpi-card,
+  .caja-kpi-card {
+    padding: 0.95rem !important;
+    gap: 0.75rem !important;
+  }
+
+  .kpi-icon {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .kpi-value,
+  .caja-kpi-value {
+    font-size: 1.25rem !important;
+  }
+
+  /* Cuadrícula de Mesas: 2 columnas */
+  #mesas-container,
+  #mesas-grid,
+  .mesas-grid,
+  .tables-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.85rem !important;
+  }
+
+  .table-card {
+    padding: 1rem !important;
+    min-height: 180px !important;
+  }
+
+  .table-header {
+    margin-bottom: 0.65rem !important;
+  }
+
+  .table-name {
+    font-size: 1rem !important;
+  }
+
+  .table-time-elapsed {
+    font-size: 0.75rem !important;
+  }
+
+  .table-total-amount {
+    font-size: 1.25rem !important;
+  }
+
+  /* Widget Menú del Día en Mesas: 2 columnas */
+  .live-widget-dishes-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.75rem !important;
+  }
+
+  .daily-menu-live-widget {
+    padding: 1rem !important;
+    margin-bottom: 1rem !important;
+  }
+
+  .live-widget-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.65rem !important;
+  }
+
+  .btn-widget-quick-manage {
+    width: 100% !important;
+    min-height: 44px !important;
+    justify-content: center !important;
+  }
+
+  /* Formulario de agregar plato en Inventario */
+  .daily-dish-form {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.75rem !important;
+    padding: 1rem !important;
+  }
+
+  .daily-dish-form .form-group {
+    width: 100% !important;
+  }
+
+  .daily-dish-form button {
+    width: 100% !important;
+    min-height: 44px !important;
+    justify-content: center !important;
+  }
+
+  /* Barras de Filtros y Búsqueda en módulos */
+  .mesas-filter-bar,
+  .tables-status-bar,
+  .inventory-filters-bar,
+  .inventory-toolbar,
+  .caja-filters-bar,
+  .caja-header-actions,
+  .module-actions-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.65rem !important;
+  }
+
+  .mesas-filter-bar button,
+  .inventory-toolbar button,
+  .caja-header-actions button,
+  .btn-filter {
+    min-height: 44px !important;
+  }
+
+  /* Repartos / Delivery */
+  .delivery-grid,
+  .delivery-kanban {
+    grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     3. VENTANAS MODALES (COMANDAS, COBROS, CONFIGURACIÓN: WIDTH 95%, TOUCH 44PX)
+     ------------------------------------------------------------------------ */
+  dialog.app-modal,
+  .modal-wide,
+  .modal-report,
+  .modal-qr-dialog,
+  .modal-receipt-dialog,
+  #modalTableOrder,
+  #modalSupply,
+  #modalManageCategories,
+  #modalQrPayment,
+  #modalNewTable,
+  #modalNewDelivery,
+  #modalReceipt,
+  #modalInventoryReport {
+    width: 95% !important;
+    max-width: none !important;
+    margin: 2vh auto !important;
+    border-radius: var(--radius-lg, 14px) !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  dialog.app-modal .modal-card {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: 92vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: inherit !important;
+  }
+
+  .modal-header {
+    padding: 1rem 1.25rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  .modal-form,
+  .modal-body,
+  .report-content-body,
+  .qr-modal-body {
+    padding: 1.25rem !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .modal-footer {
+    padding: 1rem 1.25rem !important;
+    flex-shrink: 0 !important;
+    flex-wrap: wrap !important;
+    gap: 0.65rem !important;
+  }
+
+  .modal-footer button {
+    flex: 1 !important;
+    min-width: 120px !important;
+  }
+
+  /* Botones Táctiles Touch-Friendly (min-height: 44px) */
+  dialog button,
+  dialog.app-modal button,
+  .modal-card button,
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger,
+  .btn-success,
+  .btn-modal-action,
+  .ticket-actions button,
+  .ticket-primary-actions button,
+  .ticket-secondary-actions button,
+  .receipt-actions button,
+  .qr-actions button {
+    min-height: 44px !important;
+    font-size: 0.925rem !important;
+    touch-action: manipulation !important;
+  }
+
+  .btn-close-modal {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 1.75rem !important;
+    padding: 0.5rem !important;
+  }
+
+  /* Inputs y selects dentro de modales táctiles */
+  .modal-form input,
+  .modal-form select,
+  .modal-form textarea,
+  .ticket-payment-select,
+  .ticket-notes-box input {
+    min-height: 44px !important;
+    font-size: 0.925rem !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Modal de Pedidos (Comandas POS): Layout Vertical */
+  .pos-container {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: auto !important;
+    max-height: 85vh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .pos-catalog-panel {
+    border-right: none !important;
+    border-bottom: 2px solid var(--border-color) !important;
+    padding: 1rem 1.25rem !important;
+    max-height: 42vh !important;
+    overflow-y: auto !important;
+    flex-shrink: 0 !important;
+  }
+
+  .catalog-category-tabs {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 0.4rem !important;
+    padding-bottom: 0.4rem !important;
+  }
+
+  .cat-pill {
+    min-height: 40px !important;
+    padding: 0.4rem 0.85rem !important;
+    font-size: 0.85rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  .catalog-items-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.65rem !important;
+  }
+
+  .catalog-item-card {
+    min-height: 72px !important;
+    padding: 0.75rem !important;
+    touch-action: manipulation !important;
+  }
+
+  .pos-ticket-panel {
+    border-left: none !important;
+    padding: 1.15rem 1.25rem !important;
+    max-height: none !important;
+    flex: 1 !important;
+  }
+
+  .ticket-items-list {
+    max-height: 190px !important;
+  }
+
+  .ticket-qty-controls .btn-qty {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    font-size: 1.25rem !important;
+    border-radius: var(--radius-sm, 6px) !important;
+  }
+
+  .ticket-primary-actions,
+  .ticket-secondary-actions {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 0.5rem !important;
+  }
+
+  .ticket-primary-actions button,
+  .ticket-secondary-actions button {
+    min-height: 44px !important;
+    padding: 0.65rem 0.5rem !important;
+  }
+
+  /* Modales de Cobro, QR y Ticket Recibo */
+  .receipt-paper {
+    margin: 0.85rem !important;
+    padding: 1.25rem 1rem !important;
+    font-size: 0.85rem !important;
+  }
+
+  .receipt-actions {
+    padding: 0.85rem 1rem !important;
+  }
+
+  .receipt-actions button {
+    width: 100% !important;
+    min-height: 44px !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     4. TABLAS DESLIZABLES (INVENTARIO, HISTORIAL DE CAJA, MENÚ DEL DÍA)
+     ------------------------------------------------------------------------ */
+  .table-responsive-container,
+  .caja-table-wrap,
+  .daily-table-wrap,
+  .report-table-wrap {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    display: block !important;
+    border-radius: var(--radius-md) !important;
+    margin-bottom: 1rem !important;
+    position: relative !important;
+  }
+
+  .data-table,
+  .daily-table,
+  .report-table,
+  .caja-sales-table {
+    min-width: 620px !important;
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  .data-table th,
+  .data-table td,
+  .report-table th,
+  .report-table td {
+    padding: 0.75rem 0.85rem !important;
+    font-size: 0.825rem !important;
+    white-space: nowrap !important;
+  }
+
+  .action-btn-sm,
+  .btn-action-table {
+    min-height: 40px !important;
+    min-width: 40px !important;
+    padding: 0.4rem 0.65rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     5. COCINA EN VIVO (KDS): 3 COLUMNAS APILADAS Y TIPOGRAFÍA GRANDE
+     ------------------------------------------------------------------------ */
+  .kds-kanban-board {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1.5rem !important;
+    width: 100% !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  .kds-kanban-col {
+    width: 100% !important;
+    min-height: auto !important;
+    padding: 1.15rem !important;
+    border-radius: var(--radius-lg, 14px) !important;
+    box-sizing: border-box !important;
+  }
+
+  .kds-col-header {
+    padding: 0.85rem 1.15rem !important;
+    font-size: 1.15rem !important;
+  }
+
+  .kds-col-title h3 {
+    font-size: 1.2rem !important;
+    font-weight: 800 !important;
+  }
+
+  .kds-col-count {
+    font-size: 1.05rem !important;
+    padding: 0.25rem 0.75rem !important;
+  }
+
+  /* Tarjetas de comandas: Tamaño de letra grande para fácil lectura */
+  .kds-ticket-card {
+    width: 100% !important;
+    margin-bottom: 0.85rem !important;
+  }
+
+  .kds-ticket-header {
+    padding: 1.1rem 1.25rem !important;
+  }
+
+  .ticket-table {
+    font-size: 1.65rem !important;
+    font-weight: 900 !important;
+  }
+
+  .ticket-number {
+    font-size: 1rem !important;
+    font-weight: 800 !important;
+  }
+
+  .ticket-timer {
+    font-size: 1.15rem !important;
+    font-weight: 800 !important;
+  }
+
+  .ticket-item-row {
+    padding: 0.65rem 0.5rem !important;
+    font-size: 1.1rem !important;
+  }
+
+  .ticket-item-qty {
+    font-size: 1.25rem !important;
+    font-weight: 900 !important;
+    min-width: 2rem !important;
+  }
+
+  .ticket-item-name {
+    font-size: 1.05rem !important;
+    font-weight: 700 !important;
+  }
+
+  .ticket-notes {
+    font-size: 0.95rem !important;
+    padding: 0.5rem 0.75rem !important;
+  }
+
+  .btn-kds-advance {
+    min-height: 48px !important;
+    font-size: 1.05rem !important;
+    font-weight: 800 !important;
+    padding: 0.85rem 1.25rem !important;
+    touch-action: manipulation !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   AJUSTES ADICIONALES PARA PANTALLAS ULTRA PEQUEÑAS (<= 480px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 480px) {
+  .dashboard-kpi-grid,
+  .kpi-grid,
+  .caja-kpis-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .dashboard-modules-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .live-widget-dishes-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  #mesas-container,
+  #mesas-grid,
+  .mesas-grid,
+  .tables-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .catalog-items-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .ticket-primary-actions,
+  .ticket-secondary-actions {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   COMPATIBILIDAD CON TEMA OSCURO (BODY.DARK-THEME) EN DISPOSITIVOS MÓVILES
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  body.dark-theme .app-header {
+    background: #0f172a !important;
+    border-color: #1e293b !important;
+  }
+
+  body.dark-theme .module-breadcrumb-bar {
+    background: #0f172a !important;
+    border-color: #1e293b !important;
+  }
+
+  body.dark-theme .btn-breadcrumb-back {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+    color: #0b0f19 !important;
+    border-color: #f59e0b !important;
+  }
+
+  body.dark-theme .btn-breadcrumb-back:hover,
+  body.dark-theme .btn-breadcrumb-back:active {
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;
+    color: #0b0f19 !important;
+  }
+
+  body.dark-theme dialog.app-modal .modal-card {
+    background: #111827 !important;
+    border-color: #1e293b !important;
+  }
+
+  body.dark-theme .pos-catalog-panel {
+    background: #111827 !important;
+    border-bottom-color: #1e293b !important;
+  }
+
+  body.dark-theme .pos-ticket-panel {
+    background: #0f172a !important;
+  }
+
+  body.dark-theme .kds-kanban-col {
+    background: rgba(17, 24, 39, 0.85) !important;
+  }
 }
