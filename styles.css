@@ -9026,3 +9026,565 @@ body.dark-theme .badge-daily-agotado {
     background: rgba(17, 24, 39, 0.85) !important;
   }
 }
+
+/* ==========================================================================
+   UNIFICACIÓN DE INVENTARIO Y MENÚ POS (CARTA DINÁMICA & DESECHABLES)
+   ========================================================================== */
+
+/* 1. Formulario de Insumos - Configuración de Venta en Menú */
+.supply-pos-config-box {
+  background: rgba(245, 158, 11, 0.06);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+  margin: 0.85rem 0;
+  transition: all 0.25s ease;
+}
+
+.supply-pos-config-box.active-sale {
+  background: rgba(16, 185, 129, 0.07);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.custom-checkbox-pos {
+  cursor: pointer;
+}
+
+.price-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.price-currency-tag {
+  position: absolute;
+  left: 0.75rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  pointer-events: none;
+  font-size: 0.95rem;
+}
+
+#supplySalePrice:not(:disabled) {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: var(--bg-surface);
+  font-weight: 700;
+  color: var(--text-primary);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.12);
+}
+
+#supplySalePrice:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: rgba(148, 163, 184, 0.08);
+}
+
+/* 2. Cabecera y Pestañas Dinámicas del POS de Mesas */
+.catalog-header-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+}
+
+.catalog-subtitle-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  background: rgba(59, 130, 246, 0.12);
+  color: #3b82f6;
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.catalog-category-tabs {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.85rem;
+}
+
+.catalog-category-tabs::-webkit-scrollbar {
+  height: 4px;
+}
+
+.catalog-category-tabs::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+
+/* Agrupación visual por categorías en el menú */
+.catalog-category-group {
+  grid-column: 1 / -1;
+  margin-top: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.catalog-category-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.catalog-category-heading-left {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.catalog-category-heading-left h5 {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.catalog-category-count-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 9999px;
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+}
+
+/* 3. Tarjeta de Producto del Menú y Estados de Stock / Agotado */
+.catalog-item-card {
+  position: relative;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.catalog-stock-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin-top: 0.25rem;
+}
+
+.stock-pill-optimal {
+  color: #10b981;
+}
+
+.stock-pill-low {
+  color: #f59e0b;
+}
+
+.stock-pill-agotado {
+  color: #ef4444;
+}
+
+.catalog-item-card.out-of-stock {
+  opacity: 0.58;
+  filter: grayscale(0.5);
+  border-color: rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.03);
+  cursor: not-allowed;
+}
+
+.catalog-item-card.out-of-stock:hover {
+  transform: none;
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+/* Botones de acción en la tarjeta */
+.catalog-add-btn.btn-add-active {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  border: none;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
+  transition: all 0.2s ease;
+}
+
+.catalog-add-btn.btn-add-active:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 10px rgba(16, 185, 129, 0.4);
+}
+
+.catalog-add-btn.btn-agotado {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  cursor: not-allowed !important;
+  pointer-events: none;
+}
+
+/* 4. Panel de Desechables para Pedidos a Domicilio */
+.delivery-desechables-panel {
+  background: rgba(14, 165, 233, 0.05);
+  border: 1px solid rgba(14, 165, 233, 0.22);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+  margin: 1rem 0;
+}
+
+.desechables-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.desechables-title-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.desechables-badge-icon {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.desechables-title-wrap strong {
+  font-size: 0.92rem;
+  color: var(--text-primary);
+  display: block;
+}
+
+.desechables-title-wrap p {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin: 2px 0 0 0;
+  line-height: 1.35;
+}
+
+.desechables-items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.75rem;
+}
+
+.desechable-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  transition: all 0.2s ease;
+}
+
+.desechable-card.has-selected {
+  border-color: rgba(14, 165, 233, 0.5);
+  background: rgba(14, 165, 233, 0.06);
+  box-shadow: 0 2px 6px rgba(14, 165, 233, 0.1);
+}
+
+.desechable-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.desechable-card-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.desechable-stock-tag {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.desechable-stock-tag.in-stock {
+  color: #059669;
+  font-weight: 600;
+}
+
+.desechable-stock-tag.out-stock {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.desechable-qty-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.2rem 0.3rem;
+}
+
+.btn-desechable-step {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-radius: var(--radius-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-desechable-step:hover:not(:disabled) {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.btn-desechable-step:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.input-desechable-qty {
+  width: 44px;
+  text-align: center;
+  border: none;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  padding: 0;
+}
+
+.input-desechable-qty:focus {
+  outline: none;
+}
+
+/* 5. Adaptación a Tema Oscuro */
+body.dark-theme .supply-pos-config-box {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+body.dark-theme .supply-pos-config-box.active-sale {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+body.dark-theme .catalog-add-btn.btn-agotado {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+body.dark-theme .delivery-desechables-panel {
+  background: rgba(14, 165, 233, 0.07);
+  border-color: rgba(14, 165, 233, 0.3);
+}
+
+body.dark-theme .desechable-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+body.dark-theme .desechable-card.has-selected {
+  background: rgba(14, 165, 233, 0.12);
+  border-color: rgba(14, 165, 233, 0.5);
+}
+
+body.dark-theme .desechable-qty-control {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+body.dark-theme .btn-desechable-step {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+/* ==========================================================================
+   6. CONTROL DE MERMAS Y CONSUMO EN COCINA (KDS)
+   ========================================================================== */
+.btn-kds-waste {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.15rem;
+  font-weight: 800;
+  font-size: 0.88rem;
+  background: linear-flex(135deg, #ea580c, #c2410c);
+  background: #ea580c;
+  color: #ffffff;
+  border: 1px solid #f97316;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.25);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+}
+
+.btn-kds-waste:hover {
+  background: #c2410c;
+  border-color: #ea580c;
+  box-shadow: 0 4px 14px rgba(234, 88, 12, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-kds-waste:active {
+  transform: translateY(0);
+}
+
+/* Tarjeta informativa de stock actual en el modal de mermas */
+.waste-stock-display-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.85rem;
+  transition: all 0.2s ease;
+}
+
+.waste-stock-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.waste-stock-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.waste-stock-val {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+.waste-badge-status {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.waste-badge-status.status-optimal {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.waste-badge-status.status-low {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.waste-badge-status.status-empty {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+/* Input con etiqueta de unidad de medida integrada */
+.input-with-unit {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-with-unit input {
+  padding-right: 4.8rem !important;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+}
+
+.input-unit-tag {
+  position: absolute;
+  right: 0.65rem;
+  padding: 0.25rem 0.55rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xs);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  pointer-events: none;
+  user-select: none;
+  text-transform: uppercase;
+}
+
+/* Recuadro de vista previa de stock restante */
+.waste-preview-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.9rem;
+  background: rgba(234, 88, 12, 0.08);
+  border: 1px dashed rgba(234, 88, 12, 0.35);
+  border-radius: var(--radius-sm);
+  margin-top: 0.25rem;
+  margin-bottom: 0.85rem;
+}
+
+/* Modo oscuro para módulo de mermas de cocina */
+body.dark-theme .btn-kds-waste {
+  background: #ea580c;
+  border-color: #f97316;
+  box-shadow: 0 2px 10px rgba(234, 88, 12, 0.4);
+}
+
+body.dark-theme .btn-kds-waste:hover {
+  background: #f97316;
+}
+
+body.dark-theme .waste-stock-display-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+body.dark-theme .input-unit-tag {
+  background: #0f172a;
+  border-color: #334155;
+  color: #94a3b8;
+}
+
+body.dark-theme .waste-preview-box {
+  background: rgba(234, 88, 12, 0.12);
+  border-color: rgba(234, 88, 12, 0.45);
+}

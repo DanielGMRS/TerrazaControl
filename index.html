@@ -786,12 +786,10 @@
           <div class="filter-group">
             <select id="inventoryCategoryFilter" aria-label="Filtrar por categoría">
               <option value="all">Todas las Categorías</option>
-              <option value="Carnes">Carnes</option>
-              <option value="Verduras">Verduras</option>
               <option value="Bebidas">Bebidas</option>
-              <option value="Salsas">Salsas</option>
-              <option value="Abarrotes">Abarrotes</option>
+              <option value="Menú del Día">Menú del Día</option>
               <option value="Desechables">Desechables</option>
+              <option value="Insumos/Cocina">Insumos/Cocina</option>
             </select>
 
             <button type="button" class="btn-secondary btn-sm" id="btnManageCategories" title="Gestionar Categorías de Inventario" style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.55rem 0.75rem; font-weight: 700; white-space: nowrap;">
@@ -818,15 +816,6 @@
               <span>Ver Reporte</span>
             </button>
 
-            <!-- Botón Destacado: Gestión de Menú del Día -->
-            <button class="btn-warning-glow" id="btnToggleDailyMenuPanel" type="button" title="Gestión de platos especiales del Menú del Día">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-              </svg>
-              <span>Menú del Día</span>
-              <span class="badge-count" id="badgeDailyMenuCount">0</span>
-            </button>
-
             <button class="btn-primary" id="btnOpenNewSupplyModal">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -834,83 +823,6 @@
               </svg>
               <span>Nuevo Insumo</span>
             </button>
-          </div>
-        </div>
-
-        <!-- PANEL COLAPSABLE: GESTIÓN DE MENÚ DEL DÍA -->
-        <div class="daily-menu-management-card" id="dailyMenuManagementPanel">
-          <div class="daily-menu-card-header" id="dailyMenuHeaderToggle" role="button" tabindex="0" title="Haz clic para colapsar o expandir la gestión de Menú del Día">
-            <div class="daily-menu-header-left">
-              <div class="daily-menu-icon-wrap">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                </svg>
-              </div>
-              <div class="daily-menu-titles">
-                <div class="daily-menu-title-row">
-                  <h3 class="daily-menu-title">Gestión de Menú del Día</h3>
-                  <span class="daily-menu-active-pill" id="dailyMenuActivePill">0 Platos Activos</span>
-                </div>
-                <p class="daily-menu-subtitle">Configura platos especiales con control de porciones y descuento automático en comandas de mesas</p>
-              </div>
-            </div>
-            <div class="daily-menu-header-right">
-              <button type="button" class="btn-collapse-toggle" id="btnCollapseDailyMenu" aria-label="Expandir o colapsar gestión de menú del día">
-                <svg class="chevron-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="daily-menu-card-content" id="dailyMenuPanelContent">
-            <!-- Formulario para agregar platos especiales -->
-            <form id="formAddDailyDish" class="daily-dish-form">
-              <div class="daily-form-grid">
-                <div class="form-field">
-                  <label for="dailyDishName">Nombre del Plato <span class="required-star">*</span></label>
-                  <input type="text" id="dailyDishName" placeholder="Ej: Salmón al Eneldo con Puré Rústico" required autocomplete="off">
-                </div>
-                <div class="form-field">
-                  <label for="dailyDishPrice">Precio de Venta ($) <span class="required-star">*</span></label>
-                  <input type="number" id="dailyDishPrice" min="0.01" step="0.5" placeholder="Ej: 235.00" required>
-                </div>
-                <div class="form-field">
-                  <label for="dailyDishPortions">Porciones Disponibles <span class="required-star">*</span></label>
-                  <input type="number" id="dailyDishPortions" min="0" step="1" placeholder="Ej: 10" required>
-                </div>
-                <div class="form-field daily-form-action">
-                  <button type="submit" class="btn-primary btn-add-daily" id="btnAddDailyDish">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                      <line x1="12" y1="5" x2="12" y2="19"></line>
-                      <line x1="5" y1="12" x2="19" y2="12"></line>
-                    </svg>
-                    <span>Agregar Plato del Día</span>
-                  </button>
-                </div>
-              </div>
-            </form>
-
-            <!-- Tabla de platos del día activos -->
-            <div class="daily-table-wrap">
-              <table class="data-table daily-table" id="dailyDishesTable">
-                <thead>
-                  <tr>
-                    <th>Nombre del Plato</th>
-                    <th>Precio de Venta</th>
-                    <th>Porciones Disponibles</th>
-                    <th>Estado de Stock</th>
-                    <th class="text-right">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody id="dailyDishesTableBody">
-                  <!-- Renderizado dinámico con JS -->
-                </tbody>
-              </table>
-              <div id="dailyDishesEmpty" class="daily-dishes-empty" style="display: none;">
-                <p>No hay platos especiales registrados en el Menú del Día. Ingresa uno arriba para comenzar.</p>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -1045,6 +957,9 @@
           </div>
 
           <div class="kds-controls">
+            <button type="button" class="btn-primary btn-kds-waste" id="btnOpenKitchenWasteModal" title="Reportar consumo interno o merma de insumos de cocina">
+              <span>⚖️ Reportar Consumo / Merma</span>
+            </button>
             <div class="kds-status-filter" id="kdsFilterGroup">
               <button class="btn-filter-kds active" data-kds-filter="all">
                 Todos <span class="badge-count" id="kdsCountAll">0</span>
@@ -1927,56 +1842,79 @@
         
         <div class="form-row">
           <div class="form-field flex-2">
-            <label for="supplyName">Nombre del Insumo / Producto *</label>
-            <input type="text" id="supplyName" required placeholder="Ej: Carne Angus 200g, Queso Cheddar...">
+            <label for="supplyName">Nombre del Producto / Insumo *</label>
+            <input type="text" id="supplyName" required placeholder="Ej: Cerveza Corona, Hamburguesa Clásica, Caja Térmica...">
           </div>
           
           <div class="form-field flex-1">
             <label for="supplyCategory">Categoría *</label>
             <select id="supplyCategory" required>
-              <option value="Carnes">Carnes</option>
-              <option value="Verduras">Verduras</option>
               <option value="Bebidas">Bebidas</option>
-              <option value="Salsas">Salsas</option>
-              <option value="Abarrotes">Abarrotes</option>
+              <option value="Menú del Día">Menú del Día</option>
+              <option value="Desechables">Desechables</option>
+              <option value="Insumos/Cocina">Insumos/Cocina</option>
             </select>
           </div>
         </div>
 
         <div class="form-row">
-          <div class="form-field">
-            <label for="supplyStock">Stock Inicial Actual *</label>
+          <div class="form-field flex-1">
+            <label for="supplyStock">Stock Actual *</label>
             <input type="number" id="supplyStock" step="0.5" min="0" required placeholder="0">
           </div>
 
-          <div class="form-field">
-            <label for="supplyMin">Stock Mínimo de Alerta *</label>
-            <input type="number" id="supplyMin" step="0.5" min="1" required placeholder="10">
+          <div class="form-field flex-1">
+            <label for="supplyMin">Stock Mínimo de Alerta</label>
+            <input type="number" id="supplyMin" step="0.5" min="0" value="5" placeholder="5">
           </div>
 
-          <div class="form-field">
+          <div class="form-field flex-1">
             <label for="supplyUnit">Unidad de Medida *</label>
             <select id="supplyUnit" required>
-              <option value="pzas">Piezas / Unidades (pzas)</option>
-              <option value="kg">Kilogramos (kg)</option>
-              <option value="g">Gramos (g)</option>
-              <option value="lts">Litros (lts)</option>
-              <option value="botellas">Botellas</option>
-              <option value="paquetes">Paquetes</option>
+              <option value="Unidades" selected>Unidades</option>
+              <option value="Kg">Kg (Kilogramos)</option>
+              <option value="Libras">Libras</option>
+              <option value="Litros">Litros</option>
+              <option value="Gramos">Gramos</option>
             </select>
           </div>
         </div>
 
-        <div class="form-row">
-          <div class="form-field">
-            <label for="supplyCost">Costo Unitario Promedio ($)</label>
+        <!-- CONFIGURACIÓN DE VENTA EN MENÚ / POS -->
+        <div class="supply-pos-config-box">
+          <div class="form-field" style="margin-bottom: 0.6rem;">
+            <label class="custom-control-label" for="supplyIsForSale" style="cursor: pointer; display: flex; align-items: flex-start; gap: 0.65rem;">
+              <input type="checkbox" id="supplyIsForSale" class="custom-checkbox-pos" style="width: 1.15rem; height: 1.15rem; margin-top: 2px; accent-color: var(--primary);">
+              <div>
+                <strong style="color: var(--text-primary); font-size: 0.92rem; display: block;">Es producto para vender (Mostrar en Menú)</strong>
+                <small style="color: var(--text-muted); font-size: 0.78rem; display: block; line-height: 1.35;">Actívalo para que este producto se liste automáticamente en la carta de pedidos del POS y delivery.</small>
+              </div>
+            </label>
+          </div>
+
+          <div class="form-field" id="supplySalePriceContainer" style="margin-bottom: 0;">
+            <label for="supplySalePrice" style="display: flex; justify-content: space-between; align-items: center;">
+              <span>Precio de Venta ($)</span>
+              <span id="supplySalePriceBadge" class="badge-tag-warning" style="display: none; font-size: 0.68rem; padding: 1px 6px;">* Requiere precio</span>
+            </label>
+            <div class="price-input-wrapper">
+              <span class="price-currency-tag">$</span>
+              <input type="number" id="supplySalePrice" step="0.5" min="0" placeholder="0.00" disabled style="padding-left: 1.75rem;">
+            </div>
+            <small id="supplySalePriceHelp" style="color: var(--text-muted); font-size: 0.74rem; display: block; margin-top: 3px;">Se habilitará cuando marques "Es producto para vender".</small>
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-top: 0.65rem;">
+          <div class="form-field flex-1">
+            <label for="supplyCost">Costo Unitario de Compra ($) (Opcional)</label>
             <input type="number" id="supplyCost" step="0.5" min="0" placeholder="0.00">
           </div>
         </div>
 
         <div class="modal-footer">
           <button type="button" class="btn-secondary" id="btnCancelSupplyModal">Cancelar</button>
-          <button type="submit" class="btn-primary" id="btnSaveSupply">Guardar Insumo</button>
+          <button type="submit" class="btn-primary" id="btnSaveSupply">Guardar Insumo / Producto</button>
         </div>
       </form>
     </div>
@@ -2107,14 +2045,12 @@
         <!-- Panel Izquierdo: Catálogo de Platillos y Bebidas -->
         <div class="pos-catalog-panel">
           <div class="catalog-header">
-            <h4>Carta / Menú del Restaurante</h4>
+            <div class="catalog-header-title-row">
+              <h4>Carta / Menú del Restaurante</h4>
+              <span class="catalog-subtitle-pill" id="catalogLiveStockNotice">Generado desde Inventario</span>
+            </div>
             <div class="catalog-category-tabs" id="catalogCategories">
-              <button class="cat-pill active" data-cat="all">Todos</button>
-              <button class="cat-pill cat-pill-daily" data-cat="Menú del Día">⭐ Menú del Día</button>
-              <button class="cat-pill" data-cat="Hamburguesas">Hamburguesas</button>
-              <button class="cat-pill" data-cat="Tacos">Tacos & Snacks</button>
-              <button class="cat-pill" data-cat="Bebidas">Bebidas</button>
-              <button class="cat-pill" data-cat="Coctelería">Coctelería</button>
+              <!-- Pestañas de categorías generadas dinámicamente desde el Inventario -->
             </div>
           </div>
 
@@ -2381,6 +2317,26 @@
           </div>
         </div>
 
+        <!-- Panel de Selección de Desechables para Llevar / Delivery -->
+        <div class="delivery-desechables-panel" id="deliveryDesechablesPanel">
+          <div class="desechables-panel-header">
+            <div class="desechables-title-wrap">
+              <span class="desechables-badge-icon">🥡</span>
+              <div>
+                <strong>Empaques y Desechables para el Pedido</strong>
+                <p>Insumos de categoría "Desechables" que se descontarán del stock al despachar.</p>
+              </div>
+            </div>
+            <button type="button" class="btn-text btn-sm" id="btnAutoSuggestDesechables" title="Calcular automáticamente empaques según los platillos agregados">
+              ⚡ Sugerir automáticamente
+            </button>
+          </div>
+
+          <div class="desechables-items-grid" id="deliveryDesechablesGrid">
+            <!-- Renderizado dinámico de productos en categoría 'Desechables' desde LocalStorage -->
+          </div>
+        </div>
+
         <div class="form-field">
           <label for="delivNotes">Instrucciones Especiales / Referencias para Repartidor</label>
           <input type="text" id="delivNotes" placeholder="Ej: Timbre no funciona, dejar en recepción, salsa habanera extra">
@@ -2392,6 +2348,88 @@
           </div>
           <button type="button" class="btn-secondary" id="btnCancelDeliveryModal">Cancelar</button>
           <button type="submit" class="btn-success">Guardar y Despachar a Cocina</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL: CONTROL DE MERMAS Y CONSUMO EN COCINA (SOLO RESTAR) -->
+  <dialog id="modalKitchenWaste" class="app-modal">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 0.65rem;">
+          <span style="font-size: 1.5rem;">⚖️</span>
+          <div>
+            <h3 id="modalKitchenWasteTitle" style="margin: 0; font-size: 1.15rem; font-weight: 800;">Reportar Consumo / Merma de Cocina</h3>
+            <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted);">Control directo de materia prima y mermas en cocina</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close-modal" id="btnCloseKitchenWasteModal" aria-label="Cerrar modal">&times;</button>
+      </div>
+
+      <form id="formKitchenWaste" class="modal-form">
+        <!-- Selector filtrado ÚNICAMENTE con Insumos/Cocina -->
+        <div class="form-field">
+          <label for="wasteSupplySelect">Insumo / Materia Prima *</label>
+          <select id="wasteSupplySelect" required>
+            <!-- Inyectado dinámicamente con productos de categoría 'Insumos/Cocina' -->
+          </select>
+          <small style="color: var(--text-muted); font-size: 0.75rem; margin-top: 2px;">
+            Mostrando únicamente insumos y materias primas autorizadas para cocina.
+          </small>
+        </div>
+
+        <!-- Indicador de Stock Actual y Unidad de Medida -->
+        <div class="waste-stock-display-card" id="wasteStockCard">
+          <div class="waste-stock-info">
+            <span class="waste-stock-label">Stock Actual en Existencias:</span>
+            <strong class="waste-stock-val" id="wasteCurrentStockVal">0 Unidades</strong>
+          </div>
+          <span class="waste-badge-status status-optimal" id="wasteStockBadge">Disponible</span>
+        </div>
+
+        <div class="form-row">
+          <!-- Cantidad que gastó (Solo Restar) -->
+          <div class="form-field flex-1">
+            <label for="wasteQtyInput">Cantidad Gastada / Merma *</label>
+            <div class="input-with-unit">
+              <input type="number" id="wasteQtyInput" min="0.01" step="0.01" required placeholder="Ej: 1">
+              <span class="input-unit-tag" id="wasteInputUnitTag">Unidades</span>
+            </div>
+            <small style="color: var(--text-muted); font-size: 0.74rem; margin-top: 2px;">
+              Solo salidas (descuentos) de stock.
+            </small>
+          </div>
+
+          <!-- Motivo de Salida -->
+          <div class="form-field flex-1">
+            <label for="wasteReasonSelect">Motivo *</label>
+            <select id="wasteReasonSelect" required>
+              <option value="Preparación diaria">Preparación diaria</option>
+              <option value="Producto dañado">Producto dañado</option>
+              <option value="Consumo interno">Consumo interno</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Observaciones opcionales -->
+        <div class="form-field">
+          <label for="wasteNotesInput">Observaciones / Detalle (Opcional)</label>
+          <input type="text" id="wasteNotesInput" placeholder="Ej: Pimentón picado para salsa de cortes, merma natural...">
+        </div>
+
+        <!-- Vista previa de reducción de existencias -->
+        <div class="waste-preview-box" id="wastePreviewBox">
+          <span style="font-size: 0.85rem; color: var(--text-secondary);">Stock restante tras el descuento:</span>
+          <strong id="wasteNewStockPreview" style="font-size: 0.95rem; color: var(--primary);">0 Unidades</strong>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="btnCancelKitchenWasteModal">Cancelar</button>
+          <button type="submit" class="btn-danger" id="btnSubmitKitchenWaste" style="display: inline-flex; align-items: center; gap: 0.45rem;">
+            <span>📉</span>
+            <span>Descontar Stock</span>
+          </button>
         </div>
       </form>
     </div>

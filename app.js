@@ -64,141 +64,74 @@ const SYSTEM_ROLES = {
 // =============================================================================
 
 const DEFAULT_INVENTORY_CATEGORIES = [
-  'Carnes',
-  'Verduras',
   'Bebidas',
-  'Salsas',
-  'Abarrotes',
-  'Desechables'
+  'Menú del Día',
+  'Desechables',
+  'Insumos/Cocina'
 ];
 
 const INITIAL_INVENTORY = [
-  { id: 'ins_1', name: 'Carne Angus 200g (Patties)', category: 'Carnes', stock: 18, minStock: 25, unit: 'pzas', cost: 42.0 },
-  { id: 'ins_2', name: 'Pan Brioche Artesanal', category: 'Abarrotes', stock: 30, minStock: 20, unit: 'pzas', cost: 12.5 },
-  { id: 'ins_3', name: 'Queso Cheddar Añejo', category: 'Abarrotes', stock: 3.5, minStock: 2.0, unit: 'kg', cost: 180.0 },
-  { id: 'ins_4', name: 'Papas Francesas Corte Delgado', category: 'Abarrotes', stock: 4.0, minStock: 8.0, unit: 'kg', cost: 45.0 },
-  { id: 'ins_5', name: 'Tocino Ahumado Grueso', category: 'Carnes', stock: 1.2, minStock: 3.0, unit: 'kg', cost: 160.0 },
-  { id: 'ins_6', name: 'Tortillas de Maíz Nixtamal', category: 'Abarrotes', stock: 80, minStock: 50, unit: 'pzas', cost: 0.5 },
-  { id: 'ins_7', name: 'Aguacate Hass de Michoacán', category: 'Verduras', stock: 2.5, minStock: 5.0, unit: 'kg', cost: 65.0 },
-  { id: 'ins_8', name: 'Cerveza Corona Extra 355ml', category: 'Bebidas', stock: 48, minStock: 30, unit: 'botellas', cost: 24.0 },
-  { id: 'ins_9', name: 'Refresco Cola Vidrio 355ml', category: 'Bebidas', stock: 12, minStock: 24, unit: 'botellas', cost: 16.0 },
-  { id: 'ins_10', name: 'Tequila Reposado 750ml', category: 'Bebidas', stock: 3, minStock: 2, unit: 'botellas', cost: 380.0 },
-  { id: 'ins_11', name: 'Limón Colima Fresco', category: 'Verduras', stock: 5.0, minStock: 3.0, unit: 'kg', cost: 35.0 },
-  { id: 'ins_12', name: 'Mezcal Espadín Artesanal', category: 'Bebidas', stock: 2, minStock: 2, unit: 'botellas', cost: 450.0 },
-  { id: 'ins_13', name: 'Salsa Habanero Tatemada', category: 'Salsas', stock: 6.0, minStock: 4.0, unit: 'lts', cost: 45.0 },
-  { id: 'ins_14', name: 'Salsa BBQ Ahumada Artesanal', category: 'Salsas', stock: 2.5, minStock: 5.0, unit: 'lts', cost: 55.0 },
-  { id: 'ins_15', name: 'Caja Térmica para Alimentos', category: 'Desechables', stock: 120, minStock: 30, unit: 'pzas', cost: 3.5 },
-  { id: 'ins_16', name: 'Bolsa Kraft para Delivery', category: 'Desechables', stock: 95, minStock: 25, unit: 'pzas', cost: 2.0 }
+  // --- BEBIDAS (Para venta directa en el POS) ---
+  { id: 'ins_1', name: 'Cerveza Corona Extra 355ml', category: 'Bebidas', stock: 24, minStock: 10, unit: 'Unidades', cost: 24.0, isForSale: true, salePrice: 55.0 },
+  { id: 'ins_2', name: 'Refresco Cola Vidrio 355ml', category: 'Bebidas', stock: 18, minStock: 12, unit: 'Unidades', cost: 16.0, isForSale: true, salePrice: 45.0 },
+  { id: 'ins_3', name: 'Agua Mineral Manantial 500ml', category: 'Bebidas', stock: 30, minStock: 10, unit: 'Unidades', cost: 10.0, isForSale: true, salePrice: 35.0 },
+  { id: 'ins_4', name: 'Limonada Natural Mineral', category: 'Bebidas', stock: 15, minStock: 6, unit: 'Unidades', cost: 14.0, isForSale: true, salePrice: 50.0 },
+  { id: 'ins_5', name: 'Mezcalina Artesanal con Cítricos', category: 'Bebidas', stock: 12, minStock: 5, unit: 'Unidades', cost: 35.0, isForSale: true, salePrice: 145.0 },
+  { id: 'ins_6', name: 'Margarita Clásica de Tequila', category: 'Bebidas', stock: 10, minStock: 4, unit: 'Unidades', cost: 30.0, isForSale: true, salePrice: 130.0 },
+
+  // --- MENÚ DEL DÍA (Platos especiales para venta directa en el POS) ---
+  { id: 'ins_7', name: 'Hamburguesa Clásica Angus con Papas', category: 'Menú del Día', stock: 16, minStock: 8, unit: 'Unidades', cost: 55.0, isForSale: true, salePrice: 175.0 },
+  { id: 'ins_8', name: 'Burger Doble Tocino & Cheddar', category: 'Menú del Día', stock: 12, minStock: 5, unit: 'Unidades', cost: 70.0, isForSale: true, salePrice: 225.0 },
+  { id: 'ins_9', name: 'Tacos de Ribeye Angus (3 pzas)', category: 'Menú del Día', stock: 14, minStock: 6, unit: 'Unidades', cost: 65.0, isForSale: true, salePrice: 195.0 },
+  { id: 'ins_10', name: 'Filete de Salmón al Eneldo con Puré', category: 'Menú del Día', stock: 8, minStock: 4, unit: 'Unidades', cost: 95.0, isForSale: true, salePrice: 235.0 },
+  { id: 'ins_11', name: 'Crema Poblana y Medallón de Res', category: 'Menú del Día', stock: 7, minStock: 4, unit: 'Unidades', cost: 85.0, isForSale: true, salePrice: 215.0 },
+  // PRODUCTO CON STOCK 0 PARA VALIDAR EL BOTÓN DESHABILITADO Y ESTADO "AGOTADO":
+  { id: 'ins_12', name: 'Guacamole Tradicional con Totopos', category: 'Menú del Día', stock: 0, minStock: 5, unit: 'Unidades', cost: 28.0, isForSale: true, salePrice: 110.0 },
+
+  // --- DESECHABLES (Empaques y cubiertos para delivery y llevar) ---
+  { id: 'ins_13', name: 'Caja Térmica para Alimentos', category: 'Desechables', stock: 85, minStock: 25, unit: 'Unidades', cost: 3.5, isForSale: false, salePrice: 0 },
+  { id: 'ins_14', name: 'Bolsa Kraft con Asas para Reparto', category: 'Desechables', stock: 60, minStock: 20, unit: 'Unidades', cost: 2.0, isForSale: false, salePrice: 0 },
+  { id: 'ins_15', name: 'Set de Cubiertos Biodegradables y Servilleta', category: 'Desechables', stock: 100, minStock: 30, unit: 'Unidades', cost: 1.5, isForSale: false, salePrice: 0 },
+  { id: 'ins_16', name: 'Vaso Térmico con Tapa para Bebidas', category: 'Desechables', stock: 50, minStock: 15, unit: 'Unidades', cost: 2.5, isForSale: false, salePrice: 0 },
+
+  // --- INSUMOS / COCINA (Materia prima y cocina básica para control de consumo y mermas) ---
+  { id: 'ins_17', name: 'Pimentón Dulce en Polvo', category: 'Insumos/Cocina', stock: 4.0, minStock: 1.0, unit: 'Kg', cost: 80.0, isForSale: false, salePrice: 0 },
+  { id: 'ins_18', name: 'Carne Angus Patties 200g (Patties Crudos)', category: 'Insumos/Cocina', stock: 35, minStock: 20, unit: 'Unidades', cost: 42.0, isForSale: false, salePrice: 0 },
+  { id: 'ins_19', name: 'Pan Brioche Artesanal (Paquete)', category: 'Insumos/Cocina', stock: 40, minStock: 20, unit: 'Unidades', cost: 12.5, isForSale: false, salePrice: 0 },
+  { id: 'ins_20', name: 'Queso Cheddar Madurado', category: 'Insumos/Cocina', stock: 4.5, minStock: 2.0, unit: 'Kg', cost: 180.0, isForSale: false, salePrice: 0 },
+  { id: 'ins_21', name: 'Aguacate Hass de Michoacán', category: 'Insumos/Cocina', stock: 5.0, minStock: 3.0, unit: 'Kg', cost: 65.0, isForSale: false, salePrice: 0 },
+  { id: 'ins_22', name: 'Pechuga de Pollo Fresca', category: 'Insumos/Cocina', stock: 12.0, minStock: 4.0, unit: 'Libras', cost: 48.0, isForSale: false, salePrice: 0 },
+  { id: 'ins_23', name: 'Aceite de Oliva Extra Virgen', category: 'Insumos/Cocina', stock: 8.5, minStock: 3.0, unit: 'Litros', cost: 115.0, isForSale: false, salePrice: 0 },
+  { id: 'ins_24', name: 'Sal Marina Fina', category: 'Insumos/Cocina', stock: 1200, minStock: 400, unit: 'Gramos', cost: 25.0, isForSale: false, salePrice: 0 }
 ];
 
-const INITIAL_DAILY_MENU = [
-  {
-    id: 'daily_1',
-    name: 'Filete de Salmón al Eneldo con Puré Rústico',
-    category: 'Menú del Día',
-    price: 235.0,
-    portions: 8,
-    initialPortions: 10,
-    createdAt: Date.now() - 3600000
-  },
-  {
-    id: 'daily_2',
-    name: 'Crema Poblana y Medallón de Res con Verduras',
-    category: 'Menú del Día',
-    price: 215.0,
-    portions: 5,
-    initialPortions: 8,
-    createdAt: Date.now() - 7200000
-  }
-];
+const INITIAL_DAILY_MENU = [];
 
-const MENU_CATALOG = [
-  {
-    id: 'dish_1',
-    name: 'Hamburguesa Clásica Angus',
-    category: 'Hamburguesas',
-    price: 175.0,
-    ingredients: [
-      { supplyId: 'ins_1', qty: 1 },
-      { supplyId: 'ins_2', qty: 1 },
-      { supplyId: 'ins_3', qty: 0.05 },
-      { supplyId: 'ins_4', qty: 0.25 }
-    ]
-  },
-  {
-    id: 'dish_2',
-    name: 'Burger Doble Tocino & Cheddar',
-    category: 'Hamburguesas',
-    price: 225.0,
-    ingredients: [
-      { supplyId: 'ins_1', qty: 2 },
-      { supplyId: 'ins_2', qty: 1 },
-      { supplyId: 'ins_3', qty: 0.1 },
-      { supplyId: 'ins_5', qty: 0.1 },
-      { supplyId: 'ins_4', qty: 0.25 }
-    ]
-  },
-  {
-    id: 'dish_3',
-    name: 'Tacos de Ribeye Angus (3 pzas)',
-    category: 'Tacos',
-    price: 195.0,
-    ingredients: [
-      { supplyId: 'ins_1', qty: 1 },
-      { supplyId: 'ins_6', qty: 3 },
-      { supplyId: 'ins_7', qty: 0.15 }
-    ]
-  },
-  {
-    id: 'dish_4',
-    name: 'Guacamole Tradicional con Totopos',
-    category: 'Tacos',
-    price: 110.0,
-    ingredients: [
-      { supplyId: 'ins_7', qty: 0.3 },
-      { supplyId: 'ins_11', qty: 0.05 }
-    ]
-  },
-  {
-    id: 'dish_5',
-    name: 'Cerveza Corona Extra Fría',
-    category: 'Bebidas',
-    price: 55.0,
-    ingredients: [
-      { supplyId: 'ins_8', qty: 1 },
-      { supplyId: 'ins_11', qty: 0.02 }
-    ]
-  },
-  {
-    id: 'dish_6',
-    name: 'Gaseosa / Refresco Cola',
-    category: 'Bebidas',
-    price: 45.0,
-    ingredients: [
-      { supplyId: 'ins_9', qty: 1 }
-    ]
-  },
-  {
-    id: 'dish_7',
-    name: 'Margarita Clásica de Tequila',
-    category: 'Coctelería',
-    price: 130.0,
-    ingredients: [
-      { supplyId: 'ins_10', qty: 0.1 },
-      { supplyId: 'ins_11', qty: 0.08 }
-    ]
-  },
-  {
-    id: 'dish_8',
-    name: 'Mezcalina de la Casa con Cítricos',
-    category: 'Coctelería',
-    price: 145.0,
-    ingredients: [
-      { supplyId: 'ins_12', qty: 0.1 },
-      { supplyId: 'ins_11', qty: 0.08 }
-    ]
+// =============================================================================
+// CATÁLOGO DINÁMICO UNIFICADO CON INVENTARIO
+// =============================================================================
+
+function getSellableMenuProducts() {
+  return (appState.inventory || []).filter(item => Boolean(item.isForSale));
+}
+window.getSellableMenuProducts = getSellableMenuProducts;
+
+// Proxy reactivo para garantizar compatibilidad con cualquier acceso heredado a MENU_CATALOG
+const MENU_CATALOG = new Proxy([], {
+  get(target, prop) {
+    const list = getSellableMenuProducts().map(item => ({
+      ...item,
+      price: item.salePrice || 0
+    }));
+    if (prop === 'length') return list.length;
+    if (typeof list[prop] === 'function') {
+      return function (...args) {
+        return list[prop].apply(list, args);
+      };
+    }
+    return list[prop];
   }
-];
+});
 
 const INITIAL_TABLES = [
   // 4 Mesas en Zona Terraza
@@ -565,13 +498,6 @@ function saveToLocalStorage() {
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
 
-    // Respaldo redundante para el Menú del Día
-    try {
-      localStorage.setItem('terraza_control_daily_menu', JSON.stringify(appState.dailyMenu || []));
-    } catch (errDm) {
-      console.warn('Error al guardar Menú del Día en LocalStorage:', errDm);
-    }
-
     // Registro oculto permanente de cierres mensuales
     try {
       localStorage.setItem('terraza_control_monthly_closures', JSON.stringify(appState.monthlyClosuresHistory || []));
@@ -602,30 +528,23 @@ function loadState() {
       appState.salesHistory = parsed.salesHistory || INITIAL_SALES_HISTORY;
       appState.dailyExpenses = Array.isArray(parsed.dailyExpenses) ? parsed.dailyExpenses : JSON.parse(JSON.stringify(INITIAL_EXPENSES));
 
-      // Cargar Menú del Día con respaldo de LocalStorage o iniciales
+      // Cargar Menú del Día
       if (Array.isArray(parsed.dailyMenu)) {
         appState.dailyMenu = parsed.dailyMenu;
       } else {
-        const standaloneDaily = localStorage.getItem('terraza_control_daily_menu');
-        if (standaloneDaily) {
-          try {
-            appState.dailyMenu = JSON.parse(standaloneDaily);
-          } catch (errDaily) {
-            appState.dailyMenu = JSON.parse(JSON.stringify(INITIAL_DAILY_MENU));
-          }
-        } else {
-          appState.dailyMenu = JSON.parse(JSON.stringify(INITIAL_DAILY_MENU));
-        }
+        appState.dailyMenu = [];
       }
 
-      // Cargar categorías dinámicas y mesas listas para servir
+      // Cargar categorías dinámicas garantizando las cuatro estándar del sistema
       appState.inventoryCategories = Array.isArray(parsed.inventoryCategories) && parsed.inventoryCategories.length > 0
         ? parsed.inventoryCategories
         : [...DEFAULT_INVENTORY_CATEGORIES];
 
-      if (!appState.inventoryCategories.includes('Desechables')) {
-        appState.inventoryCategories.push('Desechables');
-      }
+      ['Bebidas', 'Menú del Día', 'Desechables', 'Insumos/Cocina'].forEach(cat => {
+        if (!appState.inventoryCategories.includes(cat)) {
+          appState.inventoryCategories.push(cat);
+        }
+      });
 
       appState.readyTablesToServe = Array.isArray(parsed.readyTablesToServe) ? parsed.readyTablesToServe : [];
 
@@ -641,6 +560,9 @@ function loadState() {
         appState.monthlyClosuresHistory = Array.isArray(parsed.monthlyClosuresHistory) ? parsed.monthlyClosuresHistory : [];
       }
 
+      // Cargar bitácora de mermas y consumos de cocina
+      appState.wasteLogs = Array.isArray(parsed.wasteLogs) ? parsed.wasteLogs : [];
+
       appState.soundEnabled = parsed.soundEnabled !== undefined ? parsed.soundEnabled : true;
       appState.settings = Object.assign({}, DEFAULT_SETTINGS, parsed.settings || {});
       const storedQr = localStorage.getItem('terraza_qr_base64');
@@ -648,30 +570,99 @@ function loadState() {
         appState.settings.qrImageUrl = storedQr;
       }
 
-      // Normalizar categorías de inventario a las válidas del sistema
+      // Normalizar inventario, unidades de medida y migrar campos isForSale y salePrice
       const categoryMigrationMap = {
-        'Panadería': 'Abarrotes',
-        'Lácteos': 'Abarrotes',
-        'Vegetales': 'Verduras',
+        'Panadería': 'Insumos/Cocina',
+        'Lácteos': 'Insumos/Cocina',
+        'Vegetales': 'Insumos/Cocina',
+        'Verduras': 'Insumos/Cocina',
+        'Carnes': 'Insumos/Cocina',
+        'Salsas': 'Insumos/Cocina',
+        'Abarrotes': 'Insumos/Cocina',
         'Bar': 'Bebidas'
       };
+
+      const unitMigrationMap = {
+        'pzas': 'Unidades',
+        'piezas': 'Unidades',
+        'unidades': 'Unidades',
+        'botellas': 'Unidades',
+        'paquetes': 'Unidades',
+        'kg': 'Kg',
+        'kilos': 'Kg',
+        'kilogramos': 'Kg',
+        'lts': 'Litros',
+        'litros': 'Litros',
+        'libras': 'Libras',
+        'lbs': 'Libras',
+        'gramos': 'Gramos',
+        'g': 'Gramos'
+      };
+
+      const validUnits = ['Unidades', 'Kg', 'Libras', 'Litros', 'Gramos'];
+
       if (Array.isArray(appState.inventory)) {
         appState.inventory.forEach(item => {
-          if (categoryMigrationMap[item.category]) {
+          // Migración de categoría
+          if (categoryMigrationMap[item.category] && !item.isForSale) {
             item.category = categoryMigrationMap[item.category];
-          } else if (!appState.inventoryCategories.includes(item.category)) {
-            // Si la categoría no está en la lista de categorías, añadirla a la lista en lugar de destruirla
-            appState.inventoryCategories.push(item.category);
           }
+
+          // Normalización estricta de Unidad de Medida (Unidades, Kg, Libras, Litros, Gramos)
+          const lowerUnit = (item.unit || '').toString().toLowerCase().trim();
+          if (unitMigrationMap[lowerUnit]) {
+            item.unit = unitMigrationMap[lowerUnit];
+          } else if (!validUnits.includes(item.unit)) {
+            item.unit = 'Unidades';
+          }
+
+          // Asegurar campos isForSale y salePrice
+          if (item.isForSale === undefined) {
+            if (item.category === 'Bebidas' || item.category === 'Menú del Día') {
+              item.isForSale = true;
+              item.salePrice = typeof item.salePrice === 'number' ? item.salePrice : (typeof item.price === 'number' ? item.price : Math.round((item.cost || 25) * 2.2));
+            } else {
+              item.isForSale = false;
+              item.salePrice = 0;
+            }
+          } else {
+            item.isForSale = Boolean(item.isForSale);
+            item.salePrice = item.isForSale ? (parseFloat(item.salePrice) || 0) : 0;
+          }
+
+          item.stock = typeof item.stock === 'number' ? item.stock : (parseFloat(item.stock) || 0);
+          item.minStock = typeof item.minStock === 'number' ? item.minStock : (parseFloat(item.minStock) || 5);
         });
+
+        // Si no hay productos en venta en el inventario, re-inyectar los iniciales para demostración completa
+        const hasSellable = appState.inventory.some(item => item.isForSale);
+        if (!hasSellable) {
+          INITIAL_INVENTORY.filter(i => i.isForSale).forEach(initItem => {
+            if (!appState.inventory.some(existing => existing.name === initItem.name)) {
+              appState.inventory.push(JSON.parse(JSON.stringify(initItem)));
+            }
+          });
+        }
 
         // Asegurar que existan insumos desechables para pruebas operativas de delivery
         const hasDesechables = appState.inventory.some(item => item.category === 'Desechables');
         if (!hasDesechables) {
           appState.inventory.push(
-            { id: 'ins_15', name: 'Caja Térmica para Alimentos', category: 'Desechables', stock: 120, minStock: 30, unit: 'pzas', cost: 3.5 },
-            { id: 'ins_16', name: 'Bolsa Kraft para Delivery', category: 'Desechables', stock: 95, minStock: 25, unit: 'pzas', cost: 2.0 }
+            { id: 'ins_13', name: 'Caja Térmica para Alimentos', category: 'Desechables', stock: 85, minStock: 25, unit: 'Unidades', cost: 3.5, isForSale: false, salePrice: 0 },
+            { id: 'ins_14', name: 'Bolsa Kraft con Asas para Reparto', category: 'Desechables', stock: 60, minStock: 20, unit: 'Unidades', cost: 2.0, isForSale: false, salePrice: 0 },
+            { id: 'ins_15', name: 'Set de Cubiertos Biodegradables y Servilleta', category: 'Desechables', stock: 100, minStock: 30, unit: 'Unidades', cost: 1.5, isForSale: false, salePrice: 0 },
+            { id: 'ins_16', name: 'Vaso Térmico con Tapa para Bebidas', category: 'Desechables', stock: 50, minStock: 15, unit: 'Unidades', cost: 2.5, isForSale: false, salePrice: 0 }
           );
+        }
+
+        // Asegurar que existan insumos de cocina / materia prima (ej. Pimentón Dulce 4 Kg)
+        const hasKitchenSupplies = appState.inventory.some(item => item.category === 'Insumos/Cocina');
+        if (!hasKitchenSupplies || !appState.inventory.some(i => i.name.toLowerCase().includes('pimentón') || i.name.toLowerCase().includes('pimenton'))) {
+          INITIAL_INVENTORY.filter(i => i.category === 'Insumos/Cocina').forEach(kItem => {
+            if (!appState.inventory.some(existing => existing.name === kItem.name)) {
+              appState.inventory.push(JSON.parse(JSON.stringify(kItem)));
+            }
+          });
         }
       }
 
@@ -1312,7 +1303,10 @@ function renderInventory() {
       tr.innerHTML = `
         <td>
           <div class="item-name-cell">
-            <span class="item-name">${item.name}</span>
+            <span class="item-name">
+              ${escapeHtml(item.name)}
+              ${item.isForSale ? `<span class="badge-status status-optimal" style="margin-left: 0.35rem; font-size: 0.68rem; padding: 2px 7px; font-weight: 700;" title="Visible en la carta del POS">⭐ Menú: $${Number(item.salePrice || 0).toFixed(2)}</span>` : ''}
+            </span>
             <span class="item-id">ID: ${item.id}</span>
           </div>
         </td>
@@ -1365,7 +1359,6 @@ function renderInventory() {
   }
 
   updateInventoryKpisAndBanner();
-  renderDailyMenuInventory();
 }
 
 function updateInventoryKpisAndBanner() {
@@ -1599,14 +1592,64 @@ window.editSupply = function (id) {
   const item = appState.inventory.find(i => i.id === id);
   if (!item) return;
 
-  document.getElementById('modalSupplyTitle').textContent = 'Editar Insumo';
+  // Los cocineros no tienen permisos para editar ni modificar el inventario general
+  if (appState.currentUser && appState.currentUser.role === 'cocina') {
+    showToast('Los cocineros solo tienen autorización para reportar consumos o mermas.', 'warning');
+    return;
+  }
+
+  document.getElementById('modalSupplyTitle').textContent = 'Editar Insumo / Producto';
   document.getElementById('supplyId').value = item.id;
   document.getElementById('supplyName').value = item.name;
   document.getElementById('supplyCategory').value = item.category;
   document.getElementById('supplyStock').value = item.stock;
   document.getElementById('supplyMin').value = item.minStock;
-  document.getElementById('supplyUnit').value = item.unit;
+
+  // Normalizar unidad de medida a una de las 5 opciones estándar: Unidades, Kg, Libras, Litros, Gramos
+  const unitMap = {
+    'pzas': 'Unidades',
+    'piezas': 'Unidades',
+    'unidades': 'Unidades',
+    'botellas': 'Unidades',
+    'paquetes': 'Unidades',
+    'kg': 'Kg',
+    'kilos': 'Kg',
+    'kilogramos': 'Kg',
+    'lts': 'Litros',
+    'litros': 'Litros',
+    'libras': 'Libras',
+    'lbs': 'Libras',
+    'gramos': 'Gramos',
+    'g': 'Gramos'
+  };
+  const currentUnit = (item.unit || '').toString().toLowerCase().trim();
+  const mappedUnit = unitMap[currentUnit] || item.unit || 'Unidades';
+  const finalUnit = ['Unidades', 'Kg', 'Libras', 'Litros', 'Gramos'].includes(mappedUnit) ? mappedUnit : 'Unidades';
+  document.getElementById('supplyUnit').value = finalUnit;
+
   document.getElementById('supplyCost').value = item.cost || 0;
+
+  const isForSale = Boolean(item.isForSale);
+  const chk = document.getElementById('supplyIsForSale');
+  const priceInput = document.getElementById('supplySalePrice');
+  const priceBadge = document.getElementById('supplySalePriceBadge');
+  const priceHelp = document.getElementById('supplySalePriceHelp');
+  const configBox = document.querySelector('.supply-pos-config-box');
+
+  if (chk) chk.checked = isForSale;
+  if (priceInput) {
+    priceInput.value = isForSale ? (item.salePrice || '') : '';
+    priceInput.disabled = !isForSale;
+  }
+  if (priceBadge) priceBadge.style.display = isForSale ? 'inline' : 'none';
+  if (priceHelp) {
+    priceHelp.textContent = isForSale 
+      ? 'Precio de venta al público asignado en el menú del POS.'
+      : 'Se habilitará cuando marques "Es producto para vender".';
+  }
+  if (configBox) {
+    configBox.classList.toggle('active-sale', isForSale);
+  }
 
   const modal = document.getElementById('modalSupply');
   if (modal.showModal) modal.showModal();
@@ -1616,10 +1659,20 @@ window.deleteSupply = function (id) {
   const item = appState.inventory.find(i => i.id === id);
   if (!item) return;
 
+  // Restricción: Los cocineros no deben tener permisos para borrar productos
+  if (appState.currentUser && appState.currentUser.role === 'cocina') {
+    showToast('Los cocineros no tienen permisos para borrar insumos del inventario.', 'danger');
+    return;
+  }
+
   if (confirm(`¿Seguro que deseas eliminar "${item.name}" del inventario?`)) {
     appState.inventory = appState.inventory.filter(i => i.id !== id);
     saveToLocalStorage();
     renderInventory();
+    renderPosCatalog();
+    populateDeliveryDishSelect();
+    renderDeliveryDesechablesSelector();
+    populateKitchenWasteSelect();
     showToast(`Insumo "${item.name}" eliminado`, 'warning');
   }
 };
@@ -1627,15 +1680,31 @@ window.deleteSupply = function (id) {
 function saveSupplyHandler(e) {
   e.preventDefault();
 
+  // Restricción: Los cocineros no deben tener permisos para sumar stock ni crear productos
+  if (appState.currentUser && appState.currentUser.role === 'cocina') {
+    showToast('Los cocineros no tienen permisos para registrar ni modificar insumos.', 'danger');
+    return;
+  }
+
   const id = document.getElementById('supplyId').value;
   const name = document.getElementById('supplyName').value.trim();
   const category = document.getElementById('supplyCategory').value;
   const stock = parseFloat(document.getElementById('supplyStock').value) || 0;
   const minStock = parseFloat(document.getElementById('supplyMin').value) || 1;
-  const unit = document.getElementById('supplyUnit').value;
+  const unit = document.getElementById('supplyUnit').value || 'Unidades';
   const cost = parseFloat(document.getElementById('supplyCost').value) || 0;
 
+  const isForSale = Boolean(document.getElementById('supplyIsForSale')?.checked);
+  const salePrice = isForSale ? (parseFloat(document.getElementById('supplySalePrice')?.value) || 0) : 0;
+
   if (!name) return;
+
+  if (isForSale && salePrice <= 0) {
+    showToast('Ingresa un precio de venta mayor a $0.00 para mostrar este producto en el menú', 'warning');
+    const priceInput = document.getElementById('supplySalePrice');
+    if (priceInput) priceInput.focus();
+    return;
+  }
 
   if (id) {
     const existing = appState.inventory.find(i => i.id === id);
@@ -1644,9 +1713,11 @@ function saveSupplyHandler(e) {
       existing.category = category;
       existing.stock = stock;
       existing.minStock = minStock;
-      existing.unit = unit;
+      existing.unit = unit; // Guardado en LocalStorage
       existing.cost = cost;
-      showToast(`Insumo "${name}" actualizado`, 'success');
+      existing.isForSale = isForSale;
+      existing.salePrice = salePrice;
+      showToast(`Producto "${name}" actualizado con éxito`, 'success');
     }
   } else {
     const newId = 'ins_' + Date.now().toString().slice(-6);
@@ -1656,119 +1727,64 @@ function saveSupplyHandler(e) {
       category,
       stock,
       minStock,
-      unit,
-      cost
+      unit, // Guardado en LocalStorage
+      cost,
+      isForSale,
+      salePrice
     });
-    showToast(`Insumo "${name}" agregado al inventario`, 'success');
+    showToast(`Producto "${name}" agregado al inventario`, 'success');
   }
 
   saveToLocalStorage();
   renderInventory();
+  renderPosCatalog();
+  populateDeliveryDishSelect();
+  renderDeliveryDesechablesSelector();
   closeModal('modalSupply');
 }
 
 // =============================================================================
-// 8.1 GESTIÓN Y RENDERIZADO DEL MENÚ DEL DÍA (INVENTARIO & MESAS EN VIVO)
+// 8.1 WIDGET EN VIVO DE MENÚ DEL DÍA (MESAS - ALIMENTADO POR INVENTARIO)
 // =============================================================================
-
-function renderDailyMenuInventory() {
-  const tableBody = document.getElementById('dailyDishesTableBody');
-  const emptyState = document.getElementById('dailyDishesEmpty');
-  const countBadge = document.getElementById('badgeDailyMenuCount');
-  const activePill = document.getElementById('dailyMenuActivePill');
-
-  if (!tableBody) return;
-
-  const dishes = appState.dailyMenu || [];
-  if (countBadge) countBadge.textContent = dishes.length;
-  if (activePill) activePill.textContent = `${dishes.length} Plato${dishes.length === 1 ? '' : 's'} Activo${dishes.length === 1 ? '' : 's'}`;
-
-  if (dishes.length === 0) {
-    tableBody.innerHTML = '';
-    if (emptyState) emptyState.style.display = 'block';
-    return;
-  }
-
-  if (emptyState) emptyState.style.display = 'none';
-
-  tableBody.innerHTML = dishes.map(dish => {
-    const isAgotado = dish.portions <= 0;
-    return `
-      <tr>
-        <td>
-          <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <span style="font-size: 1.2rem;">🍲</span>
-            <div>
-              <strong style="color: var(--text-primary); font-size: 0.95rem;">${escapeHtml(dish.name)}</strong>
-              <div style="font-size: 0.75rem; color: var(--text-muted);">Especial del Chef • Menú del Día</div>
-            </div>
-          </div>
-        </td>
-        <td>
-          <strong style="color: var(--primary-dark); font-size: 0.95rem;">$${dish.price.toFixed(2)}</strong>
-        </td>
-        <td>
-          <div class="daily-portions-cell">
-            <button type="button" class="btn-qty-mini" onclick="adjustDailyDishPortions('${dish.id}', -1)" title="Restar 1 porción" ${isAgotado ? 'disabled' : ''}>-</button>
-            <span class="daily-portions-number ${isAgotado ? 'text-agotado' : ''}">${dish.portions}</span>
-            <button type="button" class="btn-qty-mini" onclick="adjustDailyDishPortions('${dish.id}', 1)" title="Sumar 1 porción">+</button>
-            <span style="font-size: 0.75rem; color: var(--text-muted); margin-left: 0.25rem;">disp.</span>
-          </div>
-        </td>
-        <td>
-          ${isAgotado 
-            ? '<span class="badge-status status-danger" style="font-weight: 800; color: #ef4444; background: #fee2e2; border-color: #fca5a5;">🔴 AGOTADO</span>'
-            : `<span class="badge-status status-optimal">🟢 Disponible (${dish.portions})</span>`
-          }
-        </td>
-        <td class="text-right">
-          <div style="display: inline-flex; gap: 0.4rem; justify-content: flex-end;">
-            <button type="button" class="btn-secondary btn-sm" onclick="editDailyDishPortions('${dish.id}')" title="Modificar cantidad de porciones">
-              <span>✏️ Editar Porciones</span>
-            </button>
-            <button type="button" class="btn-danger-outline btn-sm" onclick="deleteDailyDish('${dish.id}')" title="Eliminar plato del menú del día">
-              <span>🗑️ Eliminar</span>
-            </button>
-          </div>
-        </td>
-      </tr>
-    `;
-  }).join('');
-}
 
 function renderDailyMenuLiveWidget() {
   const grid = document.getElementById('dailyMenuLiveGrid');
   if (!grid) return;
 
-  const dishes = appState.dailyMenu || [];
-  if (dishes.length === 0) {
+  const dailyItems = (appState.inventory || []).filter(item => 
+    item.category === 'Menú del Día' && (item.isForSale === true || item.isForSale === 'true')
+  );
+
+  if (dailyItems.length === 0) {
     grid.innerHTML = `
       <div class="daily-live-empty">
         <span style="font-size: 1.6rem;">👨‍🍳</span>
         <div>
           <strong>No hay platos especiales asignados al Menú del Día</strong>
-          <p>Configura los platos especiales de hoy desde el módulo de Inventario para visualizarlos aquí en tiempo real con su stock de porciones.</p>
+          <p>Registra o edita productos con categoría "Menú del Día" marcando "Es producto para vender" en el Inventario para visualizarlos aquí en tiempo real con su stock.</p>
         </div>
       </div>
     `;
     return;
   }
 
-  grid.innerHTML = dishes.map(dish => {
-    const isAgotado = dish.portions <= 0;
+  grid.innerHTML = dailyItems.map(dish => {
+    const stock = Number(dish.stock) || 0;
+    const isAgotado = stock <= 0;
+    const price = Number(dish.salePrice !== undefined && dish.salePrice !== null ? dish.salePrice : (dish.price || 0));
     return `
       <div class="daily-live-card ${isAgotado ? 'card-agotado' : 'card-disponible'}">
         <div class="daily-live-card-header">
-          <span class="daily-chip-badge">⭐ Plato del Día</span>
+          <span class="daily-chip-badge">⭐ Menú del Día</span>
           ${isAgotado 
             ? '<span class="daily-stock-pill pill-agotado">🔴 AGOTADO</span>'
-            : `<span class="daily-stock-pill pill-disponible"><strong class="stock-digit">${dish.portions}</strong> porciones restantes</span>`
+            : `<span class="daily-stock-pill pill-disponible"><strong class="stock-digit">${stock}</strong> ${escapeHtml(dish.unit || 'porciones')} restantes</span>`
           }
         </div>
         <div class="daily-live-card-body">
           <h4 class="daily-live-dish-title">${escapeHtml(dish.name)}</h4>
           <div class="daily-live-dish-meta">
-            <span class="daily-live-dish-price">$${dish.price.toFixed(2)}</span>
+            <span class="daily-live-dish-price">$${price.toFixed(2)}</span>
             ${isAgotado 
               ? '<span class="daily-live-status-text text-danger-bold">🔴 AGOTADO en cocina</span>' 
               : '<span class="daily-live-status-text text-success-bold">🟢 Disponible para salón</span>'
@@ -1780,152 +1796,6 @@ function renderDailyMenuLiveWidget() {
   }).join('');
 }
 
-window.editDailyDishPortions = function (id) {
-  const dish = (appState.dailyMenu || []).find(d => d.id === id);
-  if (!dish) return;
-
-  const current = dish.portions;
-  const response = prompt(`Modificar porciones disponibles para:\n"${dish.name}"\n\nPorciones actuales: ${current}\nIngresa la nueva cantidad:`, current);
-  if (response === null) return;
-
-  const newQty = parseInt(response.trim(), 10);
-  if (isNaN(newQty) || newQty < 0) {
-    showToast('Ingresa un número entero válido mayor o igual a 0', 'warning');
-    return;
-  }
-
-  dish.portions = newQty;
-  saveToLocalStorage();
-  renderDailyMenuInventory();
-  renderDailyMenuLiveWidget();
-  renderPosCatalog();
-  showToast(`Porciones de "${dish.name}" actualizadas a ${newQty}`, 'success');
-};
-
-window.adjustDailyDishPortions = function (id, delta) {
-  const dish = (appState.dailyMenu || []).find(d => d.id === id);
-  if (!dish) return;
-
-  dish.portions = Math.max(0, dish.portions + delta);
-  saveToLocalStorage();
-  renderDailyMenuInventory();
-  renderDailyMenuLiveWidget();
-  renderPosCatalog();
-  showToast(`Porciones de "${dish.name}": ${dish.portions}`, 'info');
-};
-
-window.deleteDailyDish = function (id) {
-  const dish = (appState.dailyMenu || []).find(d => d.id === id);
-  if (!dish) return;
-
-  if (!confirm(`¿Eliminar el plato "${dish.name}" del Menú del Día?`)) {
-    return;
-  }
-
-  appState.dailyMenu = appState.dailyMenu.filter(d => d.id !== id);
-  saveToLocalStorage();
-  renderDailyMenuInventory();
-  renderDailyMenuLiveWidget();
-  renderPosCatalog();
-  showToast(`Plato "${dish.name}" eliminado del Menú del Día`, 'info');
-};
-
-function setupDailyMenuEvents() {
-  // Formulario de agregar plato del día
-  const formAdd = document.getElementById('formAddDailyDish');
-  if (formAdd && !formAdd.dataset.bound) {
-    formAdd.dataset.bound = 'true';
-    formAdd.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const nameInput = document.getElementById('dailyDishName');
-      const priceInput = document.getElementById('dailyDishPrice');
-      const portionsInput = document.getElementById('dailyDishPortions');
-
-      const name = nameInput.value.trim();
-      const price = parseFloat(priceInput.value);
-      const portions = parseInt(portionsInput.value, 10);
-
-      if (!name) {
-        showToast('El nombre del plato es obligatorio', 'warning');
-        return;
-      }
-      if (isNaN(price) || price <= 0) {
-        showToast('Ingresa un precio de venta válido', 'warning');
-        return;
-      }
-      if (isNaN(portions) || portions < 0) {
-        showToast('Ingresa una cantidad de porciones válida (0 o más)', 'warning');
-        return;
-      }
-
-      const newDish = {
-        id: 'daily_' + Date.now(),
-        name: name,
-        category: 'Menú del Día',
-        price: price,
-        portions: portions,
-        initialPortions: portions,
-        createdAt: Date.now()
-      };
-
-      if (!Array.isArray(appState.dailyMenu)) {
-        appState.dailyMenu = [];
-      }
-      appState.dailyMenu.push(newDish);
-
-      nameInput.value = '';
-      priceInput.value = '';
-      portionsInput.value = '';
-
-      saveToLocalStorage();
-      renderDailyMenuInventory();
-      renderDailyMenuLiveWidget();
-      renderPosCatalog();
-      playSound('click');
-      showToast(`Plato "${name}" agregado al Menú del Día con ${portions} porciones`, 'success');
-    });
-  }
-
-  // Botón en toolbar de inventario para abrir / scroll al panel de Menú del Día
-  const btnTogglePanel = document.getElementById('btnToggleDailyMenuPanel');
-  const panel = document.getElementById('dailyMenuManagementPanel');
-
-  if (btnTogglePanel && panel && !btnTogglePanel.dataset.bound) {
-    btnTogglePanel.dataset.bound = 'true';
-    btnTogglePanel.addEventListener('click', () => {
-      if (panel.classList.contains('collapsed')) {
-        panel.classList.remove('collapsed');
-      }
-      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      document.getElementById('dailyDishName')?.focus();
-    });
-  }
-
-  // Toggle de colapso en cabecera del panel
-  const headerToggle = document.getElementById('dailyMenuHeaderToggle');
-  const btnCollapse = document.getElementById('btnCollapseDailyMenu');
-
-  const togglePanelCollapse = (e) => {
-    if (panel) {
-      panel.classList.toggle('collapsed');
-    }
-  };
-
-  if (headerToggle && !headerToggle.dataset.bound) {
-    headerToggle.dataset.bound = 'true';
-    headerToggle.addEventListener('click', (e) => {
-      if (e.target.closest('#btnCollapseDailyMenu')) return;
-      togglePanelCollapse(e);
-    });
-  }
-
-  if (btnCollapse && !btnCollapse.dataset.bound) {
-    btnCollapse.dataset.bound = 'true';
-    btnCollapse.addEventListener('click', togglePanelCollapse);
-  }
-}
-
-window.renderDailyMenuInventory = renderDailyMenuInventory;
 window.renderDailyMenuLiveWidget = renderDailyMenuLiveWidget;
 
 // =============================================================================
@@ -2139,97 +2009,158 @@ function renderPosCatalog() {
   const grid = document.getElementById('catalogItemsGrid');
   if (!grid) return;
 
-  const dailyDishes = (appState.dailyMenu || []).map(d => ({
-    id: d.id,
-    name: d.name,
-    category: 'Menú del Día',
-    price: d.price,
-    portions: d.portions,
-    isDailyMenu: true
-  }));
+  // 1. Obtener únicamente los productos del inventario con 'isForSale' activado
+  const sellableProducts = getSellableMenuProducts();
 
+  // 2. Extraer categorías únicas que tienen productos en venta
+  const availableCategories = [];
+  sellableProducts.forEach(item => {
+    const cat = item.category || 'Otros';
+    if (!availableCategories.includes(cat)) {
+      availableCategories.push(cat);
+    }
+  });
+
+  // Asegurar que si la categoría activa ya no existe, vuelva a 'all'
+  if (activeCatalogCategory !== 'all' && !availableCategories.includes(activeCatalogCategory)) {
+    activeCatalogCategory = 'all';
+  }
+
+  // 3. Renderizar dinámicamente las pestañas de categorías en la cabecera del POS
+  const tabsContainer = document.getElementById('catalogCategories');
+  if (tabsContainer) {
+    let tabsHtml = `
+      <button type="button" class="cat-pill ${activeCatalogCategory === 'all' ? 'active' : ''}" data-cat="all">
+        Todos (${sellableProducts.length})
+      </button>
+    `;
+
+    availableCategories.forEach(cat => {
+      const count = sellableProducts.filter(p => p.category === cat).length;
+      const isDaily = cat === 'Menú del Día';
+      tabsHtml += `
+        <button type="button" class="cat-pill ${isDaily ? 'cat-pill-daily' : ''} ${activeCatalogCategory === cat ? 'active' : ''}" data-cat="${escapeHtml(cat)}">
+          ${isDaily ? '⭐ ' : ''}${escapeHtml(cat)} (${count})
+        </button>
+      `;
+    });
+
+    tabsContainer.innerHTML = tabsHtml;
+
+    // Vincular eventos a las pestañas dinámicas
+    tabsContainer.querySelectorAll('.cat-pill').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        activeCatalogCategory = btn.getAttribute('data-cat') || 'all';
+        renderPosCatalog();
+      });
+    });
+  }
+
+  // 4. Filtrar productos según la pestaña activa
   let filtered = [];
   if (activeCatalogCategory === 'all') {
-    // Especiales del día arriba, seguidos de la carta habitual
-    filtered = [...dailyDishes, ...MENU_CATALOG];
-  } else if (activeCatalogCategory === 'Menú del Día') {
-    filtered = dailyDishes;
+    filtered = sellableProducts;
   } else {
-    filtered = MENU_CATALOG.filter(dish => dish.category === activeCatalogCategory);
+    filtered = sellableProducts.filter(dish => dish.category === activeCatalogCategory);
   }
 
   grid.innerHTML = '';
   if (filtered.length === 0) {
     grid.innerHTML = `
-      <div style="grid-column: 1 / -1; padding: 2.5rem 1rem; text-align: center; color: var(--text-muted);">
-        <p style="font-weight: 700; font-size: 0.95rem; margin-bottom: 0.25rem;">No hay platos en esta categoría</p>
-        <small>${activeCatalogCategory === 'Menú del Día' ? 'Agrega platos especiales del día desde el módulo de Inventario.' : 'No se encontraron productos disponibles.'}</small>
+      <div style="grid-column: 1 / -1; padding: 2.5rem 1rem; text-align: center; color: var(--text-muted); background: var(--bg-card); border-radius: var(--radius-md); border: 1px dashed var(--border-color);">
+        <p style="font-weight: 700; font-size: 0.95rem; margin-bottom: 0.35rem; color: var(--text-primary);">No hay productos en esta categoría</p>
+        <small>Ve al módulo de Inventario y marca la casilla <strong>"Es producto para vender (Mostrar en Menú)"</strong> en los insumos que desees comercializar.</small>
       </div>
     `;
     return;
   }
 
-  filtered.forEach(dish => {
-    let canCook = true;
-    let missingItem = null;
-
-    if (dish.isDailyMenu) {
-      if (dish.portions <= 0) {
-        canCook = false;
-        missingItem = 'AGOTADO';
+  // 5. Agrupación visual por Categorías
+  const groups = {};
+  if (activeCatalogCategory === 'all') {
+    availableCategories.forEach(cat => {
+      const itemsInCat = filtered.filter(p => p.category === cat);
+      if (itemsInCat.length > 0) {
+        groups[cat] = itemsInCat;
       }
-    } else if (dish.ingredients && dish.ingredients.length > 0) {
-      for (const ing of dish.ingredients) {
-        const supply = appState.inventory.find(i => i.id === ing.supplyId);
-        if (!supply || supply.stock < ing.qty) {
-          canCook = false;
-          missingItem = supply ? supply.name : 'Insumo no encontrado';
-          break;
-        }
-      }
-    }
+    });
+  } else {
+    groups[activeCatalogCategory] = filtered;
+  }
 
-    const card = document.createElement('div');
-    card.className = `catalog-item-card ${!canCook ? 'out-of-stock' : ''} ${dish.isDailyMenu ? 'card-is-daily-special' : ''}`;
-    card.onclick = () => {
-      if (canCook) {
-        addItemToTableOrder(dish);
-      } else {
-        if (dish.isDailyMenu) {
-          showToast(`El plato del Menú del Día "${dish.name}" está AGOTADO`, 'danger');
-        } else {
-          showToast(`Stock insuficiente en inventario: ${missingItem}`, 'danger');
-        }
-      }
-    };
+  Object.keys(groups).forEach(cat => {
+    const items = groups[cat];
+    if (items.length === 0) return;
 
-    let statusHtml = '';
-    if (dish.isDailyMenu) {
-      if (dish.portions <= 0) {
-        statusHtml = `<span class="badge-daily-agotado">🔴 AGOTADO</span>`;
-      } else {
-        statusHtml = `<span class="badge-daily-stock">⭐ ${dish.portions} porc. disp.</span>`;
-      }
-    } else if (!canCook) {
-      statusHtml = `<span style="font-size: 0.7rem; color: #f87171; font-weight: 700; margin-top: 0.2rem;">Sin stock: ${missingItem}</span>`;
-    }
+    // Encabezado visual de grupo si se ven 'Todos' y hay múltiples categorías
+    if (activeCatalogCategory === 'all' && Object.keys(groups).length > 1) {
+      const headingDiv = document.createElement('div');
+      headingDiv.className = 'catalog-category-group';
+      let catIcon = '🍽️';
+      if (cat === 'Bebidas') catIcon = '🍹';
+      else if (cat === 'Menú del Día') catIcon = '⭐';
+      else if (cat === 'Desechables') catIcon = '🥡';
+      else if (cat === 'Insumos/Cocina') catIcon = '👨‍🍳';
 
-    card.innerHTML = `
-      <div class="item-top">
-        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.25rem;">
-          <span class="catalog-item-name">${escapeHtml(dish.name)}</span>
-          ${dish.isDailyMenu ? '<span class="pill-daily-indicator">Especial</span>' : ''}
+      headingDiv.innerHTML = `
+        <div class="catalog-category-heading">
+          <div class="catalog-category-heading-left">
+            <span>${catIcon}</span>
+            <h5>${escapeHtml(cat)}</h5>
+          </div>
+          <span class="catalog-category-count-badge">${items.length} ${items.length === 1 ? 'producto' : 'productos'}</span>
         </div>
-        <span class="catalog-item-cat">${dish.category}</span>
-        ${statusHtml}
-      </div>
-      <div class="item-bottom">
-        <span class="catalog-item-price">$${dish.price.toFixed(2)}</span>
-        <span class="catalog-add-btn ${!canCook ? 'btn-add-disabled' : ''}">${canCook ? '+' : '✕'}</span>
-      </div>
-    `;
+      `;
+      grid.appendChild(headingDiv);
+    }
 
-    grid.appendChild(card);
+    // Renderizar tarjetas de producto
+    items.forEach(dish => {
+      const stock = Number(dish.stock) || 0;
+      const isAgotado = stock <= 0;
+
+      const card = document.createElement('div');
+      card.className = `catalog-item-card ${isAgotado ? 'out-of-stock' : ''} ${dish.category === 'Menú del Día' ? 'card-is-daily-special' : ''}`;
+
+      let statusHtml = '';
+      if (isAgotado) {
+        statusHtml = `<span class="catalog-stock-indicator stock-pill-agotado">🔴 AGOTADO</span>`;
+      } else if (stock <= (dish.minStock || 5)) {
+        statusHtml = `<span class="catalog-stock-indicator stock-pill-low">⚠️ Stock Bajo: ${stock} ${escapeHtml(dish.unit || 'pzas')}</span>`;
+      } else {
+        statusHtml = `<span class="catalog-stock-indicator stock-pill-optimal">🟢 Stock: ${stock} ${escapeHtml(dish.unit || 'pzas')}</span>`;
+      }
+
+      card.innerHTML = `
+        <div class="item-top">
+          <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.25rem;">
+            <span class="catalog-item-name">${escapeHtml(dish.name)}</span>
+            ${dish.category === 'Menú del Día' ? '<span class="pill-daily-indicator">Especial</span>' : ''}
+          </div>
+          <span class="catalog-item-cat">${escapeHtml(dish.category)}</span>
+          ${statusHtml}
+        </div>
+        <div class="item-bottom">
+          <span class="catalog-item-price">$${Number(dish.salePrice || 0).toFixed(2)}</span>
+          ${isAgotado
+            ? `<button type="button" class="catalog-add-btn btn-agotado" disabled aria-disabled="true">AGOTADO</button>`
+            : `<button type="button" class="catalog-add-btn btn-add-active">+ Agregar</button>`
+          }
+        </div>
+      `;
+
+      card.onclick = (e) => {
+        if (isAgotado) {
+          playSound('click');
+          showToast(`El producto "${dish.name}" está AGOTADO en inventario`, 'danger');
+          return;
+        }
+        addItemToTableOrder(dish);
+      };
+
+      grid.appendChild(card);
+    });
   });
 }
 
@@ -2321,36 +2252,39 @@ function addItemToTableOrder(dish) {
   const table = appState.tables.find(t => t.id === appState.currentTableIdForOrder);
   if (!table) return;
 
-  // Verificación estricta de porciones si es plato del Menú del Día
-  if (dish.isDailyMenu) {
-    const dailyDish = (appState.dailyMenu || []).find(d => d.id === dish.id || d.name === dish.name);
-    const available = dailyDish ? dailyDish.portions : (dish.portions || 0);
-    const existing = table.currentOrder.find(item => item.dishId === dish.id || item.name === dish.name);
-    const currentInCart = existing ? existing.qty : 0;
+  // 1. Verificación estricta de stock disponible en el Inventario en vivo
+  const inventoryItem = (appState.inventory || []).find(i => i.id === dish.id || i.name === dish.name);
+  const currentStock = inventoryItem ? Number(inventoryItem.stock) : (dish.stock !== undefined ? Number(dish.stock) : 9999);
 
-    if (available <= 0) {
-      showToast(`El plato del Menú del Día "${dish.name}" está AGOTADO`, 'danger');
-      return;
-    }
-
-    if (currentInCart + 1 > available) {
-      showToast(`Solo quedan ${available} porciones disponibles de "${dish.name}"`, 'warning');
-      return;
-    }
+  if (currentStock <= 0) {
+    playSound('click');
+    showToast(`El producto "${dish.name}" está AGOTADO en el inventario`, 'danger');
+    return;
   }
 
-  const existing = table.currentOrder.find(item => item.dishId === dish.id);
+  const existing = table.currentOrder.find(item => item.dishId === dish.id || item.name === dish.name);
+  const currentInCart = existing ? existing.qty : 0;
+
+  if (currentInCart + 1 > currentStock) {
+    playSound('click');
+    showToast(`Stock insuficiente. Solo quedan ${currentStock} unidad(es) de "${dish.name}"`, 'warning');
+    return;
+  }
+
+  const price = Number(dish.salePrice !== undefined && dish.salePrice !== null ? dish.salePrice : (dish.price || 0));
+
   if (existing) {
     existing.qty += 1;
+    existing.price = price;
   } else {
     table.currentOrder.push({
       dishId: dish.id,
       name: dish.name,
-      price: dish.price,
+      price: price,
       qty: 1,
       status: 'Por enviar',
       notes: '',
-      isDailyMenu: !!dish.isDailyMenu,
+      isDailyMenu: dish.category === 'Menú del Día' || !!dish.isDailyMenu,
       discounted: false
     });
   }
@@ -2367,11 +2301,15 @@ window.changeOrderQty = function (index, delta) {
   if (!item) return;
 
   if (delta > 0) {
-    // Si es plato del Menú del Día, verificar no rebasar stock de porciones
-    const dailyDish = (appState.dailyMenu || []).find(d => d.id === item.dishId || d.name === item.name);
-    if (dailyDish && (item.qty + delta > dailyDish.portions)) {
-      showToast(`Solo quedan ${dailyDish.portions} porciones disponibles de "${dailyDish.name}"`, 'warning');
-      return;
+    // Validar contra stock del inventario
+    const inventoryItem = (appState.inventory || []).find(i => i.id === item.dishId || i.name === item.name);
+    if (inventoryItem) {
+      const currentStock = Number(inventoryItem.stock) || 0;
+      if (item.qty + delta > currentStock) {
+        playSound('click');
+        showToast(`Stock insuficiente. Solo quedan ${currentStock} unidad(es) de "${inventoryItem.name}"`, 'warning');
+        return;
+      }
     }
   }
 
@@ -2404,34 +2342,9 @@ function sendOrderToKitchen() {
   table.specialNotes = document.getElementById('ticketSpecialNotes').value.trim();
   table.status = 'ocupada';
 
-  let dailyMenuDiscountedCount = 0;
-
   // Cambiar el estado de los productos seleccionados a 'Pendiente de preparación'
   table.currentOrder.forEach(orderItem => {
-    const isNew = orderItem.status === 'Por enviar' || !orderItem.discounted;
     orderItem.status = 'Pendiente de preparación';
-
-    // Descontar automáticamente del Menú del Día en LocalStorage
-    const dailyDish = (appState.dailyMenu || []).find(d => d.id === orderItem.dishId || d.name === orderItem.name);
-    if (dailyDish && isNew) {
-      dailyDish.portions = Math.max(0, dailyDish.portions - orderItem.qty);
-      orderItem.discounted = true;
-      dailyMenuDiscountedCount += orderItem.qty;
-    }
-
-    // Descontar insumos automáticamente del inventario (si tiene ingredientes)
-    if (isNew) {
-      const dish = MENU_CATALOG.find(d => d.id === orderItem.dishId);
-      if (dish && dish.ingredients) {
-        dish.ingredients.forEach(ing => {
-          const supply = appState.inventory.find(s => s.id === ing.supplyId);
-          if (supply) {
-            const needed = ing.qty * orderItem.qty;
-            supply.stock = Math.max(0, parseFloat((supply.stock - needed).toFixed(2)));
-          }
-        });
-      }
-    }
   });
 
   // Generar ticket de cocina indicando: Número de Mesa, los platos pedidos y la hora
@@ -2456,16 +2369,11 @@ function sendOrderToKitchen() {
   appState.kitchenTickets.unshift(newTicket);
 
   playSound('bell');
-  if (dailyMenuDiscountedCount > 0) {
-    showToast(`¡Comanda enviada a Cocina! Se descontaron ${dailyMenuDiscountedCount} porción(es) del Menú del Día en vivo.`, 'success');
-  } else {
-    showToast(`¡Comanda enviada a Cocina! Productos en "Pendiente de preparación" y ${table.name} en estado Ocupada (Rojo).`, 'success');
-  }
+  showToast(`¡Comanda enviada a Cocina! Productos en "Pendiente de preparación" y ${table.name} en estado Ocupada (Rojo).`, 'success');
 
   saveToLocalStorage();
   closeModal('modalTableOrder');
   renderDailyMenuLiveWidget();
-  renderDailyMenuInventory();
   renderAll();
 }
 
@@ -2490,30 +2398,50 @@ function payAndFreeTable() {
   const table = appState.tables.find(t => t.id === appState.currentTableIdForOrder);
   if (!table) return;
 
-  // Registrar venta en Historial de Caja antes de vaciar la cuenta
-  if (table.currentOrder && table.currentOrder.length > 0) {
-    const paymentMethod = table.paymentMethod || 'Efectivo';
-    const subtotal = table.currentOrder.reduce((sum, item) => sum + (item.price * item.qty), 0);
-    const isCard = paymentMethod.toLowerCase() === 'tarjeta';
-    const tax = isCard ? subtotal * 0.16 : 0;
-    const total = subtotal + tax;
-
-    const itemsSummary = table.currentOrder.map(i => `${i.qty}x ${i.name}`).join(', ');
-    const itemsCount = table.currentOrder.reduce((sum, i) => sum + i.qty, 0);
-
-    registerSale({
-      folio: `#TC-${table.name.replace(/\s+/g, '')}-${Math.floor(100 + Math.random() * 900)}`,
-      type: 'mesa',
-      concept: `${table.name} (${table.zone})`,
-      itemsSummary,
-      itemsCount,
-      paymentMethod,
-      subtotal,
-      tax,
-      total,
-      timestamp: Date.now()
-    });
+  if (!table.currentOrder || table.currentOrder.length === 0) {
+    showToast('La mesa no tiene consumos registrados para cobrar', 'warning');
+    return;
   }
+
+  // DESCUENTO DE STOCK EN VIVO EN LOCALSTORAGE AL COBRAR:
+  // Recorrer los productos del carrito y restarle esa cantidad al stock del Inventario
+  let totalUnitsDiscounted = 0;
+  const discountedSummary = [];
+
+  table.currentOrder.forEach(orderItem => {
+    // Localizar producto en el inventario por ID o nombre
+    const supply = (appState.inventory || []).find(i => i.id === orderItem.dishId || i.name === orderItem.name);
+    if (supply) {
+      const prevStock = Number(supply.stock) || 0;
+      const newStock = Math.max(0, parseFloat((prevStock - orderItem.qty).toFixed(2)));
+      supply.stock = newStock;
+      totalUnitsDiscounted += orderItem.qty;
+      discountedSummary.push(`${supply.name} (-${orderItem.qty})`);
+    }
+  });
+
+  // Registrar venta en Historial de Caja antes de vaciar la cuenta
+  const paymentMethod = table.paymentMethod || 'Efectivo';
+  const subtotal = table.currentOrder.reduce((sum, item) => sum + (item.price * item.qty), 0);
+  const isCard = paymentMethod.toLowerCase() === 'tarjeta';
+  const tax = isCard ? subtotal * 0.16 : 0;
+  const total = subtotal + tax;
+
+  const itemsSummary = table.currentOrder.map(i => `${i.qty}x ${i.name}`).join(', ');
+  const itemsCount = table.currentOrder.reduce((sum, i) => sum + i.qty, 0);
+
+  registerSale({
+    folio: `#TC-${table.name.replace(/\s+/g, '')}-${Math.floor(100 + Math.random() * 900)}`,
+    type: 'mesa',
+    concept: `${table.name} (${table.zone})`,
+    itemsSummary,
+    itemsCount,
+    paymentMethod,
+    subtotal,
+    tax,
+    total,
+    timestamp: Date.now()
+  });
 
   // Quitar comandas activas de esta mesa en cocina
   appState.kitchenTickets = appState.kitchenTickets.filter(tk => tk.tableId !== table.id);
@@ -2527,7 +2455,12 @@ function payAndFreeTable() {
   closeModal('modalReceipt');
   renderAll();
   playSound('ready');
-  showToast(`¡${table.name} cobrada y liberada! Venta registrada en Caja y mesa libre (Verde).`, 'success');
+
+  if (totalUnitsDiscounted > 0) {
+    showToast(`¡${table.name} cobrada y liberada! ${totalUnitsDiscounted} unidad(es) descontadas del Inventario en vivo.`, 'success');
+  } else {
+    showToast(`¡${table.name} cobrada y liberada! Venta registrada en Caja y mesa libre (Verde).`, 'success');
+  }
 }
 
 // =============================================================================
@@ -3294,6 +3227,230 @@ window.renderCocina = renderCocina;
 window.renderKitchenKDS = renderKitchenKDS;
 
 // =============================================================================
+// 12.1. CONTROL DE MERMAS Y CONSUMO DIRECTO EN COCINA (SOLO RESTAR)
+// =============================================================================
+
+function populateKitchenWasteSelect() {
+  const select = document.getElementById('wasteSupplySelect');
+  if (!select) return;
+
+  // Filtrar ÚNICAMENTE productos categorizados como 'Insumos/Cocina' o materia prima
+  const kitchenSupplies = (appState.inventory || []).filter(item => {
+    const cat = (item.category || '').toLowerCase().trim();
+    return cat === 'insumos/cocina' || cat.includes('cocina') || cat.includes('materia prima');
+  });
+
+  if (kitchenSupplies.length === 0) {
+    select.innerHTML = '<option value="">(No hay insumos registrados en categoría Insumos/Cocina)</option>';
+    updateWasteModalStockDisplay(null);
+    return;
+  }
+
+  select.innerHTML = kitchenSupplies.map(sup => {
+    const stock = Number(sup.stock) || 0;
+    const unit = sup.unit || 'Unidades';
+    const isAgotado = stock <= 0;
+    return `
+      <option value="${sup.id}" data-stock="${stock}" data-unit="${escapeHtml(unit)}" ${isAgotado ? 'class="option-agotado"' : ''}>
+        ${escapeHtml(sup.name)} — Existencia: ${stock} ${escapeHtml(unit)} ${isAgotado ? '🔴 (AGOTADO)' : ''}
+      </option>
+    `;
+  }).join('');
+
+  // Seleccionar por defecto el primer insumo disponible
+  const currentVal = select.value;
+  const initialSupply = kitchenSupplies.find(s => s.id === currentVal) || kitchenSupplies[0];
+  if (initialSupply) {
+    select.value = initialSupply.id;
+    updateWasteModalStockDisplay(initialSupply);
+  } else {
+    updateWasteModalStockDisplay(null);
+  }
+}
+window.populateKitchenWasteSelect = populateKitchenWasteSelect;
+
+function updateWasteModalStockDisplay(supply) {
+  const stockValEl = document.getElementById('wasteCurrentStockVal');
+  const badgeEl = document.getElementById('wasteStockBadge');
+  const unitTagEl = document.getElementById('wasteInputUnitTag');
+  const qtyInput = document.getElementById('wasteQtyInput');
+
+  if (!supply) {
+    if (stockValEl) stockValEl.textContent = '0 Unidades';
+    if (badgeEl) {
+      badgeEl.textContent = 'Sin Insumos';
+      badgeEl.className = 'waste-badge-status status-empty';
+    }
+    if (unitTagEl) unitTagEl.textContent = 'Unidades';
+    if (qtyInput) {
+      qtyInput.max = 0;
+      qtyInput.value = '';
+    }
+    updateWastePreviewCalculation();
+    return;
+  }
+
+  const stock = Number(supply.stock) || 0;
+  const unit = supply.unit || 'Unidades';
+  const minStock = Number(supply.minStock) || 1;
+
+  if (stockValEl) {
+    stockValEl.textContent = `${stock} ${unit}`;
+  }
+
+  if (badgeEl) {
+    if (stock <= 0) {
+      badgeEl.textContent = '🔴 Agotado';
+      badgeEl.className = 'waste-badge-status status-empty';
+    } else if (stock <= minStock) {
+      badgeEl.textContent = '⚠️ Stock Bajo';
+      badgeEl.className = 'waste-badge-status status-low';
+    } else {
+      badgeEl.textContent = '🟢 Disponible';
+      badgeEl.className = 'waste-badge-status status-optimal';
+    }
+  }
+
+  if (unitTagEl) {
+    unitTagEl.textContent = unit;
+  }
+
+  if (qtyInput) {
+    qtyInput.max = stock;
+  }
+
+  updateWastePreviewCalculation();
+}
+
+function updateWastePreviewCalculation() {
+  const select = document.getElementById('wasteSupplySelect');
+  const qtyInput = document.getElementById('wasteQtyInput');
+  const previewEl = document.getElementById('wasteNewStockPreview');
+  if (!select || !previewEl) return;
+
+  const supplyId = select.value;
+  const supply = (appState.inventory || []).find(i => i.id === supplyId);
+  if (!supply) {
+    previewEl.textContent = '0 Unidades';
+    return;
+  }
+
+  const stock = Number(supply.stock) || 0;
+  const unit = supply.unit || 'Unidades';
+  const qty = parseFloat(qtyInput ? qtyInput.value : 0) || 0;
+
+  if (qty > stock) {
+    previewEl.innerHTML = `<span style="color: #ef4444; font-weight: 700;">⚠️ Excede existencia (${stock} ${unit})</span>`;
+  } else if (qty <= 0) {
+    previewEl.textContent = `${stock} ${unit} (Sin cambios)`;
+  } else {
+    const remaining = Math.max(0, parseFloat((stock - qty).toFixed(2)));
+    previewEl.textContent = `${remaining} ${unit} restantes`;
+  }
+}
+
+function openKitchenWasteModal() {
+  const form = document.getElementById('formKitchenWaste');
+  if (form) form.reset();
+
+  populateKitchenWasteSelect();
+
+  const modal = document.getElementById('modalKitchenWaste');
+  if (modal && modal.showModal) {
+    modal.showModal();
+    playSound('click');
+  }
+}
+window.openKitchenWasteModal = openKitchenWasteModal;
+
+function submitKitchenWasteHandler(e) {
+  e.preventDefault();
+
+  const select = document.getElementById('wasteSupplySelect');
+  const qtyInput = document.getElementById('wasteQtyInput');
+  const reasonSelect = document.getElementById('wasteReasonSelect');
+  const notesInput = document.getElementById('wasteNotesInput');
+
+  const supplyId = select ? select.value : '';
+  const wasteQty = parseFloat(qtyInput ? qtyInput.value : 0) || 0;
+  const reason = reasonSelect ? reasonSelect.value : 'Preparación diaria';
+  const notes = notesInput ? notesInput.value.trim() : '';
+
+  if (!supplyId) {
+    showToast('Selecciona un insumo de cocina de la lista', 'warning');
+    return;
+  }
+
+  const supply = (appState.inventory || []).find(i => i.id === supplyId);
+  if (!supply) {
+    showToast('Insumo no encontrado en el inventario', 'danger');
+    return;
+  }
+
+  if (wasteQty <= 0) {
+    showToast('Ingresa una cantidad mayor a 0 para registrar la salida', 'warning');
+    if (qtyInput) qtyInput.focus();
+    return;
+  }
+
+  const currentStock = Number(supply.stock) || 0;
+  if (currentStock <= 0) {
+    playSound('click');
+    showToast(`El insumo "${supply.name}" se encuentra AGOTADO en inventario`, 'danger');
+    return;
+  }
+
+  if (wasteQty > currentStock) {
+    playSound('click');
+    showToast(`Stock insuficiente. Solo quedan ${currentStock} ${supply.unit || 'Unidades'} de "${supply.name}"`, 'warning');
+    return;
+  }
+
+  // Lógica de Descuento (Solo Restar de existencias en LocalStorage)
+  const prevStock = currentStock;
+  const newStock = Math.max(0, parseFloat((prevStock - wasteQty).toFixed(2)));
+  supply.stock = newStock;
+
+  // Registrar en bitácora de mermas y consumos de cocina
+  if (!Array.isArray(appState.wasteLogs)) {
+    appState.wasteLogs = [];
+  }
+
+  const reporterName = appState.currentUser ? appState.currentUser.name : 'Personal de Cocina';
+  const logEntry = {
+    id: 'WST-' + Date.now().toString().slice(-6),
+    supplyId: supply.id,
+    supplyName: supply.name,
+    category: supply.category,
+    qty: wasteQty,
+    unit: supply.unit || 'Unidades',
+    prevStock,
+    newStock,
+    reason,
+    notes,
+    reportedBy: reporterName,
+    timestamp: Date.now()
+  };
+  appState.wasteLogs.unshift(logEntry);
+
+  // Guardar en LocalStorage
+  saveToLocalStorage();
+
+  // Actualizar vistas del sistema en tiempo real
+  renderInventory();
+  renderPosCatalog();
+  renderDailyMenuLiveWidget();
+  renderNotifications();
+  renderDashboard();
+
+  closeModal('modalKitchenWaste');
+  playSound('click');
+
+  showToast(`¡Stock actualizado! Se descontaron ${wasteQty} ${supply.unit || 'Unidades'} de "${supply.name}" (${reason}).`, 'success');
+}
+window.submitKitchenWasteHandler = submitKitchenWasteHandler;
+
+// =============================================================================
 // 13. GESTIÓN Y RENDERIZADO DE PEDIDOS A DOMICILIO (DELIVERY - SECCIÓN 4)
 // =============================================================================
 
@@ -3503,34 +3660,229 @@ function populateDeliveryDishSelect() {
   const select = document.getElementById('delivDishSelect');
   if (!select) return;
 
-  select.innerHTML = MENU_CATALOG.map(d => `
-    <option value="${d.id}">${d.name} - $${d.price.toFixed(2)}</option>
-  `).join('');
+  const sellable = getSellableMenuProducts();
+  if (sellable.length === 0) {
+    select.innerHTML = '<option value="">(No hay productos configurados para venta en Menú)</option>';
+    return;
+  }
+
+  select.innerHTML = sellable.map(d => {
+    const stock = Number(d.stock) || 0;
+    const isAgotado = stock <= 0;
+    const price = Number(d.salePrice !== undefined && d.salePrice !== null ? d.salePrice : (d.price || 0)).toFixed(2);
+    return `
+      <option value="${d.id}" ${isAgotado ? 'disabled' : ''}>
+        ${d.name} - $${price} ${isAgotado ? '🔴 [AGOTADO]' : `[Stock: ${stock}]`}
+      </option>
+    `;
+  }).join('');
 }
+
+function renderDeliveryDesechablesSelector() {
+  const grid = document.getElementById('deliveryDesechablesGrid');
+  if (!grid) return;
+
+  const desechables = (appState.inventory || []).filter(item => item.category === 'Desechables');
+
+  if (desechables.length === 0) {
+    grid.innerHTML = `
+      <div style="grid-column: 1 / -1; padding: 1.25rem 1rem; text-align: center; color: var(--text-muted); font-size: 0.84rem; border: 1px dashed var(--border-color); border-radius: var(--radius-sm); background: rgba(0,0,0,0.15);">
+        <p style="margin-bottom: 0.25rem; font-weight: 600; color: var(--text-primary);">No hay insumos registrados en la categoría "Desechables"</p>
+        <small>Registra cajas térmicas, vasos, cubiertos o bolsas en el módulo de Inventario para descontarlos en cada entrega.</small>
+      </div>
+    `;
+    return;
+  }
+
+  // Preservar valores ingresados previamente si el cajero ya había seleccionado cantidades
+  const currentValues = {};
+  grid.querySelectorAll('.desechable-qty-input').forEach(inp => {
+    const sId = inp.getAttribute('data-supply-id');
+    if (sId) currentValues[sId] = parseInt(inp.value, 10) || 0;
+  });
+
+  grid.innerHTML = desechables.map(sup => {
+    const stock = Number(sup.stock) || 0;
+    const isAgotado = stock <= 0;
+    const savedQty = currentValues[sup.id] !== undefined ? currentValues[sup.id] : 0;
+    const initialQty = isAgotado ? 0 : Math.min(stock, savedQty);
+
+    let icon = '📦';
+    const lower = sup.name.toLowerCase();
+    if (lower.includes('cubierto') || lower.includes('tenedor') || lower.includes('cuchara')) icon = '🍴';
+    else if (lower.includes('vaso') || lower.includes('copa')) icon = '🥤';
+    else if (lower.includes('bolsa')) icon = '🛍️';
+    else if (lower.includes('servilleta')) icon = '🧻';
+    else if (lower.includes('caja') || lower.includes('envase') || lower.includes('almeja') || lower.includes('contenedor')) icon = '🥡';
+
+    return `
+      <div class="desechable-card ${isAgotado ? 'desechable-card-agotado' : ''}" data-supply-id="${sup.id}">
+        <div class="desechable-card-info">
+          <span class="desechable-icon">${icon}</span>
+          <div class="desechable-meta">
+            <span class="desechable-name" title="${escapeHtml(sup.name)}">${escapeHtml(sup.name)}</span>
+            <span class="desechable-stock ${isAgotado ? 'stock-empty' : ''}">
+              ${isAgotado ? '🔴 Agotado (0 disp.)' : `Stock: ${stock} ${escapeHtml(sup.unit || 'pzas')}`}
+            </span>
+          </div>
+        </div>
+        <div class="desechable-stepper">
+          <button type="button" class="btn-stepper" onclick="stepDesechableQty('${sup.id}', -1)" ${isAgotado ? 'disabled' : ''} aria-label="Restar">−</button>
+          <input 
+            type="number" 
+            class="desechable-qty-input" 
+            id="desechable_qty_${sup.id}" 
+            data-supply-id="${sup.id}" 
+            data-max="${stock}"
+            min="0" 
+            max="${stock}" 
+            value="${initialQty}" 
+            ${isAgotado ? 'disabled' : ''}
+            onchange="validateDesechableQty(this)"
+            aria-label="Cantidad de ${escapeHtml(sup.name)}"
+          >
+          <button type="button" class="btn-stepper" onclick="stepDesechableQty('${sup.id}', 1)" ${isAgotado ? 'disabled' : ''} aria-label="Sumar">+</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.stepDesechableQty = function (supplyId, delta) {
+  const input = document.getElementById(`desechable_qty_${supplyId}`);
+  if (!input || input.disabled) return;
+
+  const current = parseInt(input.value, 10) || 0;
+  const max = parseInt(input.getAttribute('data-max'), 10) || 9999;
+  const nextVal = Math.max(0, Math.min(max, current + delta));
+
+  if (current + delta > max) {
+    playSound('click');
+    showToast(`Stock máximo de empaques alcanzado (${max})`, 'warning');
+  }
+
+  input.value = nextVal;
+  playSound('click');
+};
+
+window.validateDesechableQty = function (input) {
+  const max = parseInt(input.getAttribute('data-max'), 10) || 9999;
+  let val = parseInt(input.value, 10) || 0;
+  if (val < 0) val = 0;
+  if (val > max) {
+    val = max;
+    showToast(`Stock máximo disponible en inventario: ${max}`, 'warning');
+  }
+  input.value = val;
+};
+
+window.autoSuggestDesechables = function () {
+  const totalDishes = (appState.newDeliveryTempItems || []).reduce((sum, item) => sum + item.qty, 0);
+  const desechables = (appState.inventory || []).filter(item => item.category === 'Desechables');
+
+  if (desechables.length === 0) {
+    showToast('No hay insumos en categoría "Desechables" en el inventario', 'warning');
+    return;
+  }
+
+  let totalSuggested = 0;
+
+  desechables.forEach(sup => {
+    const input = document.getElementById(`desechable_qty_${sup.id}`);
+    if (!input || input.disabled) return;
+
+    const stock = Number(sup.stock) || 0;
+    if (stock <= 0) {
+      input.value = 0;
+      return;
+    }
+
+    const lower = sup.name.toLowerCase();
+    let suggested = 0;
+
+    if (totalDishes === 0) {
+      suggested = 1;
+    } else if (lower.includes('caja') || lower.includes('envase') || lower.includes('empaque') || lower.includes('plato') || lower.includes('almeja') || lower.includes('contenedor')) {
+      suggested = totalDishes;
+    } else if (lower.includes('cubierto') || lower.includes('tenedor') || lower.includes('cuchara') || lower.includes('servilleta')) {
+      suggested = totalDishes;
+    } else if (lower.includes('vaso') || lower.includes('copa')) {
+      const drinksCount = (appState.newDeliveryTempItems || [])
+        .filter(item => {
+          const inv = appState.inventory.find(i => i.id === item.dishId || i.name === item.name);
+          return inv && inv.category === 'Bebidas';
+        })
+        .reduce((sum, i) => sum + i.qty, 0);
+      suggested = drinksCount > 0 ? drinksCount : 0;
+    } else if (lower.includes('bolsa')) {
+      suggested = Math.max(1, Math.ceil(totalDishes / 4));
+    } else {
+      suggested = 1;
+    }
+
+    const finalQty = Math.max(0, Math.min(stock, suggested));
+    input.value = finalQty;
+    totalSuggested += finalQty;
+  });
+
+  playSound('click');
+  showToast(`Sugerencia automática calculada: ${totalSuggested} empaque(s) para ${totalDishes} platillo(s)`, 'info');
+};
 
 function addDishToDeliveryHandler() {
   const select = document.getElementById('delivDishSelect');
   const qtyInput = document.getElementById('delivDishQty');
-  const dishId = select.value;
-  const qty = parseInt(qtyInput.value, 10) || 1;
+  const dishId = select ? select.value : '';
+  const qty = parseInt(qtyInput ? qtyInput.value : 1, 10) || 1;
 
-  const dish = MENU_CATALOG.find(d => d.id === dishId);
+  if (!dishId) {
+    showToast('Selecciona un platillo o bebida de la lista', 'warning');
+    return;
+  }
+
+  const sellable = getSellableMenuProducts();
+  const dish = sellable.find(d => d.id === dishId) || appState.inventory.find(i => i.id === dishId);
   if (!dish) return;
 
+  const currentStock = Number(dish.stock) || 0;
+  if (currentStock <= 0) {
+    playSound('click');
+    showToast(`El producto "${dish.name}" está AGOTADO en inventario`, 'danger');
+    return;
+  }
+
   const existing = appState.newDeliveryTempItems.find(i => i.dishId === dish.id);
+  const currentInCart = existing ? existing.qty : 0;
+
+  if (currentInCart + qty > currentStock) {
+    playSound('click');
+    showToast(`Stock insuficiente. Solo quedan ${currentStock} unidad(es) de "${dish.name}"`, 'warning');
+    return;
+  }
+
+  const price = Number(dish.salePrice !== undefined && dish.salePrice !== null ? dish.salePrice : (dish.price || 0));
+
   if (existing) {
     existing.qty += qty;
+    existing.price = price;
   } else {
     appState.newDeliveryTempItems.push({
       dishId: dish.id,
       name: dish.name,
-      price: dish.price,
+      price: price,
       qty
     });
   }
 
   updateDeliverySummaryDisplay();
   playSound('click');
+
+  // Sugerir automáticamente desechables si aún no se ha seleccionado ninguno
+  const anyDesechableSelected = Array.from(document.querySelectorAll('#deliveryDesechablesGrid .desechable-qty-input'))
+    .some(inp => (parseInt(inp.value, 10) || 0) > 0);
+  if (!anyDesechableSelected) {
+    autoSuggestDesechables();
+  }
 }
 
 function updateDeliverySummaryDisplay() {
@@ -3548,11 +3900,11 @@ function updateDeliverySummaryDisplay() {
     const sub = item.price * item.qty;
     total += sub;
     return `
-      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.825rem; margin-bottom: 4px;">
-        <span>${item.qty}x ${item.name}</span>
-        <div>
-          <strong style="margin-right: 8px;">$${sub.toFixed(2)}</strong>
-          <button type="button" onclick="removeTempDeliveryItem(${idx})" style="background: none; border: none; color: #f87171; cursor: pointer;">&times;</button>
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.825rem; margin-bottom: 4px; padding: 2px 4px; border-radius: 4px; background: rgba(255,255,255,0.03);">
+        <span><strong>${item.qty}x</strong> ${escapeHtml(item.name)}</span>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <strong style="color: var(--primary);">$${sub.toFixed(2)}</strong>
+          <button type="button" onclick="removeTempDeliveryItem(${idx})" style="background: none; border: none; color: #f87171; cursor: pointer; font-size: 1.1rem; line-height: 1;" title="Quitar platillo">&times;</button>
         </div>
       </div>
     `;
@@ -3564,6 +3916,7 @@ function updateDeliverySummaryDisplay() {
 window.removeTempDeliveryItem = function (index) {
   appState.newDeliveryTempItems.splice(index, 1);
   updateDeliverySummaryDisplay();
+  playSound('click');
 };
 
 function saveNewDeliveryHandler(e) {
@@ -3584,36 +3937,38 @@ function saveNewDeliveryHandler(e) {
   const total = appState.newDeliveryTempItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
   const delivId = 'DEL-' + Math.floor(200 + Math.random() * 800);
 
-  // Descontar inventario de ingredientes
+  // 1. DESCUENTO DE STOCK EN VIVO: Descontar los platillos y bebidas del inventario
+  let totalDishesDiscounted = 0;
   appState.newDeliveryTempItems.forEach(item => {
-    const dish = MENU_CATALOG.find(d => d.id === item.dishId);
-    if (dish && dish.ingredients) {
-      dish.ingredients.forEach(ing => {
-        const supply = appState.inventory.find(s => s.id === ing.supplyId);
-        if (supply) {
-          supply.stock = Math.max(0, parseFloat((supply.stock - ing.qty * item.qty).toFixed(2)));
-        }
-      });
+    const supply = (appState.inventory || []).find(s => s.id === item.dishId || s.name === item.name);
+    if (supply) {
+      const prevStock = Number(supply.stock) || 0;
+      supply.stock = Math.max(0, parseFloat((prevStock - item.qty).toFixed(2)));
+      totalDishesDiscounted += item.qty;
     }
   });
 
-  // Descuento automático de insumos de la categoría 'Desechables' (1 por plato o 1 por pedido)
-  const totalDishes = appState.newDeliveryTempItems.reduce((sum, item) => sum + item.qty, 0);
-  const desechables = (appState.inventory || []).filter(s => s.category === 'Desechables');
+  // 2. DESCUENTO DE DESECHABLES SELECCIONADOS POR EL CAJERO
+  const selectedDesechables = [];
   let totalDesechablesDiscounted = 0;
+  const desechableInputs = document.querySelectorAll('#deliveryDesechablesGrid .desechable-qty-input');
 
-  desechables.forEach(sup => {
-    const nameLower = sup.name.toLowerCase();
-    let qtyToDiscount = 1;
-    // Cajas, envases térmicos y recipientes: 1 por plato pedido
-    if (nameLower.includes('caja') || nameLower.includes('envase') || nameLower.includes('empaque') || nameLower.includes('plato')) {
-      qtyToDiscount = totalDishes;
-    } else {
-      // Bolsas kraft y empaque general: 1 por pedido a domicilio
-      qtyToDiscount = 1;
+  desechableInputs.forEach(input => {
+    const qty = parseInt(input.value, 10) || 0;
+    const supplyId = input.getAttribute('data-supply-id');
+    if (qty > 0 && supplyId) {
+      const supply = (appState.inventory || []).find(s => s.id === supplyId);
+      if (supply) {
+        const prevStock = Number(supply.stock) || 0;
+        supply.stock = Math.max(0, parseFloat((prevStock - qty).toFixed(2)));
+        totalDesechablesDiscounted += qty;
+        selectedDesechables.push({
+          supplyId: supply.id,
+          name: supply.name,
+          qty
+        });
+      }
     }
-    sup.stock = Math.max(0, parseFloat((sup.stock - qtyToDiscount).toFixed(2)));
-    totalDesechablesDiscounted += qtyToDiscount;
   });
 
   const newDelivery = {
@@ -3622,6 +3977,7 @@ function saveNewDeliveryHandler(e) {
     phone,
     address,
     items: [...appState.newDeliveryTempItems],
+    desechables: selectedDesechables,
     paymentMethod,
     cashChangeNote,
     notes,
@@ -3632,14 +3988,18 @@ function saveNewDeliveryHandler(e) {
 
   appState.deliveries.unshift(newDelivery);
 
-  // También agregarlo al comendero de cocina como ticket para llevar
+  // Comandero de cocina para preparar empaque
+  const desechablesSummaryNote = selectedDesechables.length > 0 
+    ? ' | Empaques: ' + selectedDesechables.map(d => `${d.qty}x ${d.name}`).join(', ')
+    : '';
+
   const kitchenTicket = {
     id: 'TC-D' + delivId.slice(-3),
     tableId: 'delivery',
     tableName: `🛵 Delivery #${delivId} (${client})`,
     status: 'Pendiente',
     items: newDelivery.items.map(i => ({ name: i.name, qty: i.qty, notes: 'Para llevar' })),
-    specialNotes: `Dirección: ${address}`,
+    specialNotes: `Dirección: ${address}${desechablesSummaryNote}`,
     createdAt: Date.now()
   };
   appState.kitchenTickets.unshift(kitchenTicket);
@@ -3653,11 +4013,13 @@ function saveNewDeliveryHandler(e) {
   renderAll();
 
   playSound('bell');
+  let successMsg = `¡Pedido #${delivId} registrado!`;
   if (totalDesechablesDiscounted > 0) {
-    showToast(`Pedido #${delivId} registrado (${totalDesechablesDiscounted} insumos desechables descontados)`, 'success');
+    successMsg += ` Se descontaron ${totalDishesDiscounted} platillo(s) y ${totalDesechablesDiscounted} desechable(s) del stock en vivo.`;
   } else {
-    showToast(`Pedido a domicilio #${delivId} registrado y enviado a cocina`, 'success');
+    successMsg += ` Se descontaron ${totalDishesDiscounted} platillo(s) del inventario en vivo.`;
   }
+  showToast(successMsg, 'success');
 }
 
 // =============================================================================
@@ -4442,13 +4804,55 @@ function setupTabs() {
 }
 
 function setupModals() {
-  // Modal Insumo
+  // Modal Insumo / Producto
   document.getElementById('btnOpenNewSupplyModal')?.addEventListener('click', () => {
-    document.getElementById('modalSupplyTitle').textContent = 'Registrar Nuevo Insumo';
+    document.getElementById('modalSupplyTitle').textContent = 'Registrar Nuevo Insumo / Producto';
     document.getElementById('formSupply').reset();
     document.getElementById('supplyId').value = '';
+    
+    // Resetear configuración de venta en menú
+    const isForSaleCheck = document.getElementById('supplyIsForSale');
+    const priceInput = document.getElementById('supplySalePrice');
+    const priceBadge = document.getElementById('supplySalePriceBadge');
+    const priceHelp = document.getElementById('supplySalePriceHelp');
+    const configBox = document.querySelector('.supply-pos-config-box');
+
+    if (isForSaleCheck) isForSaleCheck.checked = false;
+    if (priceInput) {
+      priceInput.value = '';
+      priceInput.disabled = true;
+    }
+    if (priceBadge) priceBadge.style.display = 'none';
+    if (priceHelp) priceHelp.textContent = 'Se habilitará cuando marques "Es producto para vender".';
+    if (configBox) configBox.classList.remove('active-sale');
+
     const modal = document.getElementById('modalSupply');
     if (modal.showModal) modal.showModal();
+  });
+
+  // Toggle reactivo: habilitar/deshabilitar precio de venta según el checkbox
+  document.getElementById('supplyIsForSale')?.addEventListener('change', (e) => {
+    const isChecked = e.target.checked;
+    const priceInput = document.getElementById('supplySalePrice');
+    const priceBadge = document.getElementById('supplySalePriceBadge');
+    const priceHelp = document.getElementById('supplySalePriceHelp');
+    const configBox = document.querySelector('.supply-pos-config-box');
+
+    if (priceInput) {
+      priceInput.disabled = !isChecked;
+      if (isChecked) {
+        priceInput.focus();
+      } else {
+        priceInput.value = '';
+      }
+    }
+    if (priceBadge) priceBadge.style.display = isChecked ? 'inline-block' : 'none';
+    if (priceHelp) {
+      priceHelp.textContent = isChecked 
+        ? 'Precio al que se venderá este producto en la carta del POS y delivery.' 
+        : 'Se habilitará cuando marques "Es producto para vender".';
+    }
+    if (configBox) configBox.classList.toggle('active-sale', isChecked);
   });
 
   document.getElementById('btnCloseSupplyModal')?.addEventListener('click', () => closeModal('modalSupply'));
@@ -4508,11 +4912,12 @@ function setupModals() {
   document.getElementById('btnCancelNewTable')?.addEventListener('click', () => closeModal('modalNewTable'));
   document.getElementById('formNewTable')?.addEventListener('submit', saveNewTableHandler);
 
-  // Modal Delivery
+  // Modal Delivery y Desechables
   document.getElementById('btnOpenNewDeliveryModal')?.addEventListener('click', () => {
     document.getElementById('formNewDelivery').reset();
     appState.newDeliveryTempItems = [];
     populateDeliveryDishSelect();
+    renderDeliveryDesechablesSelector();
     updateDeliverySummaryDisplay();
     const modal = document.getElementById('modalNewDelivery');
     if (modal.showModal) modal.showModal();
@@ -4520,7 +4925,25 @@ function setupModals() {
   document.getElementById('btnCloseDeliveryModal')?.addEventListener('click', () => closeModal('modalNewDelivery'));
   document.getElementById('btnCancelDeliveryModal')?.addEventListener('click', () => closeModal('modalNewDelivery'));
   document.getElementById('btnAddDishToDelivery')?.addEventListener('click', addDishToDeliveryHandler);
+  document.getElementById('btnAutoSuggestDesechables')?.addEventListener('click', () => autoSuggestDesechables());
   document.getElementById('formNewDelivery')?.addEventListener('submit', saveNewDeliveryHandler);
+
+  // Modal Control de Mermas y Consumo en Cocina (KDS)
+  document.getElementById('btnOpenKitchenWasteModal')?.addEventListener('click', openKitchenWasteModal);
+  document.getElementById('btnCloseKitchenWasteModal')?.addEventListener('click', () => closeModal('modalKitchenWaste'));
+  document.getElementById('btnCancelKitchenWasteModal')?.addEventListener('click', () => closeModal('modalKitchenWaste'));
+  document.getElementById('formKitchenWaste')?.addEventListener('submit', submitKitchenWasteHandler);
+
+  // Eventos reactivos dentro del modal de consumo/merma
+  document.getElementById('wasteSupplySelect')?.addEventListener('change', (e) => {
+    const supplyId = e.target.value;
+    const supply = (appState.inventory || []).find(i => i.id === supplyId);
+    updateWasteModalStockDisplay(supply);
+  });
+
+  document.getElementById('wasteQtyInput')?.addEventListener('input', () => {
+    updateWastePreviewCalculation();
+  });
 
   // Modal Recibo Pre-cuenta Mesa
   document.getElementById('btnCloseReceipt')?.addEventListener('click', () => closeModal('modalReceipt'));
@@ -4562,9 +4985,6 @@ function closeModal(modalId) {
 // =============================================================================
 
 function setupFiltersAndEvents() {
-  // Eventos de Menú del Día
-  setupDailyMenuEvents();
-
   // Autenticación por Roles y PIN
   document.getElementById('formLogin')?.addEventListener('submit', handleFormLogin);
   document.getElementById('btnLogout')?.addEventListener('click', logout);
@@ -4868,8 +5288,8 @@ function setupGlobalSearch() {
       i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q) || i.id.toLowerCase().includes(q)
     ).slice(0, 3);
 
-    // Filtrar en Platos del Menú (incluyendo Menú del Día)
-    const allDishes = [...(appState.dailyMenu || []), ...MENU_CATALOG];
+    // Filtrar en Platos del Menú (productos para vender en Inventario)
+    const allDishes = (appState.inventory || []).filter(i => i.isForSale || i.isForSale === 'true');
     const foundDishes = allDishes.filter(d =>
       d.name.toLowerCase().includes(q) || (d.category && d.category.toLowerCase().includes(q))
     ).slice(0, 3);
@@ -5354,7 +5774,6 @@ function startLiveTimers() {
 function renderAll() {
   renderCategorySelectors();
   renderInventory();
-  renderDailyMenuInventory();
   renderTables();
   renderDailyMenuLiveWidget();
   renderKitchenKDS();
