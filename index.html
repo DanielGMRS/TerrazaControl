@@ -2066,92 +2066,113 @@
             <span class="ticket-table-name" id="ticketTableRef">Mesa 1</span>
           </div>
 
-          <div class="ticket-items-list" id="ticketItemsContainer">
-            <!-- Lista de platillos seleccionados -->
-          </div>
-
-          <div class="ticket-empty-notice" id="ticketEmptyNotice">
-            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5">
-              <circle cx="9" cy="21" r="1"></circle>
-              <circle cx="20" cy="21" r="1"></circle>
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-            </svg>
-            <p>No hay platillos agregados a esta comanda.</p>
-            <small>Haz clic en los productos del menú para añadirlos.</small>
-          </div>
-
-          <div class="ticket-notes-box">
-            <label for="ticketSpecialNotes">Notas generales para cocina:</label>
-            <input type="text" id="ticketSpecialNotes" placeholder="Ej: Mesa con prisa, cliente alérgico al gluten...">
-          </div>
-
-          <!-- Selector de Método de Pago (Cálculo de IVA Dinámico) -->
-          <div class="ticket-payment-method-box">
-            <label for="ticketPaymentMethod">
-              <span>Método de Pago:</span>
-              <small id="paymentMethodHint" style="color: var(--text-muted); font-weight: normal;">(Sin IVA por defecto)</small>
-            </label>
-            <select id="ticketPaymentMethod" class="ticket-payment-select">
-              <option value="Efectivo" selected>💵 Efectivo (Sin IVA)</option>
-              <option value="Transferencia">📱 Transferencia (Sin IVA)</option>
-              <option value="Tarjeta">💳 Tarjeta (+16% IVA)</option>
-            </select>
-          </div>
-
-          <!-- Totales y Resumen Financiero -->
-          <div class="ticket-summary">
-            <div class="summary-line">
-              <span>Subtotal:</span>
-              <strong id="ticketSubtotal">$0.00</strong>
-            </div>
-            <div class="summary-line" id="ticketTaxRow">
-              <span id="ticketTaxLabel">IVA (16% con Tarjeta):</span>
-              <span id="ticketTax">$0.00</span>
-            </div>
-            <div class="summary-line total-line">
-              <span>Total a Pagar:</span>
-              <strong id="ticketTotal">$0.00</strong>
+          <!-- Contenedor de productos específico (.comanda-items-list): Inyección exclusiva aquí vía innerHTML -->
+          <div class="comanda-items-list comanda-items-scroll pos-ticket-products-area ticket-items-list" id="ticketItemsContainer">
+            <div class="ticket-empty-notice" id="ticketEmptyNotice">
+              <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+              </svg>
+              <p>No hay platillos agregados a esta comanda.</p>
+              <small>Haz clic en los productos del menú para añadirlos.</small>
             </div>
           </div>
 
-          <!-- Acciones de Comanda -->
-          <div class="ticket-actions">
-            <div class="ticket-primary-actions">
-              <button class="btn-success" id="btnSendToKitchen">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
-                </svg>
-                <span>Enviar a Cocina</span>
-              </button>
-
-              <button class="btn-primary" id="btnOpenQrPaymentModal" title="Mostrar código QR para transferencia">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="3" width="7" height="7"></rect>
-                  <rect x="14" y="3" width="7" height="7"></rect>
-                  <rect x="14" y="14" width="7" height="7"></rect>
-                  <rect x="3" y="14" width="7" height="7"></rect>
-                </svg>
-                <span>Pago QR / Transferencia</span>
-              </button>
+          <!-- Contenedor 2: comanda-checkout-fijo (Método de pago, Efectivo, Totales y Botones) -->
+          <div class="comanda-checkout-fijo pos-ticket-bottom-payment">
+            <!-- Selector de Método de Pago (Cálculo de IVA Dinámico) -->
+            <div class="ticket-payment-method-box">
+              <label for="ticketPaymentMethod">
+                <span>Método de Pago:</span>
+                <small id="paymentMethodHint" style="color: var(--text-muted); font-weight: normal;">(Sin IVA por defecto)</small>
+              </label>
+              <select id="ticketPaymentMethod" class="ticket-payment-select">
+                <option value="Efectivo" selected>💵 Efectivo (Sin IVA)</option>
+                <option value="Transferencia">📱 Transferencia (Sin IVA)</option>
+                <option value="Tarjeta">💳 Tarjeta (+16% IVA)</option>
+              </select>
             </div>
 
-            <div class="ticket-secondary-actions">
-              <button class="btn-secondary" id="btnAskBill" title="Solicitar la cuenta e imprimir comprobante">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                  <polyline points="14 2 14 8 20 8"></polyline>
-                  <line x1="16" y1="13" x2="8" y2="13"></line>
-                  <line x1="16" y1="17" x2="8" y2="17"></line>
-                </svg>
-                <span>Pedir Cuenta</span>
-              </button>
+            <!-- Calculadora Automática de Cambio para Pagos en Efectivo -->
+            <div class="ticket-cash-container" id="ticketCashContainer" style="display: none;">
+              <div class="ticket-cash-field">
+                <label for="ticketCashReceived">
+                  <span>Efectivo Recibido</span>
+                </label>
+                <div class="ticket-cash-input-wrap">
+                  <span class="ticket-cash-prefix">$</span>
+                  <input 
+                    type="number" 
+                    id="ticketCashReceived" 
+                    class="ticket-cash-input" 
+                    placeholder="0.00" 
+                    min="0" 
+                    step="any"
+                    aria-label="Efectivo Recibido"
+                  >
+                </div>
+              </div>
+              <div class="ticket-cash-change" id="ticketCashChange">
+                Cambio a devolver: $0.00
+              </div>
+            </div>
 
-              <button class="btn-danger-outline" id="btnCloseAndPayTable" title="Cobrar el pedido y dejar la mesa libre">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-                <span>Cerrar Mesa (Cobrar)</span>
-              </button>
+            <!-- Totales y Resumen Financiero -->
+            <div class="ticket-summary">
+              <div class="summary-line">
+                <span>Subtotal:</span>
+                <strong id="ticketSubtotal">$0.00</strong>
+              </div>
+              <div class="summary-line" id="ticketTaxRow">
+                <span id="ticketTaxLabel">IVA (16% con Tarjeta):</span>
+                <span id="ticketTax">$0.00</span>
+              </div>
+              <div class="summary-line total-line">
+                <span>Total a Pagar:</span>
+                <strong id="ticketTotal">$0.00</strong>
+              </div>
+            </div>
+
+            <!-- Acciones de Comanda -->
+            <div class="ticket-actions">
+              <div class="ticket-primary-actions">
+                <button class="btn-success" id="btnSendToKitchen">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+                  </svg>
+                  <span>Enviar a Cocina</span>
+                </button>
+
+                <button class="btn-primary" id="btnOpenQrPaymentModal" title="Mostrar código QR para transferencia">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                  </svg>
+                  <span>Pago QR / Transferencia</span>
+                </button>
+              </div>
+
+              <div class="ticket-secondary-actions">
+                <button class="btn-secondary" id="btnAskBill" title="Solicitar la cuenta e imprimir comprobante">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                  </svg>
+                  <span>Pedir Cuenta</span>
+                </button>
+
+                <button class="btn-danger-outline" id="btnCloseAndPayTable" title="Cobrar el pedido y dejar la mesa libre">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span>Cerrar Mesa (Cobrar)</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -2267,14 +2288,58 @@
       </div>
 
       <form id="formNewDelivery" class="modal-form">
-        <div class="form-row">
-          <div class="form-field flex-2">
+        <!-- Sección de Datos del Cliente con CRM y Autocompletado Mágico -->
+        <div class="form-row crm-form-row">
+          <div class="form-field flex-1 crm-phone-field-wrapper" style="position: relative;">
+            <div class="crm-label-bar">
+              <label for="delivPhone">Teléfono de Contacto *</label>
+              <span id="delivPhoneMatchBadge" class="crm-match-badge" style="display: none;" title="Cliente recurrente encontrado en el sistema">
+                ✨ Cliente Frecuente
+              </span>
+            </div>
+            <div class="crm-input-action-group">
+              <input type="tel" id="delivPhone" required placeholder="Ej: 55-4123-9876" autocomplete="off">
+              <button type="button" class="btn-crm-saved-search" id="btnBuscarClientesDomicilio" title="Directorio de clientes guardados (CRM)">
+                <span class="crm-btn-icon">🔍</span>
+                <span class="crm-btn-text">Clientes Guardados</span>
+                <span class="crm-count-pill" id="crmClientsCountBadge" style="display: none;">0</span>
+              </button>
+            </div>
+
+            <!-- Desplegable Visual de Perfiles Registrados (CRM) -->
+            <div id="dropdownClientesDomicilio" class="crm-dropdown-menu" style="display: none;">
+              <div class="crm-dropdown-header">
+                <div class="crm-header-title-wrap">
+                  <span class="crm-header-icon">👥</span>
+                  <div>
+                    <h4 class="crm-header-title">Directorio de Clientes</h4>
+                    <span class="crm-header-subtitle" id="crmDropdownSubtitle">0 perfiles guardados</span>
+                  </div>
+                </div>
+                <button type="button" class="crm-close-button" id="btnCloseCrmDropdown" aria-label="Cerrar directorio">&times;</button>
+              </div>
+
+              <!-- Buscador de perfiles dentro del directorio -->
+              <div class="crm-dropdown-search-box">
+                <span class="crm-search-svg-icon">🔍</span>
+                <input type="text" id="crmSearchInput" placeholder="Buscar por teléfono, nombre o dirección..." autocomplete="off">
+                <button type="button" id="crmClearSearchBtn" class="crm-search-clear-btn" style="display: none;" title="Limpiar búsqueda">&times;</button>
+              </div>
+
+              <!-- Lista con scroll de clientes guardados -->
+              <div class="crm-dropdown-items-list" id="crmDropdownList">
+                <!-- Se llena dinámicamente con JS -->
+              </div>
+
+              <div class="crm-dropdown-footer">
+                <small class="crm-footer-hint">💡 Los datos se guardan y actualizan automáticamente al despachar.</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-field flex-1">
             <label for="delivClient">Nombre del Cliente *</label>
             <input type="text" id="delivClient" required placeholder="Ej: Andrea Morales">
-          </div>
-          <div class="form-field flex-1">
-            <label for="delivPhone">Teléfono de Contacto *</label>
-            <input type="tel" id="delivPhone" required placeholder="Ej: 55-4123-9876">
           </div>
         </div>
 

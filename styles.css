@@ -6,6 +6,7 @@
 :root {
   /* Paleta Principal - Tema Claro */
   --bg-app: #f8fafc;
+  --bg-color: #f8fafc;
   --bg-dark: #f8fafc;
   /* Retrocompatibilidad */
   --bg-surface: #ffffff;
@@ -3807,28 +3808,55 @@ body.dark-theme .category-manage-item:hover {
 /* ==========================================================================
    POS MODAL: TOMA DE PEDIDOS DE MESA
    ========================================================================== */
+/* Límites del Modal Principal de Pedidos */
+#modalTableOrder {
+  max-height: 90vh;
+  overflow: hidden;
+}
+
+#modalTableOrder .modal-card {
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+#modalTableOrder .modal-header {
+  flex-shrink: 0;
+}
+
+/* Contenedor Principal del Modal (Cuerpo): Altura fija de 70vh, gap: 20px */
 .pos-container {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  min-height: 520px;
-  max-height: 80vh;
+  height: 70vh;
+  display: flex;
+  gap: 20px;
+  overflow: hidden;
 }
 
 @media (max-width: 860px) {
   .pos-container {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+    height: auto;
     max-height: 85vh;
     overflow-y: auto;
   }
 }
 
+/* Proporciones (60/40) - Columna Izquierda ('Carta'): flex: 6, scroll aislado */
 .pos-catalog-panel {
-  padding: 1.25rem;
+  flex: 6;
+  overflow-y: auto;
+  padding-right: 10px;
+  min-width: 0;
+  height: 100%;
   border-right: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  overflow-y: auto;
+  padding: 1.25rem 10px 1.25rem 1.25rem;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.4) transparent;
 }
 
 .catalog-header h4 {
@@ -3872,8 +3900,6 @@ body.dark-theme .category-manage-item:hover {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 0.85rem;
-  overflow-y: auto;
-  padding-right: 0.25rem;
 }
 
 .catalog-item-card {
@@ -3946,16 +3972,112 @@ body.dark-theme .category-manage-item:hover {
   font-weight: 700;
 }
 
-/* Panel Derecho: Ticket de Mesa */
+/* Proporciones (60/40) - Columna Derecha ('Comanda Actual'): flex: 4 */
 .pos-ticket-panel {
-  padding: 1.25rem;
+  --bg-color: #f8fafc;
+  flex: 4;
   display: flex;
   flex-direction: column;
-  background: #f8fafc;
+  height: 100%;
+  overflow: hidden;
+  min-width: 0;
+  padding: 1.25rem;
+  background: var(--bg-color);
   border-left: 1px solid var(--border-color);
+  box-sizing: border-box;
+}
+
+/* Contenedor de productos (.comanda-items-list): flex: 1 1 auto; min-height: 150px; overflow-y: auto; padding-right: 5px; */
+.comanda-items-list,
+.comanda-items-scroll,
+.pos-ticket-products-area {
+  flex: 1 1 auto;
+  min-height: 150px;
+  overflow-y: auto;
+  padding-right: 5px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.4) transparent;
+}
+
+/* Contenedor de cobro (el panel inferior con los totales): flex: 0 0 auto; border-top: 1px solid #333; padding-top: 15px; margin-top: auto; */
+.comanda-checkout-fijo,
+.pos-ticket-bottom-payment {
+  flex: 0 0 auto;
+  border-top: 1px solid #333;
+  padding-top: 15px;
+  margin-top: auto;
+  background: var(--bg-color);
+  z-index: 10;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Botón rápido para eliminar un ítem de la comanda */
+.btn-remove-item {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm, 6px);
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-left: 4px;
+}
+
+.btn-remove-item:hover {
+  background: #ef4444;
+  color: #ffffff;
+  border-color: #ef4444;
+  transform: scale(1.05);
+}
+
+/* Barras de desplazamiento delgadas y modernas para el modal de pedidos */
+.pos-catalog-panel::-webkit-scrollbar,
+.pos-ticket-panel::-webkit-scrollbar,
+.pos-ticket-products-area::-webkit-scrollbar,
+.comanda-items-scroll::-webkit-scrollbar,
+.catalog-items-grid::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.pos-catalog-panel::-webkit-scrollbar-track,
+.pos-ticket-panel::-webkit-scrollbar-track,
+.pos-ticket-products-area::-webkit-scrollbar-track,
+.comanda-items-scroll::-webkit-scrollbar-track,
+.catalog-items-grid::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pos-catalog-panel::-webkit-scrollbar-thumb,
+.pos-ticket-panel::-webkit-scrollbar-thumb,
+.pos-ticket-products-area::-webkit-scrollbar-thumb,
+.comanda-items-scroll::-webkit-scrollbar-thumb,
+.catalog-items-grid::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.4);
+  border-radius: 9999px;
+  transition: background 0.2s ease;
+}
+
+.pos-catalog-panel::-webkit-scrollbar-thumb:hover,
+.pos-ticket-panel::-webkit-scrollbar-thumb:hover,
+.pos-ticket-products-area::-webkit-scrollbar-thumb:hover,
+.comanda-items-scroll::-webkit-scrollbar-thumb:hover,
+.catalog-items-grid::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.7);
 }
 
 .ticket-header {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3970,13 +4092,9 @@ body.dark-theme .category-manage-item:hover {
 }
 
 .ticket-items-list {
-  flex: 1;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  max-height: 230px;
-  padding-right: 0.25rem;
 }
 
 .pos-ticket-item {
@@ -4566,6 +4684,94 @@ body.dark-theme .category-manage-item:hover {
 .ticket-payment-select:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 2px var(--primary-glow);
+}
+
+/* ==========================================================================
+   CALCULADORA DE CAMBIO PARA PAGOS EN EFECTIVO (POS)
+   ========================================================================== */
+.ticket-cash-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.6rem;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.ticket-cash-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ticket-cash-field label {
+  font-size: 0.775rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ticket-cash-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ticket-cash-prefix {
+  position: absolute;
+  left: 0.75rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.ticket-cash-input {
+  width: 100%;
+  padding: 0.5rem 0.75rem 0.5rem 1.65rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  outline: none;
+  transition: var(--transition);
+}
+
+.ticket-cash-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-glow);
+}
+
+/* Texto destacado para Cambio a Devolver */
+.ticket-cash-change {
+  font-family: var(--font-mono);
+  font-size: 0.925rem;
+  font-weight: 800;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-sm);
+  text-align: center;
+  background: #ecfdf5;
+  color: #059669;
+  border: 1px solid #a7f3d0;
+  letter-spacing: 0.01em;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Estado cuando el efectivo es menor al total a pagar */
+.ticket-cash-change.change-danger {
+  background: #fef2f2 !important;
+  color: #dc2626 !important;
+  border-color: #fecaca !important;
 }
 
 .ticket-primary-actions {
@@ -6729,7 +6935,25 @@ body.dark-theme .pos-item-price {
 }
 
 body.dark-theme .pos-ticket-panel {
+  --bg-color: #111827 !important;
   background: #111827 !important;
+}
+
+body.dark-theme .comanda-checkout-fijo,
+body.dark-theme .pos-ticket-bottom-payment {
+  background: var(--bg-color, #111827) !important;
+  border-top: 1px solid #333 !important;
+}
+
+body.dark-theme .btn-remove-item {
+  background: rgba(239, 68, 68, 0.15) !important;
+  border-color: rgba(239, 68, 68, 0.35) !important;
+  color: #f87171 !important;
+}
+
+body.dark-theme .btn-remove-item:hover {
+  background: #ef4444 !important;
+  color: #ffffff !important;
 }
 
 body.dark-theme .ticket-header h4 {
@@ -6788,6 +7012,57 @@ body.dark-theme .ticket-payment-select {
   background: #111827 !important;
   border: 1px solid #334155 !important;
   color: #f8fafc !important;
+}
+
+body.dark-theme .pos-catalog-panel,
+body.dark-theme .pos-ticket-products-area,
+body.dark-theme .comanda-items-scroll {
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+body.dark-theme .pos-catalog-panel::-webkit-scrollbar-thumb,
+body.dark-theme .pos-ticket-products-area::-webkit-scrollbar-thumb,
+body.dark-theme .comanda-items-scroll::-webkit-scrollbar-thumb,
+body.dark-theme .catalog-items-grid::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2) !important;
+}
+
+body.dark-theme .pos-catalog-panel::-webkit-scrollbar-thumb:hover,
+body.dark-theme .pos-ticket-products-area::-webkit-scrollbar-thumb:hover,
+body.dark-theme .comanda-items-scroll::-webkit-scrollbar-thumb:hover,
+body.dark-theme .catalog-items-grid::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.4) !important;
+}
+
+body.dark-theme .ticket-cash-container {
+  background: #0b0f19 !important;
+  border-color: #1e293b !important;
+}
+
+body.dark-theme .ticket-cash-field label {
+  color: #cbd5e1 !important;
+}
+
+body.dark-theme .ticket-cash-input {
+  background: #111827 !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+body.dark-theme .ticket-cash-input:focus {
+  border-color: var(--primary) !important;
+}
+
+body.dark-theme .ticket-cash-change {
+  background: rgba(16, 185, 129, 0.12) !important;
+  color: #34d399 !important;
+  border-color: rgba(16, 185, 129, 0.28) !important;
+}
+
+body.dark-theme .ticket-cash-change.change-danger {
+  background: rgba(239, 68, 68, 0.15) !important;
+  color: #f87171 !important;
+  border-color: rgba(239, 68, 68, 0.35) !important;
 }
 
 body.dark-theme .ticket-summary {
@@ -8713,6 +8988,7 @@ body.dark-theme .badge-daily-agotado {
   .modal-form select,
   .modal-form textarea,
   .ticket-payment-select,
+  .ticket-cash-input,
   .ticket-notes-box input {
     min-height: 44px !important;
     font-size: 0.925rem !important;
@@ -8772,8 +9048,13 @@ body.dark-theme .badge-daily-agotado {
     flex: 1 !important;
   }
 
+  .pos-ticket-products-area {
+    max-height: 260px !important;
+    margin-bottom: 12px !important;
+  }
+
   .ticket-items-list {
-    max-height: 190px !important;
+    max-height: none !important;
   }
 
   .ticket-qty-controls .btn-qty {
@@ -9587,4 +9868,507 @@ body.dark-theme .input-unit-tag {
 body.dark-theme .waste-preview-box {
   background: rgba(234, 88, 12, 0.12);
   border-color: rgba(234, 88, 12, 0.45);
+}
+
+/* ==========================================================================
+   DIRECTORIO AUTOMÁTICO DE CLIENTES (CRM) - MÓDULO DE DOMICILIOS
+   ========================================================================== */
+
+#modalNewDelivery .modal-card {
+  overflow: visible !important;
+}
+
+.crm-form-row {
+  position: relative;
+  align-items: flex-start;
+}
+
+.crm-phone-field-wrapper {
+  position: relative;
+}
+
+.crm-label-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.35rem;
+}
+
+.crm-label-bar label {
+  margin-bottom: 0;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.crm-match-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  box-shadow: 0 1px 3px rgba(16, 185, 129, 0.15);
+  animation: crmPulseGlow 2s infinite ease-in-out;
+  user-select: none;
+}
+
+.crm-input-action-group {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+  position: relative;
+}
+
+.crm-input-action-group input {
+  flex: 1;
+  min-width: 0;
+}
+
+.btn-crm-saved-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.85rem;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(59, 130, 246, 0.15));
+  border: 1px solid rgba(14, 165, 233, 0.35);
+  border-radius: var(--radius-md, 8px);
+  color: #0284c7;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-family: var(--font-main, sans-serif);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.btn-crm-saved-search:hover {
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  color: #ffffff;
+  border-color: #0ea5e9;
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+  transform: translateY(-1px);
+}
+
+.btn-crm-saved-search:active {
+  transform: translateY(0);
+}
+
+.crm-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.35rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: #0ea5e9;
+  color: #ffffff;
+  line-height: 1;
+  transition: all 0.2s ease;
+}
+
+.btn-crm-saved-search:hover .crm-count-pill {
+  background: #ffffff;
+  color: #0284c7;
+}
+
+/* Desplegable Flotante del CRM */
+.crm-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: 330px;
+  max-width: 460px;
+  background: #ffffff;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: 0 16px 36px -4px rgba(15, 23, 42, 0.2), 0 6px 12px -2px rgba(15, 23, 42, 0.08);
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: crmFadeSlideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.crm-dropdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0.95rem;
+  background: #f8fafc;
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
+}
+
+.crm-header-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.crm-header-icon {
+  font-size: 1.25rem;
+}
+
+.crm-header-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.crm-header-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.crm-close-button {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  padding: 0.2rem 0.4rem;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+}
+
+.crm-close-button:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--text-primary);
+}
+
+/* Buscador dentro del desplegable */
+.crm-dropdown-search-box {
+  padding: 0.6rem 0.85rem;
+  background: #f8fafc;
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.crm-search-svg-icon {
+  position: absolute;
+  left: 1.35rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.crm-dropdown-search-box input {
+  width: 100%;
+  padding: 0.45rem 1.8rem 0.45rem 2rem;
+  font-size: 0.84rem;
+  border-radius: var(--radius-md, 6px);
+  border: 1px solid var(--border-color, #cbd5e1);
+  background: #ffffff;
+  color: var(--text-primary);
+  outline: none;
+  box-sizing: border-box;
+}
+
+.crm-dropdown-search-box input:focus {
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.2);
+}
+
+.crm-search-clear-btn {
+  position: absolute;
+  right: 1.2rem;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0.2rem;
+}
+
+.crm-search-clear-btn:hover {
+  color: var(--text-primary);
+}
+
+/* Lista de clientes */
+.crm-dropdown-items-list {
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  background: #ffffff;
+}
+
+.crm-client-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-md, 8px);
+  border: 1px solid transparent;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  user-select: none;
+}
+
+.crm-client-card:hover {
+  background: rgba(14, 165, 233, 0.08);
+  border-color: rgba(14, 165, 233, 0.25);
+  transform: translateX(2px);
+}
+
+.crm-client-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.crm-client-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.crm-client-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.crm-client-phone {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #0284c7;
+  background: rgba(14, 165, 233, 0.1);
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+}
+
+.crm-client-address {
+  font-size: 0.79rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.crm-btn-delete-client {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.35rem 0.45rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  line-height: 1;
+  opacity: 0.55;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.crm-btn-delete-client:hover {
+  color: #ef4444;
+  background: #fef2f2;
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.crm-dropdown-footer {
+  padding: 0.5rem 0.85rem;
+  background: #f8fafc;
+  border-top: 1px solid var(--border-color, #e2e8f0);
+}
+
+.crm-footer-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  display: block;
+}
+
+/* Estado vacío en CRM */
+.crm-empty-state {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.crm-empty-icon {
+  font-size: 2rem;
+  margin-bottom: 0.4rem;
+}
+
+.crm-empty-title {
+  margin: 0 0 0.25rem 0;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.crm-empty-desc {
+  font-size: 0.76rem;
+  line-height: 1.35;
+  display: block;
+  max-width: 260px;
+  margin: 0 auto;
+}
+
+/* Animación de destello al autocompletar */
+.crm-field-highlight {
+  animation: crmFieldGlow 1.4s ease-out;
+}
+
+@keyframes crmFieldGlow {
+  0% {
+    border-color: #10b981 !important;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.3) !important;
+    background-color: rgba(16, 185, 129, 0.08) !important;
+  }
+  100% {
+    border-color: inherit;
+    box-shadow: none;
+    background-color: inherit;
+  }
+}
+
+@keyframes crmPulseGlow {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 1px 3px rgba(16, 185, 129, 0.15);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.03);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+  }
+}
+
+@keyframes crmFadeSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* MODO OSCURO (DARK THEME) PARA CRM */
+body.dark-theme .crm-dropdown-menu {
+  background: #1e293b;
+  border-color: #334155;
+  box-shadow: 0 20px 40px -4px rgba(0, 0, 0, 0.65), 0 8px 16px -2px rgba(0, 0, 0, 0.4);
+}
+
+body.dark-theme .crm-dropdown-header,
+body.dark-theme .crm-dropdown-search-box,
+body.dark-theme .crm-dropdown-footer {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+body.dark-theme .crm-dropdown-search-box input {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+body.dark-theme .crm-dropdown-search-box input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+}
+
+body.dark-theme .crm-dropdown-items-list {
+  background: #1e293b;
+}
+
+body.dark-theme .crm-client-card {
+  background: #1e293b;
+}
+
+body.dark-theme .crm-client-card:hover {
+  background: rgba(14, 165, 233, 0.15);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+body.dark-theme .crm-client-name {
+  color: #f8fafc;
+}
+
+body.dark-theme .crm-client-phone {
+  background: rgba(14, 165, 233, 0.2);
+  color: #38bdf8;
+}
+
+body.dark-theme .crm-client-address {
+  color: #94a3b8;
+}
+
+body.dark-theme .crm-btn-delete-client:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+body.dark-theme .crm-empty-title {
+  color: #f8fafc;
+}
+
+body.dark-theme .crm-close-button:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+}
+
+body.dark-theme .btn-crm-saved-search {
+  background: rgba(14, 165, 233, 0.18);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #38bdf8;
+}
+
+body.dark-theme .btn-crm-saved-search:hover {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+  border-color: #38bdf8;
+}
+
+body.dark-theme .crm-match-badge {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+/* Responsivo en móviles */
+@media (max-width: 640px) {
+  .crm-input-action-group {
+    flex-direction: column;
+  }
+  .btn-crm-saved-search {
+    width: 100%;
+    justify-content: center;
+  }
+  .crm-dropdown-menu {
+    min-width: 100%;
+    max-width: 100%;
+  }
 }

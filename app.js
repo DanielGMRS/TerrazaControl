@@ -1986,11 +1986,15 @@ function openTableOrderModal(tableId) {
 
   document.getElementById('orderModalTableTitle').textContent = `${table.name} (${table.zone})`;
   document.getElementById('ticketTableRef').textContent = table.name;
-  document.getElementById('ticketSpecialNotes').value = table.specialNotes || '';
 
   const paymentSelect = document.getElementById('ticketPaymentMethod');
   if (paymentSelect) {
     paymentSelect.value = table.paymentMethod || 'Efectivo';
+  }
+
+  const cashInput = document.getElementById('ticketCashReceived');
+  if (cashInput) {
+    cashInput.value = '';
   }
 
   const badge = document.getElementById('orderModalStatusBadge');
@@ -2168,46 +2172,60 @@ function renderPosTicket() {
   const table = appState.tables.find(t => t.id === appState.currentTableIdForOrder);
   if (!table) return;
 
-  const container = document.getElementById('ticketItemsContainer');
-  const emptyNotice = document.getElementById('ticketEmptyNotice');
-
-  if (table.currentOrder.length === 0) {
-    container.innerHTML = '';
-    emptyNotice.style.display = 'flex';
-  } else {
-    emptyNotice.style.display = 'none';
-    container.innerHTML = '';
-
-    table.currentOrder.forEach((item, index) => {
-      const itemRow = document.createElement('div');
-      itemRow.className = 'pos-ticket-item';
-      const isPendingKitchen = item.status === 'Pendiente de preparación';
-
-      itemRow.innerHTML = `
-        <div class="ticket-item-left">
-          <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
-            <span class="ticket-item-title">${item.name}</span>
-            <span class="badge-status ${isPendingKitchen ? 'status-warning' : 'status-optimal'}" style="font-size: 0.68rem; padding: 1px 6px;">
-              ${isPendingKitchen ? '🟡 Pendiente de preparación' : '🟢 Por enviar'}
-            </span>
-          </div>
-          <span class="ticket-item-sub">$${(item.price * item.qty).toFixed(2)} ($${item.price.toFixed(2)} c/u)</span>
-          <input 
-            type="text" 
-            placeholder="Nota cocina (ej. sin cebolla)" 
-            value="${item.notes || ''}" 
-            onchange="updateItemNotes(${index}, this.value)"
-            style="background: transparent; border: none; border-bottom: 1px dashed rgba(255,255,255,0.2); color: #fbbf24; font-size: 0.75rem; padding: 2px 0; outline: none; margin-top: 2px;"
-          >
-        </div>
-        <div class="ticket-qty-controls">
-          <button class="btn-qty" onclick="changeOrderQty(${index}, -1)">-</button>
-          <span class="qty-val">${item.qty}</span>
-          <button class="btn-qty" onclick="changeOrderQty(${index}, 1)">+</button>
+  // Inyección segura y exclusiva dentro de .comanda-items-list mediante innerHTML sin tocar el contenedor inferior
+  const itemsContainer = document.querySelector('.comanda-items-list') || document.getElementById('ticketItemsContainer');
+  if (itemsContainer) {
+    if (table.currentOrder.length === 0) {
+      itemsContainer.innerHTML = `
+        <div class="ticket-empty-notice" id="ticketEmptyNotice" style="display: flex;">
+          <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <p>No hay platillos agregados a esta comanda.</p>
+          <small>Haz clic en los productos del menú para añadirlos.</small>
         </div>
       `;
-      container.appendChild(itemRow);
-    });
+    } else {
+      let itemsHtml = '';
+      table.currentOrder.forEach((item, index) => {
+        const isPendingKitchen = item.status === 'Pendiente de preparación';
+        itemsHtml += `
+          <div class="pos-ticket-item">
+            <div class="ticket-item-left">
+              <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
+                <span class="ticket-item-title">${escapeHtml(item.name)}</span>
+                <span class="badge-status ${isPendingKitchen ? 'status-warning' : 'status-optimal'}" style="font-size: 0.68rem; padding: 1px 6px;">
+                  ${isPendingKitchen ? '🟡 Pendiente' : '🟢 Por enviar'}
+                </span>
+              </div>
+              <span class="ticket-item-sub">$${(item.price * item.qty).toFixed(2)} ($${item.price.toFixed(2)} c/u)</span>
+              <input 
+                type="text" 
+                placeholder="Nota cocina (ej. sin cebolla)" 
+                value="${escapeHtml(item.notes || '')}" 
+                onchange="updateItemNotes(${index}, this.value)"
+                class="ticket-item-note-input"
+                style="background: transparent; border: none; border-bottom: 1px dashed rgba(255,255,255,0.2); color: #fbbf24; font-size: 0.75rem; padding: 2px 0; outline: none; margin-top: 2px; width: 100%;"
+              >
+            </div>
+            <div class="ticket-qty-controls">
+              <button type="button" class="btn-qty" onclick="changeOrderQty(${index}, -1)" title="Disminuir">-</button>
+              <span class="qty-val">${item.qty}</span>
+              <button type="button" class="btn-qty" onclick="changeOrderQty(${index}, 1)" title="Aumentar">+</button>
+              <button type="button" class="btn-qty btn-remove-item" onclick="removeOrderItem(${index})" title="Eliminar platillo" aria-label="Eliminar platillo">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      itemsContainer.innerHTML = itemsHtml;
+    }
   }
 
   // Selección de Método de Pago dinámico
@@ -2246,7 +2264,73 @@ function renderPosTicket() {
 
   const totalEl = document.getElementById('ticketTotal');
   if (totalEl) totalEl.textContent = `$${total.toFixed(2)}`;
+
+  // Control de visibilidad de la Calculadora de Efectivo
+  const isCash = paymentMethod === 'Efectivo';
+  const cashContainer = document.getElementById('ticketCashContainer');
+  if (cashContainer) {
+    cashContainer.style.display = isCash ? 'flex' : 'none';
+  }
+  if (isCash) {
+    updateTicketCashChange();
+  }
 }
+
+// =============================================================================
+// CALCULADORA AUTOMÁTICA DE CAMBIO EN EFECTIVO (POS)
+// =============================================================================
+function updateTicketCashChange() {
+  const cashInput = document.getElementById('ticketCashReceived');
+  const changeDisplay = document.getElementById('ticketCashChange');
+  if (!cashInput || !changeDisplay) return;
+
+  const table = appState.tables.find(t => t.id === appState.currentTableIdForOrder);
+  let total = 0;
+  if (table && typeof table.total === 'number') {
+    total = table.total;
+  } else {
+    const totalEl = document.getElementById('ticketTotal');
+    if (totalEl) {
+      const parsed = parseFloat(totalEl.textContent.replace(/[^0-9.-]+/g, ''));
+      total = isNaN(parsed) ? 0 : parsed;
+    }
+  }
+
+  const isDark = document.body.classList.contains('dark-theme');
+  const normalColor = isDark ? '#34d399' : '#059669';
+  const dangerColor = isDark ? '#f87171' : '#ef4444';
+
+  const rawVal = cashInput.value.trim();
+  if (rawVal === '') {
+    changeDisplay.textContent = 'Cambio a devolver: $0.00';
+    changeDisplay.classList.remove('change-danger');
+    changeDisplay.style.color = normalColor;
+    return;
+  }
+
+  const received = parseFloat(rawVal);
+  if (isNaN(received)) {
+    changeDisplay.textContent = 'Cambio a devolver: $0.00';
+    changeDisplay.classList.remove('change-danger');
+    changeDisplay.style.color = normalColor;
+    return;
+  }
+
+  const change = received - total;
+
+  if (change < 0) {
+    // Si el monto ingresado es menor al total, muestra el texto en rojo
+    changeDisplay.textContent = `Cambio a devolver: -$${Math.abs(change).toFixed(2)}`;
+    changeDisplay.classList.add('change-danger');
+    changeDisplay.style.color = dangerColor;
+  } else {
+    // Si es mayor o igual, muéstralo en el color destacado normal
+    changeDisplay.textContent = `Cambio a devolver: $${change.toFixed(2)}`;
+    changeDisplay.classList.remove('change-danger');
+    changeDisplay.style.color = normalColor;
+  }
+}
+window.updateTicketCashChange = updateTicketCashChange;
 
 function addItemToTableOrder(dish) {
   const table = appState.tables.find(t => t.id === appState.currentTableIdForOrder);
@@ -2330,6 +2414,16 @@ window.updateItemNotes = function (index, text) {
   }
 };
 
+window.removeOrderItem = function (index) {
+  const table = appState.tables.find(t => t.id === appState.currentTableIdForOrder);
+  if (!table || !table.currentOrder || !table.currentOrder[index]) return;
+  const removedName = table.currentOrder[index].name;
+  table.currentOrder.splice(index, 1);
+  playSound('click');
+  showToast(`"${removedName}" eliminado de la comanda`, 'info');
+  renderPosTicket();
+};
+
 function sendOrderToKitchen() {
   const table = appState.tables.find(t => t.id === appState.currentTableIdForOrder);
   if (!table) return;
@@ -2339,7 +2433,8 @@ function sendOrderToKitchen() {
     return;
   }
 
-  table.specialNotes = document.getElementById('ticketSpecialNotes').value.trim();
+  const generalNotesEl = document.getElementById('ticketSpecialNotes');
+  table.specialNotes = generalNotesEl ? generalNotesEl.value.trim() : '';
   table.status = 'ocupada';
 
   // Cambiar el estado de los productos seleccionados a 'Pendiente de preparación'
@@ -3919,6 +4014,329 @@ window.removeTempDeliveryItem = function (index) {
   playSound('click');
 };
 
+// =============================================================================
+// 13.0. DIRECTORIO AUTOMÁTICO DE CLIENTES (CRM) - LOCALSTORAGE & DOMICILIOS
+// =============================================================================
+
+const CRM_STORAGE_KEY = 'clientesDomicilio';
+
+function getClientesDomicilio() {
+  try {
+    const raw = localStorage.getItem(CRM_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (err) {
+    console.warn('Error al leer clientesDomicilio de LocalStorage:', err);
+  }
+
+  // Semilla inicial basada en clientes recurrentes predeterminados
+  const seed = [
+    {
+      nombre: 'Andrea Morales',
+      telefono: '55-4123-9876',
+      direccion: 'Av. Insurgentes Sur 1425, Depto 402, Col. Mixcoac'
+    },
+    {
+      nombre: 'Roberto Hernández',
+      telefono: '55-8910-3321',
+      direccion: 'Calle Durango 88, Casa 3, Col. Roma Norte'
+    },
+    {
+      nombre: 'Valeria Sotomayor',
+      telefono: '55-2244-6688',
+      direccion: 'Paseo de la Reforma 222, Torre A, Piso 12'
+    }
+  ];
+  saveClientesDomicilio(seed);
+  return seed;
+}
+
+function saveClientesDomicilio(clientes) {
+  try {
+    localStorage.setItem(CRM_STORAGE_KEY, JSON.stringify(clientes || []));
+  } catch (err) {
+    console.error('Error al guardar clientesDomicilio en LocalStorage:', err);
+  }
+}
+
+function normalizePhoneForCrm(phone) {
+  return String(phone || '').replace(/\D/g, '');
+}
+
+function findClienteByPhone(phoneQuery) {
+  if (!phoneQuery) return null;
+  const rawQuery = String(phoneQuery).trim().toLowerCase();
+  const digitsQuery = normalizePhoneForCrm(phoneQuery);
+  const clientes = getClientesDomicilio();
+
+  // 1. Coincidencia exacta de texto
+  let match = clientes.find(c => (c.telefono || '').trim().toLowerCase() === rawQuery);
+  if (match) return match;
+
+  // 2. Coincidencia por dígitos si hay al menos 7 dígitos ingresados
+  if (digitsQuery.length >= 7) {
+    match = clientes.find(c => {
+      const cDigits = normalizePhoneForCrm(c.telefono);
+      return cDigits === digitsQuery || (cDigits.length >= 10 && digitsQuery.length >= 10 && cDigits.slice(-10) === digitsQuery.slice(-10));
+    });
+    if (match) return match;
+  }
+
+  return null;
+}
+
+function guardarOActualizarClienteDomicilio(datosCliente) {
+  if (!datosCliente) return;
+  const nombre = (datosCliente.nombre || '').trim();
+  const telefono = (datosCliente.telefono || '').trim();
+  const direccion = (datosCliente.direccion || '').trim();
+
+  if (!nombre || !telefono) return;
+
+  const clientes = getClientesDomicilio();
+  const digits = normalizePhoneForCrm(telefono);
+
+  // Buscar coincidencia por teléfono como identificador único para evitar duplicados
+  const existingIndex = clientes.findIndex(c => {
+    if (!c.telefono) return false;
+    const cTrim = c.telefono.trim().toLowerCase();
+    if (cTrim === telefono.toLowerCase()) return true;
+    const cDigits = normalizePhoneForCrm(c.telefono);
+    if (digits.length >= 7 && cDigits === digits) return true;
+    if (digits.length >= 10 && cDigits.length >= 10 && cDigits.slice(-10) === digits.slice(-10)) return true;
+    return false;
+  });
+
+  if (existingIndex >= 0) {
+    // Actualizar datos del cliente existente (si cambió de dirección o corrigió nombre)
+    clientes[existingIndex] = {
+      ...clientes[existingIndex],
+      nombre,
+      telefono,
+      direccion
+    };
+    // Reordenar para posicionar al cliente más recientemente atendido al principio
+    const [updated] = clientes.splice(existingIndex, 1);
+    clientes.unshift(updated);
+  } else {
+    // Registrar nuevo perfil de cliente en el directorio
+    clientes.unshift({
+      nombre,
+      telefono,
+      direccion
+    });
+  }
+
+  saveClientesDomicilio(clientes);
+  updateCrmBadgeCount();
+}
+
+function checkPhoneAutocomplete() {
+  const phoneInput = document.getElementById('delivPhone');
+  if (!phoneInput) return;
+
+  const val = phoneInput.value.trim();
+  const badge = document.getElementById('delivPhoneMatchBadge');
+  const clientInput = document.getElementById('delivClient');
+  const addressInput = document.getElementById('delivAddress');
+
+  if (!val) {
+    if (badge) badge.style.display = 'none';
+    return;
+  }
+
+  const match = findClienteByPhone(val);
+  if (match) {
+    let filled = false;
+    if (clientInput && clientInput.value !== match.nombre) {
+      clientInput.value = match.nombre || '';
+      triggerFieldHighlight(clientInput);
+      filled = true;
+    }
+    if (addressInput && addressInput.value !== match.direccion) {
+      addressInput.value = match.direccion || '';
+      triggerFieldHighlight(addressInput);
+      filled = true;
+    }
+
+    if (badge) {
+      badge.textContent = `✨ ${match.nombre}`;
+      badge.style.display = 'inline-flex';
+    }
+
+    if (filled) {
+      playSound('click');
+    }
+  } else {
+    if (badge) badge.style.display = 'none';
+  }
+}
+
+function triggerFieldHighlight(el) {
+  if (!el) return;
+  el.classList.remove('crm-field-highlight');
+  void el.offsetWidth; // Forzar reflow para reiniciar la animación CSS
+  el.classList.add('crm-field-highlight');
+}
+
+function toggleCrmClientsDropdown() {
+  const dropdown = document.getElementById('dropdownClientesDomicilio');
+  if (!dropdown) return;
+  if (dropdown.style.display === 'none' || !dropdown.style.display) {
+    openCrmClientsDropdown();
+  } else {
+    closeCrmClientsDropdown();
+  }
+}
+
+function openCrmClientsDropdown() {
+  const dropdown = document.getElementById('dropdownClientesDomicilio');
+  if (!dropdown) return;
+
+  renderCrmClientsList();
+  dropdown.style.display = 'flex';
+
+  const searchInput = document.getElementById('crmSearchInput');
+  if (searchInput) {
+    searchInput.value = '';
+    const clearBtn = document.getElementById('crmClearSearchBtn');
+    if (clearBtn) clearBtn.style.display = 'none';
+    setTimeout(() => searchInput.focus(), 60);
+  }
+}
+
+function closeCrmClientsDropdown() {
+  const dropdown = document.getElementById('dropdownClientesDomicilio');
+  if (dropdown) dropdown.style.display = 'none';
+}
+
+function updateCrmBadgeCount() {
+  const clientes = getClientesDomicilio();
+  const badge = document.getElementById('crmClientsCountBadge');
+  if (badge) {
+    badge.textContent = clientes.length;
+    badge.style.display = clientes.length > 0 ? 'inline-flex' : 'none';
+  }
+  const subtitle = document.getElementById('crmDropdownSubtitle');
+  if (subtitle) {
+    subtitle.textContent = `${clientes.length} perfil${clientes.length === 1 ? '' : 'es'} guardado${clientes.length === 1 ? '' : 's'}`;
+  }
+}
+
+function renderCrmClientsList(filterTerm = '') {
+  const container = document.getElementById('crmDropdownList');
+  if (!container) return;
+
+  const clientes = getClientesDomicilio();
+  updateCrmBadgeCount();
+
+  const term = (filterTerm || '').trim().toLowerCase();
+  const filtered = clientes.filter(c => {
+    if (!term) return true;
+    const n = (c.nombre || '').toLowerCase();
+    const t = (c.telefono || '').toLowerCase();
+    const d = (c.direccion || '').toLowerCase();
+    return n.includes(term) || t.includes(term) || d.includes(term);
+  });
+
+  if (filtered.length === 0) {
+    if (clientes.length === 0) {
+      container.innerHTML = `
+        <div class="crm-empty-state">
+          <div class="crm-empty-icon">📭</div>
+          <p class="crm-empty-title">Sin clientes registrados aún</p>
+          <small class="crm-empty-desc">Los clientes se guardarán automáticamente aquí cuando tomes pedidos de delivery.</small>
+        </div>
+      `;
+    } else {
+      container.innerHTML = `
+        <div class="crm-empty-state">
+          <div class="crm-empty-icon">🔍</div>
+          <p class="crm-empty-title">Sin resultados para "${escapeHtml(filterTerm)}"</p>
+          <small class="crm-empty-desc">Prueba buscando con otro término o número.</small>
+        </div>
+      `;
+    }
+    return;
+  }
+
+  container.innerHTML = filtered.map(c => `
+    <div class="crm-client-card" onclick="seleccionarClienteCrm('${escapeHtml(c.telefono)}')" title="Tocar para autocompletar este cliente">
+      <div class="crm-client-info">
+        <div class="crm-client-header">
+          <span class="crm-client-name">${escapeHtml(c.nombre)}</span>
+          <span class="crm-client-phone">📞 ${escapeHtml(c.telefono)}</span>
+        </div>
+        <div class="crm-client-address" title="${escapeHtml(c.direccion)}">
+          <span>📍</span>
+          <span>${escapeHtml(c.direccion || 'Sin dirección registrada')}</span>
+        </div>
+      </div>
+      <button type="button" class="crm-btn-delete-client" title="Eliminar de guardados" onclick="eliminarClienteCrm(event, '${escapeHtml(c.telefono)}')">
+        🗑️
+      </button>
+    </div>
+  `).join('');
+}
+
+window.seleccionarClienteCrm = function(telefono) {
+  const clientes = getClientesDomicilio();
+  const cliente = clientes.find(c => c.telefono === telefono);
+  if (!cliente) return;
+
+  const phoneInput = document.getElementById('delivPhone');
+  const clientInput = document.getElementById('delivClient');
+  const addressInput = document.getElementById('delivAddress');
+
+  if (phoneInput) {
+    phoneInput.value = cliente.telefono || '';
+    triggerFieldHighlight(phoneInput);
+  }
+  if (clientInput) {
+    clientInput.value = cliente.nombre || '';
+    triggerFieldHighlight(clientInput);
+  }
+  if (addressInput) {
+    addressInput.value = cliente.direccion || '';
+    triggerFieldHighlight(addressInput);
+  }
+
+  const badge = document.getElementById('delivPhoneMatchBadge');
+  if (badge) {
+    badge.textContent = `✨ ${cliente.nombre}`;
+    badge.style.display = 'inline-flex';
+  }
+
+  closeCrmClientsDropdown();
+  playSound('bell');
+  showToast(`Cliente "${cliente.nombre}" cargado correctamente`, 'info');
+};
+
+window.eliminarClienteCrm = function(e, telefono) {
+  e.stopPropagation();
+  if (!confirm(`¿Eliminar al cliente con teléfono ${telefono} del directorio de guardados?`)) return;
+
+  let clientes = getClientesDomicilio();
+  clientes = clientes.filter(c => c.telefono !== telefono);
+  saveClientesDomicilio(clientes);
+
+  const searchInput = document.getElementById('crmSearchInput');
+  renderCrmClientsList(searchInput ? searchInput.value : '');
+  updateCrmBadgeCount();
+  showToast('Cliente eliminado del directorio', 'warning');
+};
+
+window.getClientesDomicilio = getClientesDomicilio;
+window.saveClientesDomicilio = saveClientesDomicilio;
+window.findClienteByPhone = findClienteByPhone;
+window.guardarOActualizarClienteDomicilio = guardarOActualizarClienteDomicilio;
+window.toggleCrmClientsDropdown = toggleCrmClientsDropdown;
+window.openCrmClientsDropdown = openCrmClientsDropdown;
+window.closeCrmClientsDropdown = closeCrmClientsDropdown;
+window.renderCrmClientsList = renderCrmClientsList;
+
 function saveNewDeliveryHandler(e) {
   e.preventDefault();
 
@@ -3933,6 +4351,14 @@ function saveNewDeliveryHandler(e) {
   const paymentMethod = document.getElementById('delivPayment').value;
   const cashChangeNote = document.getElementById('delivCashChange').value.trim();
   const notes = document.getElementById('delivNotes').value.trim();
+
+  // GUARDADO AUTOMÁTICO EN EL DIRECTORIO DE CLIENTES (CRM LOCALSTORAGE)
+  // Guarda el perfil o lo actualiza (ej. nueva dirección) sin requerir confirmación manual
+  guardarOActualizarClienteDomicilio({
+    nombre: client,
+    telefono: phone,
+    direccion: address
+  });
 
   const total = appState.newDeliveryTempItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
   const delivId = 'DEL-' + Math.floor(200 + Math.random() * 800);
@@ -4007,6 +4433,10 @@ function saveNewDeliveryHandler(e) {
   appState.newDeliveryTempItems = [];
   document.getElementById('formNewDelivery').reset();
   updateDeliverySummaryDisplay();
+  closeCrmClientsDropdown();
+  updateCrmBadgeCount();
+  const phoneMatchBadge = document.getElementById('delivPhoneMatchBadge');
+  if (phoneMatchBadge) phoneMatchBadge.style.display = 'none';
 
   saveToLocalStorage();
   closeModal('modalNewDelivery');
@@ -4897,10 +5327,21 @@ function setupModals() {
     }
   });
 
-  // Selector de Método de Pago dinámico
-  document.getElementById('ticketPaymentMethod')?.addEventListener('change', () => {
+  // Selector de Método de Pago dinámico y Visibilidad de Efectivo
+  document.getElementById('ticketPaymentMethod')?.addEventListener('change', (e) => {
+    const cashContainer = document.getElementById('ticketCashContainer');
+    if (cashContainer) {
+      cashContainer.style.display = (e.target.value === 'Efectivo') ? 'flex' : 'none';
+    }
     renderPosTicket();
   });
+
+  // Calculadora en Vivo: Eventos input y keyup en 'Efectivo Recibido'
+  const cashInput = document.getElementById('ticketCashReceived');
+  if (cashInput) {
+    cashInput.addEventListener('input', updateTicketCashChange);
+    cashInput.addEventListener('keyup', updateTicketCashChange);
+  }
 
   // Modal Nueva Mesa
   document.getElementById('btnOpenNewTableModal')?.addEventListener('click', () => {
@@ -4912,21 +5353,85 @@ function setupModals() {
   document.getElementById('btnCancelNewTable')?.addEventListener('click', () => closeModal('modalNewTable'));
   document.getElementById('formNewTable')?.addEventListener('submit', saveNewTableHandler);
 
-  // Modal Delivery y Desechables
+  // Modal Delivery y Desechables con CRM Inteligente
   document.getElementById('btnOpenNewDeliveryModal')?.addEventListener('click', () => {
     document.getElementById('formNewDelivery').reset();
     appState.newDeliveryTempItems = [];
     populateDeliveryDishSelect();
     renderDeliveryDesechablesSelector();
     updateDeliverySummaryDisplay();
+    closeCrmClientsDropdown();
+    updateCrmBadgeCount();
+    const phoneBadge = document.getElementById('delivPhoneMatchBadge');
+    if (phoneBadge) phoneBadge.style.display = 'none';
     const modal = document.getElementById('modalNewDelivery');
     if (modal.showModal) modal.showModal();
   });
-  document.getElementById('btnCloseDeliveryModal')?.addEventListener('click', () => closeModal('modalNewDelivery'));
-  document.getElementById('btnCancelDeliveryModal')?.addEventListener('click', () => closeModal('modalNewDelivery'));
+  document.getElementById('btnCloseDeliveryModal')?.addEventListener('click', () => {
+    closeCrmClientsDropdown();
+    closeModal('modalNewDelivery');
+  });
+  document.getElementById('btnCancelDeliveryModal')?.addEventListener('click', () => {
+    closeCrmClientsDropdown();
+    closeModal('modalNewDelivery');
+  });
   document.getElementById('btnAddDishToDelivery')?.addEventListener('click', addDishToDeliveryHandler);
   document.getElementById('btnAutoSuggestDesechables')?.addEventListener('click', () => autoSuggestDesechables());
   document.getElementById('formNewDelivery')?.addEventListener('submit', saveNewDeliveryHandler);
+
+  // CRM: Autocompletado Mágico en Teléfono (input y keyup)
+  const delivPhoneInput = document.getElementById('delivPhone');
+  if (delivPhoneInput) {
+    delivPhoneInput.addEventListener('input', checkPhoneAutocomplete);
+    delivPhoneInput.addEventListener('keyup', checkPhoneAutocomplete);
+  }
+
+  // CRM: Botón Buscador de Perfiles Guardados y Dropdown
+  document.getElementById('btnBuscarClientesDomicilio')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    toggleCrmClientsDropdown();
+  });
+
+  document.getElementById('btnCloseCrmDropdown')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    closeCrmClientsDropdown();
+  });
+
+  document.getElementById('crmSearchInput')?.addEventListener('input', (e) => {
+    const val = e.target.value;
+    const clearBtn = document.getElementById('crmClearSearchBtn');
+    if (clearBtn) clearBtn.style.display = val ? 'block' : 'none';
+    renderCrmClientsList(val);
+  });
+
+  document.getElementById('crmClearSearchBtn')?.addEventListener('click', () => {
+    const searchInput = document.getElementById('crmSearchInput');
+    if (searchInput) {
+      searchInput.value = '';
+      searchInput.focus();
+    }
+    const clearBtn = document.getElementById('crmClearSearchBtn');
+    if (clearBtn) clearBtn.style.display = 'none';
+    renderCrmClientsList('');
+  });
+
+  // Cerrar desplegable CRM al hacer clic fuera de él
+  document.addEventListener('click', (e) => {
+    const dropdown = document.getElementById('dropdownClientesDomicilio');
+    const btnSearch = document.getElementById('btnBuscarClientesDomicilio');
+    if (dropdown && dropdown.style.display !== 'none') {
+      if (!dropdown.contains(e.target) && (!btnSearch || !btnSearch.contains(e.target))) {
+        closeCrmClientsDropdown();
+      }
+    }
+  });
+
+  // Cerrar desplegable CRM al presionar tecla Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeCrmClientsDropdown();
+    }
+  });
 
   // Modal Control de Mermas y Consumo en Cocina (KDS)
   document.getElementById('btnOpenKitchenWasteModal')?.addEventListener('click', openKitchenWasteModal);
@@ -5783,6 +6288,7 @@ function renderAll() {
   renderDashboard();
   renderNotifications();
   updateTopbarDate();
+  updateCrmBadgeCount();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
