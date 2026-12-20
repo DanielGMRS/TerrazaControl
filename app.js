@@ -2768,6 +2768,9 @@ function openQrPaymentModal() {
   if (qrImage) {
     qrImage.src = qrUrl;
     qrImage.onerror = () => {
+      // Evita un bucle infinito si la imagen por defecto tampoco carga (sin internet)
+      qrImage.onerror = null;
+      if (qrImage.src === DEFAULT_SETTINGS.qrImageUrl) return;
       qrImage.src = DEFAULT_SETTINGS.qrImageUrl;
     };
   }
@@ -2814,6 +2817,9 @@ function renderAdminConfig() {
   if (livePreview) {
     livePreview.src = effectiveQr;
     livePreview.onerror = () => {
+      // Evita un bucle infinito si la imagen por defecto tampoco carga (sin internet)
+      livePreview.onerror = null;
+      if (livePreview.src === DEFAULT_SETTINGS.qrImageUrl) return;
       livePreview.src = DEFAULT_SETTINGS.qrImageUrl;
     };
   }
@@ -3033,7 +3039,9 @@ function setupQrFileUpload() {
     if (previewImg) {
       previewImg.src = url;
       previewImg.onerror = () => {
-        previewImg.src = DEFAULT_SETTINGS.qrImageUrl;
+        // Evita un bucle infinito si la imagen por defecto tampoco carga
+        previewImg.onerror = null;
+        if (previewImg.src !== DEFAULT_SETTINGS.qrImageUrl) previewImg.src = DEFAULT_SETTINGS.qrImageUrl;
         showToast('No se pudo cargar la imagen desde esa dirección URL', 'warning');
       };
       previewImg.onload = () => {
