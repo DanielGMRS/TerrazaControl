@@ -427,10 +427,10 @@ function saveEmployeeHandler(e) {
     emp.role = role;
     if (pin) emp.pin = pin;
     emp.updatedAt = Date.now();
-    showToast(`Guardé los cambios de ${escapeHtml(name)}.`, 'success');
+    showToast(`Guardé los cambios de ${(name)}.`, 'success');
   } else {
     appState.employees.push({ id: 'emp_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, role, pin, active: true, createdAt: Date.now() });
-    showToast(`Listo: ${escapeHtml(name)} ya puede entrar con su PIN.`, 'success');
+    showToast(`Listo: ${(name)} ya puede entrar con su PIN.`, 'success');
   }
   saveToLocalStorage();
   resetEmployeeForm();
@@ -470,7 +470,7 @@ async function toggleEmployee(id) {
   saveToLocalStorage();
   renderRolePinsConfig();
   renderLoginAccounts();
-  showToast(emp.active ? `${escapeHtml(emp.name)} puede entrar otra vez.` : `${escapeHtml(emp.name)} ya no puede entrar.`, 'info');
+  showToast(emp.active ? `${(emp.name)} puede entrar otra vez.` : `${(emp.name)} ya no puede entrar.`, 'info');
 }
 
 async function deleteEmployee(id) {
@@ -486,7 +486,7 @@ async function deleteEmployee(id) {
   saveToLocalStorage();
   renderRolePinsConfig();
   renderLoginAccounts();
-  showToast(`Borré la cuenta de ${escapeHtml(emp.name)}.`, 'info');
+  showToast(`Borré la cuenta de ${(emp.name)}.`, 'info');
 }
 
 function setupEmployeeControls() {
@@ -913,7 +913,7 @@ function announceServiceChanges(before) {
   const delivReady = (appState.deliveries || []).filter(d => d.status === 'Listo' && !before.delivReady.has(d.id));
   if (delivReady.length && (role === 'repartidor' || role === 'admin')) {
     playSound('delivery');
-    showToast(`🛵 Domicilio listo para salir: ${delivReady.map(d => '#' + escapeHtml(d.id)).join(', ')}.`, 'success', 8000);
+    showToast(`🛵 Domicilio listo para salir: ${delivReady.map(d => '#' + (d.id)).join(', ')}.`, 'success', 8000);
     announced = true;
   }
   return announced;
@@ -2555,7 +2555,7 @@ function handleFormLogin(e) {
     if (passInput) passInput.value = '';
     startSession(key);
     playSound('ready');
-    showToast(`Hola, ${escapeHtml(account.name)}.`, 'success');
+    showToast(`Hola, ${(account.name)}.`, 'success');
     return;
   }
 
@@ -2731,10 +2731,12 @@ function showToast(message, type = 'info', durationMs = 3500) {
     info: 'ℹ️'
   };
 
-  toast.innerHTML = `
-    <span>${iconMap[type] || '🔔'}</span>
-    <div>${message}</div>
-  `;
+  // El mensaje se muestra como texto: así un nombre con código HTML no se ejecuta
+  const iconEl = document.createElement('span');
+  iconEl.textContent = iconMap[type] || '🔔';
+  const msgEl = document.createElement('div');
+  msgEl.textContent = String(message ?? '');
+  toast.append(iconEl, msgEl);
 
   container.appendChild(toast);
 
@@ -3619,7 +3621,7 @@ function savePurchase() {
   renderAll();
   renderShoppingList();
   playSound('click');
-  showToast(`Compra ${escapeHtml(folio)} registrada: ${items.length} ${items.length === 1 ? 'producto' : 'productos'} por ${escapeHtml(repMoney(total))}.`, 'success');
+  showToast(`Compra ${(folio)} registrada: ${items.length} ${items.length === 1 ? 'producto' : 'productos'} por ${(repMoney(total))}.`, 'success');
   return purchase;
 }
 
@@ -3640,7 +3642,7 @@ async function cancelPurchase(id) {
   p.cancelledAt = Date.now();
   saveToLocalStorage();
   renderAll();
-  showToast(`Compra ${escapeHtml(p.folio)} anulada.`, 'info');
+  showToast(`Compra ${(p.folio)} anulada.`, 'info');
 }
 
 // ---------- Ventana "Compras y costos" ----------
@@ -3844,7 +3846,7 @@ function setupPurchaseEvents() {
       const s = addSupplier(name, document.getElementById('supPhone').value);
       saveToLocalStorage();
       renderPurchasesPanel();
-      showToast(`Proveedor ${escapeHtml(s.name)} guardado.`, 'success');
+      showToast(`Proveedor ${(s.name)} guardado.`, 'success');
     }
   });
 }
@@ -4412,8 +4414,12 @@ function saveSupplyHandler(e) {
   const saleParsed = isForSale ? parseMoneyInput(document.getElementById('supplySalePrice')?.value) : 0;
   const salePrice = isNaN(saleParsed) ? 0 : saleParsed;
   const stockDisabled = document.getElementById('supplyStock').disabled;
-  if (!stockDisabled && (stock < 0 || (String(rawStock).trim() !== '' && isNaN(parseFloat(String(rawStock).replace(',', '.')))))) {
+  if (!stockDisabled && String(rawStock).trim() !== '' && isNaN(parseFloat(String(rawStock).replace(',', '.')))) {
     supplyFormError('Escribe el stock con números, por ejemplo 2,5.', 'supplyStock');
+    return;
+  }
+  if (!stockDisabled && stock < 0) {
+    supplyFormError('El stock no puede ser negativo.', 'supplyStock');
     return;
   }
   if (minStock < 0) { supplyFormError('El mínimo no puede ser negativo.', 'supplyMin'); return; }
@@ -4698,7 +4704,7 @@ async function deleteTable(tableId) {
   if (!table) return false;
   const hasOrder = (table.currentOrder || []).length > 0 || table.status !== 'libre';
   if (hasOrder) {
-    showToast(`${escapeHtml(table.name)} tiene un pedido abierto. Cóbrala o vacía la comanda antes de eliminarla.`, 'warning', 6000);
+    showToast(`${(table.name)} tiene un pedido abierto. Cóbrala o vacía la comanda antes de eliminarla.`, 'warning', 6000);
     return false;
   }
   const ok = await askConfirm(`¿Eliminar ${table.name} (${table.zone})? Ya no aparecerá en Mesas. Las ventas que ya cobraste en ella se conservan.`, 'Eliminar mesa');
@@ -4707,7 +4713,7 @@ async function deleteTable(tableId) {
   const current = (appState.tables || []).find(t => t.id === tableId);
   if (!current) return false;
   if ((current.currentOrder || []).length > 0 || current.status !== 'libre') {
-    showToast(`${escapeHtml(current.name)} acaba de recibir un pedido. No la eliminé.`, 'warning', 6000);
+    showToast(`${(current.name)} acaba de recibir un pedido. No la eliminé.`, 'warning', 6000);
     return false;
   }
   appState.tables = appState.tables.filter(t => t.id !== tableId);
@@ -4716,7 +4722,7 @@ async function deleteTable(tableId) {
   saveToLocalStorage();
   renderAll();
   playSound('click');
-  showToast(`${escapeHtml(current.name)} eliminada.`, 'success');
+  showToast(`${(current.name)} eliminada.`, 'success');
   return true;
 }
 window.deleteTable = deleteTable;
@@ -5290,7 +5296,7 @@ function askTableBill() {
   showToast(`Generando pre-cuenta para ${table.name}`, 'info');
 }
 
-function payAndFreeTable() {
+async function payAndFreeTable() {
   const table = appState.tables.find(t => t.id === appState.currentTableIdForOrder);
   if (!table) return;
 
@@ -5298,6 +5304,32 @@ function payAndFreeTable() {
     showToast('La mesa no tiene consumos registrados para cobrar', 'warning');
     return;
   }
+
+  // Revisiones antes de cobrar (el cobro no se puede deshacer)
+  const checkMethod = table.paymentMethod || 'Efectivo';
+  const { total: checkTotal } = calcOrderTotals(table.currentOrder, checkMethod);
+
+  // Efectivo recibido menor que el total
+  const cashEl = document.getElementById('ticketCashReceived');
+  const cashRaw = cashEl ? String(cashEl.value).trim() : '';
+  if (checkMethod === 'Efectivo' && cashRaw !== '') {
+    const cash = parseMoneyInput(cashRaw);
+    if (isNaN(cash) || cash < checkTotal) {
+      showToast(`El efectivo recibido (${isNaN(cash) ? cashRaw : money(cash)}) no alcanza para el total de ${money(checkTotal)}. Revisa el valor o déjalo vacío.`, 'warning', 6000);
+      cashEl.focus();
+      return;
+    }
+  }
+
+  // Productos que nunca se enviaron a cocina
+  const unsent = table.currentOrder.filter(i => (Number(i.sentQty) || 0) < (Number(i.qty) || 0));
+  const unsentUnits = unsent.reduce((sum, i) => sum + ((Number(i.qty) || 0) - (Number(i.sentQty) || 0)), 0);
+  let question = `¿Cobrar ${money(checkTotal)} (${checkMethod}) y dejar ${table.name} libre? Esto no se puede deshacer.`;
+  if (unsentUnits > 0) {
+    question = `Hay ${unsentUnits} producto(s) que NO se enviaron a cocina: ${unsent.map(i => i.name).join(', ')}.\n\n` + question;
+  }
+  const ok = await askConfirm(question, unsentUnits > 0 ? 'Cobrar de todas formas' : 'Sí, cobrar');
+  if (!ok) return;
 
   // Descontar del inventario lo vendido (platos o, si tienen receta, sus ingredientes)
   const consumed = applySaleConsumption(table.currentOrder, `Cobro de ${table.name}`);
@@ -6050,7 +6082,7 @@ window.advanceTicketStatus = function (ticketId, newStatus) {
 
   if (newStatus === 'Preparando') {
     playSound('click');
-    showToast(`🔥 Comanda #${escapeHtml(ticket.id)} (${escapeHtml(ticket.tableName)}) en preparación.`, 'info');
+    showToast(`🔥 Comanda #${(ticket.id)} (${(ticket.tableName)}) en preparación.`, 'info');
   } else if (newStatus === 'Listo') {
     ticket.readyAt = Date.now();
     if (ticket.tableId && ticket.tableId !== 'delivery') {
@@ -6063,7 +6095,7 @@ window.advanceTicketStatus = function (ticketId, newStatus) {
       if (deliv && deliv.status === 'En cocina') deliv.status = 'Listo';
     }
     playSound('ready');
-    showToast(`🛎️ Comanda #${escapeHtml(ticket.id)} de ${escapeHtml(ticket.tableName)} lista.`, 'success');
+    showToast(`🛎️ Comanda #${(ticket.id)} de ${(ticket.tableName)} lista.`, 'success');
     // Se queda en "Listos" hasta que la despachen o el mesero la recoja
   }
 
@@ -6086,7 +6118,7 @@ window.dismissKitchenTicket = function (ticketId) {
     if (deliv && deliv.status === 'En cocina') deliv.status = 'Listo';
   }
   playSound('click');
-  showToast(`Comanda #${escapeHtml(ticketId)} despachada.`, 'success');
+  showToast(`Comanda #${(ticketId)} despachada.`, 'success');
   saveToLocalStorage();
   renderKitchenKDS();
   renderTables();
@@ -6467,7 +6499,7 @@ function submitKitchenWasteHandler(e) {
   closeModal('modalKitchenWaste');
   playSound('click');
 
-  showToast(`Listo: se descontaron ${escapeHtml(formatQty(wasteQty))} ${escapeHtml(supply.unit || 'Unidades')} de ${escapeHtml(supply.name)} (${escapeHtml(reason)}).`, 'success');
+  showToast(`Listo: se descontaron ${(formatQty(wasteQty))} ${(supply.unit || 'Unidades')} de ${(supply.name)} (${(reason)}).`, 'success');
 }
 window.submitKitchenWasteHandler = submitKitchenWasteHandler;
 
@@ -6994,7 +7026,7 @@ window.cancelDelivery = async function (deliveryId) {
   });
   saveToLocalStorage();
   renderAll();
-  showToast(`Domicilio #${escapeHtml(current.id)} cancelado. El inventario quedó como antes.`, 'info');
+  showToast(`Domicilio #${(current.id)} cancelado. El inventario quedó como antes.`, 'info');
 };
 
 window.sendDeliveryWhatsApp = function (deliveryId) {
@@ -7032,7 +7064,7 @@ window.sendDeliveryWhatsApp = function (deliveryId) {
   let opened = null;
   try { opened = window.open(waUrl, '_blank', 'noopener'); } catch (e) { opened = null; }
   if (opened !== null && opened !== undefined) {
-    showToast(`Abriendo WhatsApp para el pedido #${escapeHtml(deliv.id)}...`, 'info');
+    showToast(`Abriendo WhatsApp para el pedido #${(deliv.id)}...`, 'info');
     return;
   }
   // Si la página no deja abrir WhatsApp, se ofrece copiar el mensaje
@@ -7074,7 +7106,7 @@ window.updateDeliveryStatus = function (deliveryId, newStatus) {
       if (d && d.id === deliv.id && tk.status !== 'Listo') { tk.status = 'Listo'; tk.readyAt = Date.now(); }
     });
     playSound('click');
-    showToast(`Domicilio #${escapeHtml(deliveryId)} listo para salir.`, 'success');
+    showToast(`Domicilio #${(deliveryId)} listo para salir.`, 'success');
   } else if (newStatus === 'En Camino') {
     playSound('delivery');
     showToast(`Pedido #${deliveryId} en camino para entrega`, 'info');
@@ -8950,6 +8982,13 @@ function saveNewTableHandler(e) {
 
   if (!name) return;
 
+  const sameName = appState.tables.some(t => String(t.name || '').trim().toLowerCase() === name.toLowerCase());
+  if (sameName) {
+    showToast(`Ya existe una mesa llamada "${name}". Usa otro nombre, por ejemplo "${name} B".`, 'warning', 5000);
+    document.getElementById('newTableName').focus();
+    return;
+  }
+
   const newTable = {
     id: 'tbl_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
     name,
@@ -8964,7 +9003,7 @@ function saveNewTableHandler(e) {
   saveToLocalStorage();
   renderTables();
   closeModal('modalNewTable');
-  showToast(`Mesa "${escapeHtml(name)}" agregada con éxito`, 'success');
+  showToast(`Mesa "${(name)}" agregada con éxito`, 'success');
 }
 
 // =============================================================================
